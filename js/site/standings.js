@@ -24,8 +24,12 @@ function renderStandings(data) {
     const guessGood = finished ? guess?.finish === 'winner' : guess?.active;
     const guessMark = finished ? (guessGood ? '✅' : '❌') : (guessGood ? '🟢' : '☠️');
     const guessClass = guessGood ? 'guess-alive' : finished ? '' : 'guess-out';
+    // The pick sits outside the roster card, labeled, so it doesn't read as one of the team's castaways
     const guessSection = guess ? `
-      <div class="roster-guess">🏆 <span class="${guessClass}">${escapeHtml(guess.name)}</span> ${guessMark}</div>` : '';
+      <div class="winner-pick">
+        <span class="detail-label">Winner pick</span>
+        <span class="winner-pick-value"><span class="${guessClass}">${escapeHtml(guess.name)}</span> ${guessMark}</span>
+      </div>` : '';
 
     // A finished season doesn't fade or cross out who went home
     const castawayRows = [...tm.members]
@@ -50,7 +54,9 @@ function renderStandings(data) {
     </tr>
     <tr class="team-detail" aria-hidden="true">
       <td colspan="5"><div class="detail-wrap"><div class="detail-inner"><div class="detail-pad">
-        <div class="team-card" style="border-left:3px solid ${tm.color}">${guessSection}${castawayRows}</div>
+        ${guessSection}
+        <div class="detail-label">Roster</div>
+        <div class="team-card" style="border-left:3px solid ${tm.color}">${castawayRows}</div>
       </div></div></div></td>
     </tr>`;
   }).join('');
