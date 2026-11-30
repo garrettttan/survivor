@@ -422,12 +422,28 @@ html { scroll-behavior: smooth; }
   border-radius: 8px;
   overflow: hidden;
 }
-.roster-guess {
-  font-size: 0.75rem;
+/* Small caps headings over the winner pick and the roster in a team's expanded detail */
+.detail-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--muted);
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--card-border);
+  margin-bottom: 0.3rem;
 }
+/* The winner pick: a dashed, uncolored box apart from the roster card, since it isn't on the team */
+.winner-pick {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+  border: 1px dashed var(--card-border);
+  border-radius: 8px;
+}
+.winner-pick .detail-label { margin-bottom: 0; }
+.winner-pick-value { font-size: 0.875rem; font-weight: 500; }
 .castaway-row {
   display: flex;
   justify-content: space-between;
@@ -1027,7 +1043,8 @@ html { scroll-behavior: smooth; }
 
   .detail-pad { padding: 0 var(--cell-x) 0.6rem; }
   .castaway-row { padding: 0.4rem 6px 0.4rem 0.75rem; }
-  .roster-guess { padding: 0.4rem 0.75rem; }
+  .winner-pick { padding: 0.4rem 0.75rem; }
+  .winner-pick-value { font-size: 0.82rem; }
   .castaway-name { font-size: 0.82rem; }
   .castaway-pts { font-size: 0.95rem; }
 
