@@ -35,11 +35,13 @@ const data: SeasonData = {
   castawayById: new Map(NAMES.map((n, i) => [i + 1, { id: i + 1, firstName: n, lastName: "X", name: n, nickname: null }])),
   tribeById: new Map([[10, { id: 10, name: "Red", color: "#b91c1c" }], [11, { id: 11, name: "Blue", color: "#0284c7" }]]),
   eventTypeById: testTypes([E.startingTribe, E.wonTeamImmunity, E.satOutOfChallenge, E.votedCorrectly, E.votedIncorrectly,
-    E.votedOut, E.foundAdvantage, E.receivedVote, E.receivedNullifiedVote, E.wonCoinFlip]
-    .map(id => testType(id, { advantageEffect: id === E.foundAdvantage || id === E.wonCoinFlip ? "gain" : null, points: 1 }))),
-  advantageById: new Map([[100, { id: 100, name: "Idol" }]]),
+    E.votedOut, E.foundAdvantage, E.receivedVote, E.receivedNullifiedVote, E.wonCoinFlip, E.playedAdvantageSuccessfully]
+    .map(id => testType(id, { advantageEffect: id === E.foundAdvantage || id === E.wonCoinFlip ? "gain"
+      : id === E.playedAdvantageSuccessfully ? "lose" : null, points: 1 }))),
+  advantageById: new Map([[100, { id: 100, name: "Idol" }], [101, { id: 101, name: "Extra vote (Blue)" }]]),
 };
-const lookups: Lookups = { tribeIdByName: new Map([["Red", 10], ["Blue", 11]]), advantageIdByName: new Map([["Idol", 100]]) };
+const lookups: Lookups = { tribeIdByName: new Map([["Red", 10], ["Blue", 11]]),
+  advantageIdByName: new Map([["Idol", 100], ["Extra vote (Blue)", 101]]) };
 
 const start = (moves: Record<number, number>): Card => ({ type: "tribeChange", kind: "start", moves, castawayId: null, tribeId: null });
 const redImmunity: Card = { type: "challenge", prize: "immunity", format: "tribe", first: 10, second: null, teamCount: 2,
@@ -103,4 +105,42 @@ Deno.test("a reopened coin flip names the idol it won by id, and saving it uncha
   const edit = playEdit(2, cards, events, stored, data, lookups);
   assertEquals(edit.played.errors, []);
   assertEquals(edit.changes, { added: [], removed: [] });
+});
+
+// ── Extra votes ──────────────────────────────────────────────────────────────
+const advantageCard = (action: string, advantage: number): Card => ({ type: "advantage", action, castawayId: 3, advantage,
+  recipientId: null, targetId: null, changedOutcome: true });
+const blueTribal = (extraVotes: Record<number, number>): Card =>
+  ({ type: "tribal", tribeId: 11, outcome: "voted", bootId: 4, votes: { 3: 4, 4: 3 }, safe: {}, extraVotes });
+
+Deno.test("an extra vote played earlier in the episode is a second vote row, which scores again", () => {
+  const events = saved([start({ 1: 10, 2: 10, 3: 11, 4: 11 }), advantageCard("found", 101)]);
+  const played = playEpisode([advantageCard("played", 101), blueTribal({ 3: 4 })], 2, data, lookups, [...events]);
+  assertEquals(played.errors, []);
+  assertEquals(who(played.rows.map(r => ({ castawayId: r.castawayId, eventType: r.eventType.name }))), [
+    "Cal Played advantage successfully", "Cal Voted correctly", "Cal Voted correctly", "Dee Voted incorrectly",
+    "Dee Received a vote", "Dee Received a vote", "Cal Received a vote", "Dee Voted out",
+  ]);
+});
+
+Deno.test("an extra vote needs an extra vote played before the Tribal, and each one is cast once", () => {
+  const events = saved([start({ 1: 10, 2: 10, 3: 11, 4: 11 }), advantageCard("found", 101), { ...advantageCard("found", 100), castawayId: 4 }]);
+  const errorsOf = (cards: Card[]) => playEpisode(cards, 2, data, lookups, [...events]).errors;
+  assertEquals(errorsOf([blueTribal({ 3: 4 })]), [{ card: 0, message: "Cal didn't play an extra vote before this Tribal." }]);
+  // Played after the Tribal
+  assertEquals(errorsOf([blueTribal({ 3: 4 }), advantageCard("played", 101)]),
+    [{ card: 0, message: "Cal didn't play an extra vote before this Tribal." }]);
+  // An idol isn't an extra vote
+  assertEquals(errorsOf([{ ...advantageCard("played", 100), castawayId: 4 }, blueTribal({ 4: 3 })]),
+    [{ card: 1, message: "Dee didn't play an extra vote before this Tribal." }]);
+});
+
+Deno.test("an episode with an extra vote rebuilds from its rows as the same cards", () => {
+  const cards = [advantageCard("played", 101), blueTribal({ 3: 4 })];
+  const events = saved([start({ 1: 10, 2: 10, 3: 11, 4: 11 }), advantageCard("found", 101)], cards);
+  const rebuilt = episodeCards(2, events, new Map(), data, lookups);
+  assertEquals(rebuilt.fallbacks, []);
+  const [, tribal] = rebuilt.cards;
+  assertEquals([tribal.votes, tribal.extraVotes], [{ 3: 4, 4: 3 }, { 3: 4 }]);
+  assertEquals(playEdit(2, rebuilt.cards, events, new Map(), data, lookups).changes, { added: [], removed: [] });
 });

@@ -58,7 +58,10 @@ function recapTally(votes, ctx, groupOf = id => [id]) {
   });
   return [...byTarget.values()].sort((a, b) => b.voters.length - a.voters.length).map(({ group, voters }) => `<div class="recap-vote">
       ${pairNames(group, ctx)} <span class="recap-count">${voters.length}</span>
-      <span class="muted">— ${ctx.names(voters)}</span>
+      <span class="muted">— ${[...new Set(voters)].map(v => {
+        const n = voters.filter(x => x === v).length;
+        return n > 1 ? `${ctx.name(v)} ×${n}` : ctx.name(v);
+      }).join(', ')}</span>
     </div>`).join('');
 }
 
@@ -97,6 +100,7 @@ function challengeHtml(item, ctx) {
 function tribalHtml(item, ctx) {
   const votes = item.votes.filter(v => !v.shot && v.targetId != null).map(v => [v.targetId, v.voterId]);
   const shots = item.votes.filter(v => v.shot).map(v => v.voterId);
+  const extra = item.votes.filter(v => v.extra).map(v => v.voterId);
   // Voting in pairs, one partner's safety covers both: "Ann & Bea (an idol)", once per pair and reason
   const groupOf = tribalGroupOf(item);
   const safe = [...new Set(item.safe.map(s =>
@@ -106,7 +110,7 @@ function tribalHtml(item, ctx) {
   const note = flip && !flip.won ? 'No vote' : { rocks: 'Went to rocks', consensus: 'Decided by consensus' }[item.outcome];
   return `<div class="recap-row"><div class="recap-label">${item.tribeId != null ? ctx.tribe(item.tribeId) : 'Votes'}</div>
     ${recapTally(votes, ctx, tribalGroupOf(item))}
-    ${recapLines([['Coin flip', coinFlipHtml(flip, ctx)], ['Shot in the Dark', ctx.names(shots)], ['Safe', safe]])}
+    ${recapLines([['Coin flip', coinFlipHtml(flip, ctx)], ['Extra vote', ctx.names(extra)], ['Shot in the Dark', ctx.names(shots)], ['Safe', safe]])}
     ${note ? `<div class="recap-line muted">${note}</div>` : ''}</div>`;
 }
 

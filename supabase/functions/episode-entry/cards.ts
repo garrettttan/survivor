@@ -273,12 +273,21 @@ function challengeRows(card: Card, data: SeasonData, game: GameState): Result {
 // safe (their idol, their Shot in the Dark, immunity), neither can go home, and votes for the pair are nullified for
 // both. `safe` still lists only who was safe themselves (who played the idol or rolled).
 //
+// `extraVotes` (voter → target) is a second vote cast with an extra vote advantage. It's a vote like any other (a
+// Voted correctly or incorrectly row right after the voter's own, and its received rows), so it scores like one. That
+// they played an extra vote earlier in the episode is checked across cards (edit.ts playEpisode).
+//
 // `coinFlip` is set when someone at Tribal flipped a coin and called it: { castawayId, won, advantage } (advantage:
 // the new idol's name, or its id once the episode is saved). Lost: a Lost
 // the coin flip row is the whole Tribal (they go home, no one votes). Won: they're safe (`safe` marks them 'coin'),
 // and a Won the coin flip row carrying the new idol they won (`advantage`, its name) comes first; then the Tribal
 // goes on as usual.
 const SAFE_REASONS: Record<string, string> = { immunity: "immunity", idol: "an idol", shot: "Shot in the Dark", coin: "the coin flip" };
+
+/** Whether an advantage is an extra vote. Advantages have only a name, and every season names these "Extra vote …". */
+export function isExtraVote(advantageName: string | null | undefined): boolean {
+  return /^extra vote\b/i.test(advantageName?.trim() ?? "");
+}
 
 function tribalRows(card: Card, data: SeasonData, game: GameState): Result {
   const errors: string[] = [];
@@ -344,14 +353,14 @@ function tribalRows(card: Card, data: SeasonData, game: GameState): Result {
     for (const [id, reason] of safe) {
       if (reason === "shot" && votes.get(id) !== "shot") errors.push(`${name(data, id)} didn't play Shot in the Dark.`);
     }
-    for (const voter of attendees) {
-      const target = votes.get(voter);
-      if (target === undefined || target === null) errors.push(`Pick who ${name(data, voter)} voted for, or No vote.`);
-      else if (target === "none") continue;
-      else if (target === "shot") {
-        rows.push(row(voter, eventType(data, safe.get(voter) === "shot" ? EVENT_TYPE.shotSafe : EVENT_TYPE.shotNotSafe, errors)));
-      } else if (typeof target !== "number" || !attendees.includes(target) || target === voter) {
-        errors.push(`${name(data, voter)}'s vote has to be for someone else at this Tribal.`);
+    const extraVotes = new Map(entries(card.extraVotes).filter(([, target]) => target !== null && target !== undefined));
+    for (const id of extraVotes.keys()) {
+      if (!attendees.includes(id)) errors.push(`${name(data, id)} wasn't at this Tribal, so can't cast an extra vote at it.`);
+    }
+    // A vote for someone else at this Tribal: Voted correctly or incorrectly, and a received row for each castaway it was for
+    const castVote = (voter: number, target: unknown, label: string) => {
+      if (typeof target !== "number" || !attendees.includes(target) || target === voter) {
+        errors.push(`${name(data, voter)}'s ${label} has to be for someone else at this Tribal.`);
       } else if (pairOf(voter).includes(target)) {
         errors.push(`${name(data, voter)} can't vote for their own pair.`);
       } else if (bootId !== null) {
@@ -363,6 +372,14 @@ function tribalRows(card: Card, data: SeasonData, game: GameState): Result {
           received.push({ voter, row: row(member, type, { otherCastawayId: voter }) });
         }
       }
+    };
+    for (const voter of attendees) {
+      const target = votes.get(voter);
+      if (target === undefined || target === null) errors.push(`Pick who ${name(data, voter)} voted for, or No vote.`);
+      else if (target === "shot") {
+        rows.push(row(voter, eventType(data, safe.get(voter) === "shot" ? EVENT_TYPE.shotSafe : EVENT_TYPE.shotNotSafe, errors)));
+      } else if (target !== "none") castVote(voter, target, "vote");
+      if (extraVotes.has(voter)) castVote(voter, extraVotes.get(voter), "extra vote");
     }
   }
   // Received votes after every vote, by voter name (a stable sort: a pair's rows stay in pair order)
