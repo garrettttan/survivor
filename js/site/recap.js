@@ -122,6 +122,9 @@ function coinFlipHtml(flip, ctx) {
   return `${ctx.name(flip.castawayId)} <span class="muted">(called it, ${idol})</span>`;
 }
 
+// How a played advantage turned out, after its line in the recap (a successful play needs no note)
+const PLAY_RESULT_NOTE = { wasted: 'didn’t need to play it', forced: 'had to play it' };
+
 // What a grouped row is labelled, this item's entry in it, and whether the entry is more than a name
 function groupedEntry(item, ctx) {
   const badge = item.advantage ? advantageBadge(item.advantage) : '';
@@ -131,9 +134,10 @@ function groupedEntry(item, ctx) {
         return ['Gave away advantage', `${badge} ${ctx.name(item.castawayId)} <span class="muted">→</span> ${ctx.name(item.recipientId)}`];
       }
       if (item.action === 'played') {
-        const on = item.targetId != null && item.targetId !== item.castawayId ? ` <span class="muted">on</span> ${ctx.name(item.targetId)}` : '';
-        const wasted = item.changedOutcome ? '' : ' <span class="muted">(didn’t change the outcome)</span>';
-        return ['Played advantage', `${ctx.name(item.castawayId)} ${badge}${on}${wasted}`];
+        const onOther = item.targetId != null && item.targetId !== item.castawayId;
+        const on = onOther ? ` <span class="muted">${item.helpedTarget === false ? 'against' : 'on'}</span> ${ctx.name(item.targetId)}` : '';
+        const note = PLAY_RESULT_NOTE[item.result] ?? '';
+        return ['Played advantage', `${ctx.name(item.castawayId)} ${badge}${on}${note ? ` <span class="muted">(${note})</span>` : ''}`];
       }
       return [item.action === 'expired' ? 'Advantage expired' : 'Found advantage', `${ctx.name(item.castawayId)} ${badge}`];
     }

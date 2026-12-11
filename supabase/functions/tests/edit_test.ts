@@ -35,9 +35,10 @@ const data: SeasonData = {
   castawayById: new Map(NAMES.map((n, i) => [i + 1, { id: i + 1, firstName: n, lastName: "X", name: n, nickname: null }])),
   tribeById: new Map([[10, { id: 10, name: "Red", color: "#b91c1c" }], [11, { id: 11, name: "Blue", color: "#0284c7" }]]),
   eventTypeById: testTypes([E.startingTribe, E.wonTeamImmunity, E.satOutOfChallenge, E.votedCorrectly, E.votedIncorrectly,
-    E.votedOut, E.foundAdvantage, E.receivedVote, E.receivedNullifiedVote, E.wonCoinFlip, E.playedAdvantageSuccessfully]
+    E.votedOut, E.foundAdvantage, E.receivedVote, E.receivedNullifiedVote, E.wonCoinFlip, E.playedAdvantageSuccessfully,
+    E.forcedAdvantage, E.hadAdvantagePlayedAgainstThem]
     .map(id => testType(id, { advantageEffect: id === E.foundAdvantage || id === E.wonCoinFlip ? "gain"
-      : id === E.playedAdvantageSuccessfully ? "lose" : null, points: 1 }))),
+      : id === E.playedAdvantageSuccessfully || id === E.forcedAdvantage ? "lose" : null, points: 1 }))),
   advantageById: new Map([[100, { id: 100, name: "Idol" }], [101, { id: 101, name: "Extra vote (Blue)" }]]),
 };
 const lookups: Lookups = { tribeIdByName: new Map([["Red", 10], ["Blue", 11]]),
@@ -84,7 +85,7 @@ Deno.test("an edit that breaks a later Tribal says so, in that episode", () => {
 
 Deno.test("stored cards are used as stored, with a new advantage now named by its id", () => {
   const found: Card = { type: "advantage", action: "found", castawayId: 1, advantage: "Idol", recipientId: null,
-    targetId: null, changedOutcome: false };
+    targetId: null, result: null, helpedTarget: true };
   const events = saved([start({ 1: 10, 2: 10, 3: 11, 4: 11 })], [{ ...found, advantage: 100 }]);
   const stored = new Map([[2, [found]]]);
   const cards = episodeCards(2, events, stored, data, lookups);
@@ -109,7 +110,7 @@ Deno.test("a reopened coin flip names the idol it won by id, and saving it uncha
 
 // ── Extra votes ──────────────────────────────────────────────────────────────
 const advantageCard = (action: string, advantage: number): Card => ({ type: "advantage", action, castawayId: 3, advantage,
-  recipientId: null, targetId: null, changedOutcome: true });
+  recipientId: null, targetId: null, result: "successful", helpedTarget: true });
 const blueTribal = (extraVotes: Record<number, number>): Card =>
   ({ type: "tribal", tribeId: 11, outcome: "voted", bootId: 4, votes: { 3: 4, 4: 3 }, safe: {}, extraVotes });
 
@@ -143,4 +144,18 @@ Deno.test("an episode with an extra vote rebuilds from its rows as the same card
   const [, tribal] = rebuilt.cards;
   assertEquals([tribal.votes, tribal.extraVotes], [{ 3: 4, 4: 3 }, { 3: 4 }]);
   assertEquals(playEdit(2, rebuilt.cards, events, new Map(), data, lookups).changes, { added: [], removed: [] });
+});
+
+Deno.test("a forced extra vote still gives a second vote at Tribal", () => {
+  const events = saved([start({ 1: 10, 2: 10, 3: 11, 4: 11 }), advantageCard("found", 101)]);
+  const forced = { ...advantageCard("played", 101), result: "forced" };
+  assertEquals(playEpisode([forced, blueTribal({ 3: 4 })], 2, data, lookups, [...events]).errors, []);
+});
+
+Deno.test("a forced play against someone rebuilds from its rows as the same card", () => {
+  const card = { ...advantageCard("played", 100), targetId: 4, result: "forced", helpedTarget: false };
+  const events = saved([start({ 1: 10, 2: 10, 3: 11, 4: 11 }), advantageCard("found", 100)], [card]);
+  const rebuilt = episodeCards(2, events, new Map(), data, lookups);
+  assertEquals(rebuilt.fallbacks, []);
+  assertEquals(rebuilt.cards, [card]);
 });

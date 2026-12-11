@@ -73,6 +73,8 @@ const data: SeasonData = {
     type(E.playedAdvantageSuccessfully, { advantageEffect: "lose", points: 2 }),
     type(E.wastedAdvantage, { advantageEffect: "lose", points: -1 }),
     type(E.hadAdvantagePlayedForThem, { points: 1 }),
+    type(E.forcedAdvantage, { advantageEffect: "lose" }),
+    type(E.hadAdvantagePlayedAgainstThem),
     type(E.advantageExpired, { advantageEffect: "lose" }),
     type(E.votedOut),
     type(E.switchedTribes),
@@ -126,7 +128,7 @@ Deno.test("a new row replays like a saved one, and changes the game", () => {
 
 // ── Advantage cards ──────────────────────────────────────────────────────────
 const adv = (fields: Record<string, unknown>) => ({ type: "advantage", action: "found", castawayId: null, advantage: null,
-  recipientId: null, targetId: null, changedOutcome: false, ...fields });
+  recipientId: null, targetId: null, result: null, helpedTarget: true, ...fields });
 const summary = (r: ReturnType<typeof cardRows>) =>
   r.rows.map(x => [x.castawayId, x.eventType.name, x.otherCastawayId, x.advantageId ?? x.newAdvantage]);
 
@@ -167,10 +169,21 @@ Deno.test("found: an unheld advantage, or a new one by name", () => {
 });
 
 Deno.test("played: for themselves, or on someone else", () => {
-  assertEquals(summary(cardRows(adv({ action: "played", castawayId: 1, advantage: 100, changedOutcome: false }), data, game)),
+  assertEquals(summary(cardRows(adv({ action: "played", castawayId: 1, advantage: 100, result: "wasted" }), data, game)),
     [[1, "Wasted advantage", null, 100]]);
-  assertEquals(summary(cardRows(adv({ action: "played", castawayId: 1, advantage: 100, targetId: 2, changedOutcome: true }), data, game)),
+  assertEquals(summary(cardRows(adv({ action: "played", castawayId: 1, advantage: 100, targetId: 2, result: "successful" }), data, game)),
     [[1, "Played advantage successfully", 2, 100], [2, "Had advantage played for them", 1, 100]]);
+});
+
+Deno.test("played: forced, and against someone", () => {
+  assertEquals(summary(cardRows(adv({ action: "played", castawayId: 1, advantage: 100, targetId: 2, result: "forced",
+    helpedTarget: false }), data, game)),
+    [[1, "Forced to play advantage", 2, 100], [2, "Had advantage played against them", 1, 100]]);
+  // Played on themselves, there's no one it was for or against
+  assertEquals(summary(cardRows(adv({ action: "played", castawayId: 1, advantage: 100, result: "forced", helpedTarget: false }),
+    data, game)), [[1, "Forced to play advantage", null, 100]]);
+  assertEquals(cardRows(adv({ action: "played", castawayId: 1, advantage: 100 }), data, game).errors,
+    ["Pick how the play turned out."]);
 });
 
 Deno.test("expired", () => {
