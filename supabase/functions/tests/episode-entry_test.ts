@@ -438,6 +438,23 @@ Deno.test("tribal: voting in pairs, one partner's safety covers the pair", () =>
     ["Bea was safe with an idol, so their pair didn't go home."]);
 });
 
+Deno.test("tribal: an extra vote is a second vote, right after the voter's own, and is received too", () => {
+  const red3: GameState = { ...g, tribeOf: { ...g.tribeOf, 3: 10 } };
+  const tribal = (fields: Record<string, unknown>) => ({ type: "tribal", tribeId: 10, outcome: "voted", bootId: 3, ...fields });
+  assertEquals(rowsOf(tribal({ votes: { 1: 3, 2: 1, 3: 1 }, extraVotes: { 1: 3 } }), red3), [
+    ["Ann", "Voted correctly", "Cal"], ["Ann", "Voted correctly", "Cal"], ["Bea", "Voted incorrectly", "Ann"],
+    ["Cal", "Voted incorrectly", "Ann"],
+    ["Cal", "Received a vote", "Ann"], ["Cal", "Received a vote", "Ann"], ["Ann", "Received a vote", "Bea"],
+    ["Ann", "Received a vote", "Cal"], ["Cal", "Voted out", null],
+  ]);
+  // A blank extra vote is no extra vote; one alongside Shot in the Dark still counts
+  assertEquals(rowsOf(tribal({ votes: { 1: 3, 2: 3, 3: 1 }, extraVotes: { 2: null } }), red3).length, 7);
+  assertEquals(rowsOf(tribal({ votes: { 1: 3, 2: "shot", 3: 1 }, extraVotes: { 2: 3 } }), red3).filter(r => r[0] === "Bea"),
+    [["Bea", "Played Shot in the Dark (not safe)", null], ["Bea", "Voted correctly", "Cal"]]);
+  assertEquals(cardRows(tribal({ votes: { 1: 3, 2: 3, 3: 1 }, extraVotes: { 1: 1, 4: 3 } }), big, red3).errors,
+    ["Dee wasn't at this Tribal, so can't cast an extra vote at it.", "Ann's extra vote has to be for someone else at this Tribal."]);
+});
+
 Deno.test("tribal: rocks takes no votes", () => {
   assertEquals(rowsOf({ type: "tribal", tribeId: 11, outcome: "rocks", bootId: 4, votes: {} }), [["Dee", "Went home on rocks", null]]);
   assertEquals(errorsOf({ type: "tribal", tribeId: 11, outcome: "rocks", bootId: 1, votes: {} }), ["Ann wasn't at this Tribal."]);

@@ -200,9 +200,9 @@ function guessCard(remaining: EventRow[], data: SeasonData, game: GameState): Gu
 
 // Votes, then whoever went home. Each castaway at Tribal (everyone on the boot's tribe) votes as their row says, or
 // No vote if they have none: a consensus after a deadlock leaves the deadlocked pair without votes. Either Shot in the
-// Dark row is a vote of "shot"; the safe one also marks them safe. Safety from immunity or an idol makes no row here,
-// so a rebuilt Tribal doesn't have it. A Voted out row with no votes before it isn't guessed as a Tribal, since its
-// votes were never recorded. `run` is the votes with each one's Received a vote row. A vote for someone who was safe
+// Dark row is a vote of "shot"; the safe one also marks them safe. A castaway's second vote row is an extra vote.
+// Safety from immunity or an idol makes no row here, so a rebuilt Tribal doesn't have it. A Voted out row with no
+// votes before it isn't guessed as a Tribal, since its votes were never recorded. `run` is the votes with each one's Received a vote row. A vote for someone who was safe
 // (Received a nullified vote) isn't guessed, since why they were safe isn't in the rows, and neither is a Tribal
 // voted in pairs (its votes name a pair, not a castaway): such an episode always has its cards stored.
 function tribalGuess(run: EventRow[], remaining: EventRow[], data: SeasonData, game: GameState): Guess {
@@ -212,12 +212,18 @@ function tribalGuess(run: EventRow[], remaining: EventRow[], data: SeasonData, g
   if (tribeId === undefined) return null;
   const attendees = [...data.castawayById.keys()].filter(id => !game.out.includes(id) && game.tribeOf[id] === tribeId);
   const votes = run.filter(e => VOTES.has(e.event_type_id));
-  const cast = new Map(votes.map(e => [e.castaway_id, e.event_type_id === E.shotNotSafe || e.event_type_id === E.shotSafe ? "shot" : e.other_castaway_id]));
-  const card = {
+  // A castaway's first vote row is their vote; a second is an extra vote
+  const cast = new Map<number, unknown>(), extra = new Map<number, unknown>();
+  for (const e of votes) {
+    const target = e.event_type_id === E.shotNotSafe || e.event_type_id === E.shotSafe ? "shot" : e.other_castaway_id;
+    (cast.has(e.castaway_id) ? extra : cast).set(e.castaway_id, target);
+  }
+  const card: Card = {
     type: "tribal", tribeId, outcome: "voted", bootId: boot.castaway_id,
     votes: Object.fromEntries(attendees.map(id => [id, cast.get(id) ?? "none"])),
     safe: Object.fromEntries(votes.filter(e => e.event_type_id === E.shotSafe).map(e => [e.castaway_id, "shot"])),
   };
+  if (extra.size) card.extraVotes = Object.fromEntries(extra);
   return { card, rows: [...run, boot] };
 }
 

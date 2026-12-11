@@ -12,6 +12,7 @@ const adminTitle = `Season ${adminSeason}`;
 const PREVIEW_DELAY_MS = 400;
 // Won individual immunity (event_types.id; supabase/functions/_shared/event-types.ts)
 const WON_INDIVIDUAL_IMMUNITY = 11;
+const PLAYED_ADVANTAGE = [7, 8];        // Played advantage successfully, Wasted advantage
 
 const entry = {
   userId: null,          // the admin the form was drawn for (auth events repeat; only a new user redraws)
@@ -300,14 +301,18 @@ function hideHolder() {
   renderGame();
 }
 
-// What card `index` is drawn from: the game just before it, and who won individual immunity since the episode's last
-// Tribal before it (as of the latest preview), for a Tribal card to mark safe
+// What card `index` is drawn from: the game just before it, and since the episode's last Tribal before it (as of the
+// latest preview) who won individual immunity, for a Tribal card to mark safe, and who played an extra vote, for a
+// Tribal card to offer a second vote
 function cardCtx(index) {
   const lastTribal = entry.cards.slice(0, index).map(c => c.type).lastIndexOf('tribal');
-  const immune = (entry.preview?.rows || [])
-    .filter(r => r.card > lastTribal && r.card < index && r.eventTypeId === WON_INDIVIDUAL_IMMUNITY)
+  const since = (entry.preview?.rows || []).filter(r => r.card > lastTribal && r.card < index);
+  const immune = since.filter(r => r.eventTypeId === WON_INDIVIDUAL_IMMUNITY).map(r => r.castawayId);
+  const advantageName = a => typeof a === 'number' ? entry.ctx.advantages.find(x => x.id === a)?.name : a;
+  const extraVoters = since
+    .filter(r => PLAYED_ADVANTAGE.includes(r.eventTypeId) && isExtraVote(advantageName(r.advantage)))
     .map(r => r.castawayId);
-  return { ...entry.ctx, game: gameBefore(index), immune };
+  return { ...entry.ctx, game: gameBefore(index), immune, extraVoters };
 }
 
 // Every card, then a button to add each kind

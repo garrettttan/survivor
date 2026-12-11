@@ -6,7 +6,7 @@
 
 import { EVENT_TYPE } from "../_shared/event-types.ts";
 import type { EventRow } from "../_shared/replay.ts";
-import { cardRows, toEventRow, type Card, type CardRow, type SeasonData } from "./cards.ts";
+import { cardRows, isExtraVote, toEventRow, type Card, type CardRow, type SeasonData } from "./cards.ts";
 import { gameState, type GameState } from "./game.ts";
 import { rebuildEpisode, type Fallback } from "./rebuild.ts";
 
@@ -58,6 +58,8 @@ export interface EpisodeCards {
   fallbacks: Fallback[];                         // rebuilt rows that became custom cards
 }
 
+const PLAYED = new Set<number>([EVENT_TYPE.playedAdvantageSuccessfully, EVENT_TYPE.wastedAdvantage]);
+
 /**
  * Plays the cards in order from the game `replayed` ends with, each against the game the cards before it make.
  * The rows they make are added to `replayed`, so a later episode can be played after them.
@@ -67,13 +69,29 @@ export function playEpisode(cards: Card[], episode: number, data: SeasonData, lo
   played.states.push(gameState(replayed, lookups.tribeIdByName, lookups.advantageIdByName));
 
   const cried = new Set<number>();               // crying counts once per castaway per episode
+  const extraVotes = new Map<number, number>();  // castaway id → extra votes played this episode and not yet cast
+  const nameOf = (id: number) => data.castawayById.get(id)?.name;
   cards.forEach((card, index) => {
     const { rows, errors } = cardRows(card, data, played.states[played.states.length - 1]);
     for (const row of rows.filter(r => r.eventType.id === EVENT_TYPE.criedOnCamera)) {
-      if (cried.has(row.castawayId)) errors.push(`${data.castawayById.get(row.castawayId)?.name} already cried this episode.`);
+      if (cried.has(row.castawayId)) errors.push(`${nameOf(row.castawayId)} already cried this episode.`);
       cried.add(row.castawayId);
     }
+    // An extra vote cast at a Tribal uses up one played on an earlier card this episode
+    if (card?.type === "tribal" && card.outcome !== "rocks" && card.coinFlip?.won !== false) {
+      for (const [key, target] of Object.entries(card.extraVotes ?? {})) {
+        if (target === null || target === undefined) continue;
+        const voter = Number(key), left = extraVotes.get(voter) ?? 0;
+        if (left) extraVotes.set(voter, left - 1);
+        else errors.push(`${nameOf(voter)} didn't play an extra vote before this Tribal.`);
+      }
+    }
     if (errors.length) rows.length = 0;
+    // Counted only from a card that made its rows
+    for (const row of rows.filter(r => PLAYED.has(r.eventType.id))) {
+      const advantage = row.advantageId === null ? row.newAdvantage : data.advantageById.get(row.advantageId)?.name;
+      if (isExtraVote(advantage)) extraVotes.set(row.castawayId, (extraVotes.get(row.castawayId) ?? 0) + 1);
+    }
     for (const message of errors) played.errors.push({ card: index, message });
     for (const row of rows) {
       const seq = played.rows.length + 1;

@@ -21,7 +21,9 @@
 //                  pairs = who was paired with whom when castaways voted in pairs, else empty: a vote, and bootId, then
 //                  name the pair's first member and stand for the whole pair; coinFlip = who flipped the coin and whether
 //                  they called it right: lost, they went home and no one voted, so votes, safe, pairs and bootId are
-//                  empty; won, they're safe ('coin') and won a new idol, `advantage` its name, or its id once saved)
+//                  empty; won, they're safe ('coin') and won a new idol, `advantage` its name, or its id once saved;
+//                  extraVotes: { [voterId]: targetId } = a second vote from someone who played an extra vote earlier in
+//                  the episode)
 //   advantage    { action: 'found'|'gave'|'played'|'expired', castawayId, advantage, recipientId, targetId,
 //                  changedOutcome } (played: targetId = who it was played on, null when they played it for themselves)
 //   exit         { reason: 'medevac'|'quit'|'fire', castawayId }
@@ -75,7 +77,7 @@ const CARD_TYPES = {
     blank: ctx => {
       const tribes = tribesInPlay(ctx);
       const card = { tribeId: tribes.length === 1 ? tribes[0].id : null, votes: {}, outcome: 'voted', bootId: null,
-        safe: {}, pairs: {}, coinFlip: null, _paired: false, _votesFor: null, _wentHomeFor: null, _immunityFilled: false,
+        safe: {}, pairs: {}, extraVotes: {}, coinFlip: null, _paired: false, _votesFor: null, _wentHomeFor: null, _immunityFilled: false,
         ...NO_COIN_FLIP };
       prefillImmunity(card, ctx);
       return card;
@@ -87,18 +89,20 @@ const CARD_TYPES = {
       const pairs = card.pairs ?? {};
       const loaded = { ...card, pairs };
       return { pairs, _paired: Object.keys(pairs).length > 0, _votesFor: card.bootId,
-        _wentHomeFor: card.bootId === null ? null : wentHomeKey(loaded, card.bootId), safe: card.safe ?? {}, _immunityFilled: true,
+        _wentHomeFor: card.bootId === null ? null : wentHomeKey(loaded, card.bootId), safe: card.safe ?? {},
+        extraVotes: card.extraVotes ?? {}, _immunityFilled: true,
         ...loadCoinFlip(card.coinFlip) };
     },
-    reset: { tribeId: { votes: {}, bootId: null, pairs: {}, safe: {}, _votesFor: null, _wentHomeFor: null,
+    reset: { tribeId: { votes: {}, bootId: null, pairs: {}, safe: {}, extraVotes: {}, _votesFor: null, _wentHomeFor: null,
       _immunityFilled: false, ...NO_COIN_FLIP } },
     // Rocks takes no votes, so they're cleared (and filled in again if the outcome changes back). Only someone at
-    // this Tribal can be safe at it, and only someone who played Shot in the Dark can have been saved by it. A lost
+    // this Tribal can be safe at it or cast an extra vote at it, and only someone who played Shot in the Dark can have
+    // been saved by it. A lost
     // coin flip is the whole Tribal, so everything else is cleared; a won one makes the flipper safe.
     tidy: (card, ctx) => {
       if (tidyCoinFlip(card, ctx)) return;
       tidyPairs(card, ctx);
-      if (card.outcome === 'rocks') Object.assign(card, { votes: {}, _votesFor: null });
+      if (card.outcome === 'rocks') Object.assign(card, { votes: {}, extraVotes: {}, _votesFor: null });
       else if (card.tribeId !== null) prefillVotes(card, membersOf(card.tribeId, ctx));
       prefillImmunity(card, ctx);
       const attendees = card.tribeId === null ? [] : membersOf(card.tribeId, ctx);
@@ -106,6 +110,7 @@ const CARD_TYPES = {
         attendees.includes(Number(id)) && (reason !== 'shot' || card.votes[id] === 'shot') &&
         (reason !== 'coin' || (card.coinFlip?.won === true && card.coinFlip.castawayId === Number(id)))));
       if (card.coinFlip?.won === true) card.safe[card.coinFlip.castawayId] = 'coin';
+      card.extraVotes = Object.fromEntries(Object.entries(card.extraVotes || {}).filter(([id]) => attendees.includes(Number(id))));
     },
   },
   advantage: {
@@ -221,6 +226,11 @@ function tribesInPlay(ctx) {
 // The advantages a castaway holds ([{ id, name }])
 function heldBy(castawayId, ctx) {
   return ctx.game.held[castawayId] || [];
+}
+
+// Whether an advantage is an extra vote (by name, as episode-entry's isExtraVote decides)
+function isExtraVote(name) {
+  return /^extra vote\b/i.test((name || '').trim());
 }
 
 // A held advantage's value in a picker: its id, or its name while it's still new
@@ -531,7 +541,7 @@ function tidyCoinFlip(card, ctx) {
   const advantage = savedIdol && name.trim() === savedIdol.name ? savedIdol.id : name;
   card.coinFlip = { castawayId: card._coinId, won, ...(won === true && { advantage }) };
   if (won !== false) return false;
-  Object.assign(card, { votes: {}, safe: {}, pairs: {}, bootId: null, _paired: false, _votesFor: null, _wentHomeFor: null,
+  Object.assign(card, { votes: {}, safe: {}, pairs: {}, extraVotes: {}, bootId: null, _paired: false, _votesFor: null, _wentHomeFor: null,
     _immunityFilled: false });
   return true;
 }
@@ -591,13 +601,22 @@ function tribalHtml(card, ctx) {
     [{ id: 'immunity', name: 'Immunity', color: null }, { id: 'idol', name: 'Idol', color: null }],
     { ...card, safe: card.safe || {} }, ctx, attendees));
   if (card.outcome === 'rocks') return html;
-  // Shot in the Dark takes the place of a vote; Safe / Not safe appears once it's picked
-  const votes = attendees.map(id => `<div class="entry-pair">
+  // Shot in the Dark takes the place of a vote; Safe / Not safe appears once it's picked. Someone who played an extra
+  // vote since the last Tribal (or whose saved card has one) gets a second vote under their own.
+  const extraVotes = card.extraVotes || {};
+  const votes = attendees.map(id => {
+    const others = targets.filter(([t]) => !pairOf(card, id).includes(t));
+    const extra = (ctx.extraVoters || []).includes(id) || extraVotes[id] != null ? `<div class="entry-pair">
+      <span class="entry-pair-name muted">+ extra vote</span>
+      ${selectHtml({ map: 'extraVotes', key: id, num: true, rerender: true }, others, extraVotes[id], 'Not cast')}
+    </div>` : '';
+    return `<div class="entry-pair">
       <span class="entry-pair-name">${escapeHtml(ctx.short.get(id))}</span>
       ${selectHtml({ map: 'votes', key: id, num: true, rerender: true },
-        [...targets.filter(([t]) => !pairOf(card, id).includes(t)), ['none', 'No vote'], ['shot', 'Shot in the Dark']], card.votes[id])}
+        [...others, ['none', 'No vote'], ['shot', 'Shot in the Dark']], card.votes[id])}
       ${card.votes[id] === 'shot' ? shotOutcomeHtml(id, card.safe?.[id] === 'shot') : ''}
-    </div>`).join('');
+    </div>${extra}`;
+  }).join('');
   return html + groupHtml('Final-round votes', voteCountHtml(card, attendees, ctx) + votes);
 }
 
@@ -616,8 +635,9 @@ function shotOutcomeHtml(id, safe) {
 function voteCountHtml(card, attendees, ctx) {
   const counts = new Map();
   attendees.forEach(id => {
-    const target = card.votes[id];
-    if (typeof target === 'number') counts.set(target, (counts.get(target) || 0) + 1);
+    for (const target of [card.votes[id], card.extraVotes?.[id]]) {
+      if (typeof target === 'number') counts.set(target, (counts.get(target) || 0) + 1);
+    }
   });
   if (!counts.size) return '';
   // A vote for a pair counts against both: "Ann & Bea 3"

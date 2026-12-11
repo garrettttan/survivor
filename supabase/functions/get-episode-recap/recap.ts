@@ -20,7 +20,7 @@ export type RecapItem =
   // idol they won), else null; a lost flip is the whole Tribal, so its bootId is the flipper and there are no votes.
   | { type: "tribal"; tribeId: number | null; outcome: "voted" | "rocks" | "consensus"; bootId: number | null;
       pairs: number[][];
-      votes: { voterId: number; targetId: number | null; shot: boolean }[];
+      votes: { voterId: number; targetId: number | null; shot: boolean; extra: boolean }[];   // an extra vote right after its voter's own
       safe: { castawayId: number; reason: SafeReason }[];
       coinFlip: { castawayId: number | null; won: boolean; advantage: string | null } | null }
   // played: targetId is who it was played on, null when they played it for themselves
@@ -96,9 +96,13 @@ function tribal(card: Card, data: SeasonData): RecapItem {
   if (flip && !flip.won) {
     return { type: "tribal", tribeId: id(card.tribeId), outcome: "voted", bootId: flip.castawayId, pairs: [], votes: [], safe: [], coinFlip: flip };
   }
-  const votes = entries(card.votes)
-    .filter(([, target]) => target !== "none" && target !== null && target !== undefined)
-    .map(([voterId, target]) => ({ voterId, targetId: target === "shot" ? null : id(target), shot: target === "shot" }));
+  const extraVotes = new Map(entries(card.extraVotes).map(([voterId, target]) => [voterId, id(target)]));
+  const votes = entries(card.votes).flatMap(([voterId, target]) => {
+    const own = target !== "none" && target !== null && target !== undefined
+      ? [{ voterId, targetId: target === "shot" ? null : id(target), shot: target === "shot", extra: false }] : [];
+    const extra = extraVotes.get(voterId);
+    return extra == null ? own : [...own, { voterId, targetId: extra, shot: false, extra: true }];
+  });
   const safe = entries(card.safe)
     .filter(([, reason]) => SAFE_REASONS.has(reason))
     .map(([castawayId, reason]) => ({ castawayId, reason: reason as SafeReason }));

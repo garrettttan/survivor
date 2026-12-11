@@ -56,11 +56,21 @@ Deno.test("a Tribal leaves out who didn't vote, marks Shot in the Dark, and list
   assertEquals(item, {
     type: "tribal", tribeId: 2, outcome: "voted", bootId: 5, pairs: [],
     votes: [
-      { voterId: 1, targetId: 5, shot: false }, { voterId: 2, targetId: 5, shot: false },
-      { voterId: 4, targetId: null, shot: true }, { voterId: 5, targetId: 1, shot: false },
+      { voterId: 1, targetId: 5, shot: false, extra: false }, { voterId: 2, targetId: 5, shot: false, extra: false },
+      { voterId: 4, targetId: null, shot: true, extra: false }, { voterId: 5, targetId: 1, shot: false, extra: false },
     ],
     safe: [{ castawayId: 1, reason: "immunity" }, { castawayId: 6, reason: "idol" }], coinFlip: null,
   });
+});
+
+Deno.test("an extra vote follows its voter's own vote", () => {
+  const [item] = recapItems([{
+    type: "tribal", tribeId: 2, outcome: "voted", bootId: 5, votes: { "1": 5, "2": 5, "5": 1 }, extraVotes: { "1": 5 }, safe: {},
+  }], s51.data);
+  assertEquals(item.type === "tribal" && item.votes, [
+    { voterId: 1, targetId: 5, shot: false, extra: false }, { voterId: 1, targetId: 5, shot: false, extra: true },
+    { voterId: 2, targetId: 5, shot: false, extra: false }, { voterId: 5, targetId: 1, shot: false, extra: false },
+  ]);
 });
 
 Deno.test("a Tribal with a coin flip: won, the flipper is safe and the idol is named; lost, they're the boot and no one votes", () => {
