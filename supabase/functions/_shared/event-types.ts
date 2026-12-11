@@ -42,6 +42,8 @@ export const EVENT_TYPE = {
   receivedNullifiedVote: 38,                     // a final-round vote was cast for them, but they were safe
   wonCoinFlip: 40,                               // called the coin flip right: safe at Tribal, and won an idol (the row carries it)
   lostCoinFlip: 41,                              // called the coin flip wrong, and went home
+  forcedAdvantage: 42,                           // had to play an advantage, and it didn't change who went home
+  hadAdvantagePlayedAgainstThem: 43,             // someone else played an advantage on them that hurt them
 } as const;
 
 /** Challenge wins: format → prize → [1st place, 2nd place] (an individual challenge has no 2nd place) */

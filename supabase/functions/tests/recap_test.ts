@@ -97,7 +97,7 @@ Deno.test("a Tribal voted in pairs lists each pair's members", () => {
 Deno.test("advantages are named, by id or by the name of one first found that episode", () => {
   const [known] = [...s51.data.advantageById.values()];
   const [gave, found] = recapItems([
-    { type: "advantage", action: "gave", castawayId: 1, advantage: known.id, recipientId: 2, targetId: null, changedOutcome: false },
+    { type: "advantage", action: "gave", castawayId: 1, advantage: known.id, recipientId: 2, targetId: null, result: null, helpedTarget: true },
     { type: "advantage", action: "found", castawayId: 3, advantage: "Brand new idol", recipientId: null, targetId: null },
   ], s51.data);
   assertEquals(gave.type === "advantage" && [gave.advantage, gave.recipientId], [known.name, 2]);

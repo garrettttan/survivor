@@ -58,7 +58,7 @@ export interface EpisodeCards {
   fallbacks: Fallback[];                         // rebuilt rows that became custom cards
 }
 
-const PLAYED = new Set<number>([EVENT_TYPE.playedAdvantageSuccessfully, EVENT_TYPE.wastedAdvantage]);
+const PLAYED = new Set<number>([EVENT_TYPE.playedAdvantageSuccessfully, EVENT_TYPE.wastedAdvantage, EVENT_TYPE.forcedAdvantage]);
 
 /**
  * Plays the cards in order from the game `replayed` ends with, each against the game the cards before it make.

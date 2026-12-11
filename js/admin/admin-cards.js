@@ -25,7 +25,10 @@
 //                  extraVotes: { [voterId]: targetId } = a second vote from someone who played an extra vote earlier in
 //                  the episode)
 //   advantage    { action: 'found'|'gave'|'played'|'expired', castawayId, advantage, recipientId, targetId,
-//                  changedOutcome } (played: targetId = who it was played on, null when they played it for themselves)
+//                  result, helpedTarget } (played: targetId = who it was played on, null when they played it for
+//                  themselves; result = 'successful' (changed who went home, or protected someone who'd otherwise have
+//                  gone), 'wasted' (played by choice, did nothing they couldn't have done without it) or 'forced' (had
+//                  to play it, and it changed nothing); helpedTarget = played for the target (true) or against them)
 //   exit         { reason: 'medevac'|'quit'|'fire', castawayId }
 //   moment       { kind: 'iconic'|'cried', castawayId, note }
 //   ftc          { votes: { [jurorId]: finalistId } } (the finalists are everyone still in the game at this card;
@@ -115,7 +118,8 @@ const CARD_TYPES = {
   },
   advantage: {
     label: 'Advantage',
-    blank: () => ({ action: 'found', castawayId: null, advantage: null, recipientId: null, targetId: null, changedOutcome: false, _advantagePick: null }),
+    blank: () => ({ action: 'found', castawayId: null, advantage: null, recipientId: null, targetId: null, result: null,
+      helpedTarget: true, _advantagePick: null }),
     html: advantageHtml,
     // A saved Found card picked an advantage by id; a name is one first found in this card, not saved yet
     load: card => ({
@@ -123,11 +127,15 @@ const CARD_TYPES = {
         : typeof card.advantage === 'number' ? card.advantage : '__new__',
     }),
     reset: {
-      action: { castawayId: null, advantage: null, _advantagePick: null, recipientId: null, targetId: null },
+      action: { castawayId: null, advantage: null, _advantagePick: null, recipientId: null, targetId: null, result: null,
+        helpedTarget: true },
       castawayId: { advantage: null, _advantagePick: null, targetId: null },
+      targetId: { helpedTarget: true },
     },
-    // A found advantage is picked from the list (`_advantagePick`), or "New advantage…" and a name typed in the box
+    // A found advantage is picked from the list (`_advantagePick`), or "New advantage…" and a name typed in the box.
+    // Whether a play helped its target comes from its select as 'for' or 'against'.
     tidy: card => {
+      if (typeof card.helpedTarget !== 'boolean') card.helpedTarget = card.helpedTarget !== 'against';
       if (card.action !== 'found') return;
       card.advantage = card._advantagePick === '__new__' ? (typeof card.advantage === 'string' ? card.advantage : null) : card._advantagePick;
     },
@@ -678,10 +686,18 @@ function advantageHtml(card, ctx) {
   }
   if (card.action === 'played') {
     // Most advantages (an extra vote, an idol kept for yourself) are played by the holder for themselves
-    html += fieldHtml('Played on', selectHtml({ field: 'targetId', num: true },
+    html += fieldHtml('Played on', selectHtml({ field: 'targetId', num: true, rerender: true },
       castawayPairs(activeIds(ctx).filter(id => id !== card.castawayId), ctx), card.targetId, 'Themselves'));
-    html += `<label class="entry-check"><input type="checkbox" data-field="changedOutcome"${card.changedOutcome ? ' checked' : ''}>
-      Changed who went home</label>`;
+    // Played on someone else, it either helped them (an idol) or hurt them (a vote taken, sent out of Tribal)
+    if (card.targetId !== null) {
+      html += fieldHtml('For or against them', selectHtml({ field: 'helpedTarget' },
+        [['for', 'Helped them'], ['against', 'Hurt them']], card.helpedTarget === false ? 'against' : 'for', null));
+    }
+    html += fieldHtml('Result', selectHtml({ field: 'result' }, [
+      ['successful', 'Successful: changed who went home'],
+      ['wasted', 'Wasted: didn’t need to play it'],
+      ['forced', 'Forced: had to play it, changed nothing'],
+    ], card.result));
   }
   return html;
 }

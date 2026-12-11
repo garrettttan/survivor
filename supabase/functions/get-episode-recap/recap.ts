@@ -23,9 +23,11 @@ export type RecapItem =
       votes: { voterId: number; targetId: number | null; shot: boolean; extra: boolean }[];   // an extra vote right after its voter's own
       safe: { castawayId: number; reason: SafeReason }[];
       coinFlip: { castawayId: number | null; won: boolean; advantage: string | null } | null }
-  // played: targetId is who it was played on, null when they played it for themselves
+  // played: targetId is who it was played on, null when they played it for themselves; helpedTarget, whether it was
+  // played for them (true) or against them (false)
   | { type: "advantage"; action: "found" | "gave" | "played" | "expired"; castawayId: number | null;
-      advantage: string | null; recipientId: number | null; targetId: number | null; changedOutcome: boolean }
+      advantage: string | null; recipientId: number | null; targetId: number | null;
+      result: "successful" | "wasted" | "forced" | null; helpedTarget: boolean }
   | { type: "exit"; reason: "medevac" | "quit" | "fire"; castawayId: number | null }
   | { type: "moment"; kind: "iconic" | "cried"; castawayId: number | null; note: string }
   // The winner is whoever got the most jury votes
@@ -163,7 +165,9 @@ export function recapItems(cards: Card[], data: SeasonData): RecapItem[] {
       case "advantage": return [{
         type: "advantage", action: card.action, castawayId: id(card.castawayId),
         advantage: advantageName(card.advantage, data), recipientId: id(card.recipientId),
-        targetId: id(card.targetId), changedOutcome: card.changedOutcome === true,
+        targetId: id(card.targetId),
+        result: ["successful", "wasted", "forced"].includes(card.result) ? card.result : null,
+        helpedTarget: card.helpedTarget !== false,
       }];
       case "exit": return [{ type: "exit", reason: card.reason, castawayId: id(card.castawayId) }];
       case "moment": return [{ type: "moment", kind: card.kind, castawayId: id(card.castawayId), note: String(card.note ?? "") }];

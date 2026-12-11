@@ -526,9 +526,18 @@ function activeCastaway(value: unknown, label: string, data: SeasonData, game: G
   return null;
 }
 
+// A played advantage's result → the holder's row. Successful: it changed who went home, or protected someone who would
+// otherwise have gone home. Wasted: played by choice, and it did nothing the holder couldn't have done without it.
+// Forced: it had to be played (it would expire, or its rules say so) and didn't change who went home.
+const PLAY_RESULT: Record<string, number> = {
+  successful: EVENT_TYPE.playedAdvantageSuccessfully,
+  wasted: EVENT_TYPE.wastedAdvantage,
+  forced: EVENT_TYPE.forcedAdvantage,
+};
+
 // Advantage: found (an existing one nobody holds, or a new one by name), gave away (a Gave away row for the giver
-// and a Received row for the recipient, each pointing at the other), played (successfully or wasted, plus Had
-// played for them when played on someone else), or expired. An advantage is a number (advantages.id) or a string
+// and a Received row for the recipient, each pointing at the other), played (successfully, wasted or forced, plus
+// Had it played for or against them when played on someone else), or expired. An advantage is a number (advantages.id) or a string
 // (the name of one first found this episode).
 function advantageRows(card: Card, data: SeasonData, game: GameState): Result {
   const errors: string[] = [];
@@ -588,11 +597,15 @@ function advantageRows(card: Card, data: SeasonData, game: GameState): Result {
     // No target: they played it for themselves (an extra vote, or an idol on themselves)
     const targetId = idOrNull(card.targetId);
     if (targetId !== null && targetId !== holderId) activeCastaway(targetId, "who it was played on", data, game, errors);
-    const played = eventType(data, card.changedOutcome ? EVENT_TYPE.playedAdvantageSuccessfully : EVENT_TYPE.wastedAdvantage, errors);
-    const forThem = targetId !== null && targetId !== holderId ? eventType(data, EVENT_TYPE.hadAdvantagePlayedForThem, errors) : null;
+    const resultType = PLAY_RESULT[card.result];
+    if (resultType === undefined) errors.push("Pick how the play turned out.");
+    const played = resultType === undefined ? null : eventType(data, resultType, errors);
+    const onOther = targetId !== null && targetId !== holderId;
+    const onThem = onOther ? eventType(data, card.helpedTarget === false
+      ? EVENT_TYPE.hadAdvantagePlayedAgainstThem : EVENT_TYPE.hadAdvantagePlayedForThem, errors) : null;
     if (errors.length) return { rows: [], errors };
-    const rows = [row(holderId!, played, { ...ref, otherCastawayId: forThem ? targetId : null })];
-    if (forThem) rows.push(row(targetId!, forThem, { ...ref, otherCastawayId: holderId }));
+    const rows = [row(holderId!, played!, { ...ref, otherCastawayId: onOther ? targetId : null })];
+    if (onThem) rows.push(row(targetId!, onThem, { ...ref, otherCastawayId: holderId }));
     return { rows, errors };
   }
 

@@ -134,7 +134,7 @@ function guessCard(remaining: EventRow[], data: SeasonData, game: GameState): Gu
   };
   const tribeChange = (fields: Card) => ({ type: "tribeChange", kind: "swap", moves: {}, castawayId: null, tribeId: null, ...fields });
   const advantage = (fields: Card) => ({ type: "advantage", action: "found", castawayId: r.castaway_id, advantage: r.advantage_id,
-    recipientId: null, targetId: null, changedOutcome: false, ...fields });
+    recipientId: null, targetId: null, result: null, helpedTarget: true, ...fields });
 
   switch (r.event_type_id) {
     case E.startingTribe:
@@ -162,13 +162,18 @@ function guessCard(remaining: EventRow[], data: SeasonData, game: GameState): Gu
       return { card: advantage({ action: "gave", castawayId: giver, recipientId: recipient }), rows: other ? [r, other] : [r] };
     }
     case E.playedAdvantageSuccessfully:
-    case E.wastedAdvantage: {
-      // Played on someone else: they have a Had advantage played for them row pointing back
-      const forThem = r.other_castaway_id === null ? undefined : remaining.find(e => e.event_type_id === E.hadAdvantagePlayedForThem &&
+    case E.wastedAdvantage:
+    case E.forcedAdvantage: {
+      // Played on someone else: they have a Had advantage played for (or against) them row pointing back
+      const onThem = r.other_castaway_id === null ? undefined : remaining.find(e =>
+        (e.event_type_id === E.hadAdvantagePlayedForThem || e.event_type_id === E.hadAdvantagePlayedAgainstThem) &&
         e.advantage_id === r.advantage_id && e.castaway_id === r.other_castaway_id && e.other_castaway_id === r.castaway_id);
+      const result = r.event_type_id === E.playedAdvantageSuccessfully ? "successful"
+        : r.event_type_id === E.wastedAdvantage ? "wasted" : "forced";
       return {
-        card: advantage({ action: "played", targetId: r.other_castaway_id, changedOutcome: r.event_type_id === E.playedAdvantageSuccessfully }),
-        rows: forThem ? [r, forThem] : [r],
+        card: advantage({ action: "played", targetId: r.other_castaway_id, result,
+          helpedTarget: onThem?.event_type_id !== E.hadAdvantagePlayedAgainstThem }),
+        rows: onThem ? [r, onThem] : [r],
       };
     }
 

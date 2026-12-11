@@ -12,7 +12,7 @@ const adminTitle = `Season ${adminSeason}`;
 const PREVIEW_DELAY_MS = 400;
 // Won individual immunity (event_types.id; supabase/functions/_shared/event-types.ts)
 const WON_INDIVIDUAL_IMMUNITY = 11;
-const PLAYED_ADVANTAGE = [7, 8];        // Played advantage successfully, Wasted advantage
+const PLAYED_ADVANTAGE = [7, 8, 42];    // Played advantage successfully, Wasted advantage, Forced to play advantage
 
 const entry = {
   userId: null,          // the admin the form was drawn for (auth events repeat; only a new user redraws)
