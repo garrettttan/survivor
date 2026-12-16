@@ -8,7 +8,9 @@
   --card-bg:     #ffffff;   /* cards, tables, pills */
   --surface-2:   #f3ece0;   /* sunken: table headers, inner cards, pressed */
   --card-border: #e7dcc6;
-  --header-bg:   linear-gradient(135deg, #fde7cf 0%, #fbd3a8 50%, #fde7cf 100%);
+  --header-light: #fde7cf;  /* the header's gradient, edges */
+  --header-mid:   #fbd3a8;  /* the header's gradient, middle */
+  --header-bg:   linear-gradient(135deg, var(--header-light) 0%, var(--header-mid) 50%, var(--header-light) 100%);
 
   /* ── Color: text ── */
   --text:     #2b1d0e;
