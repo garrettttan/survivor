@@ -1,0 +1,93 @@
+/* Design tokens: the values every stylesheet draws from. Loaded first on both pages. Reach for a token before
+   writing a raw value; if none fits, add one here rather than a one-off in a component.
+   Team and tribe colors are data, not tokens: they come from js/shared/colors.js as --tribe / --team. */
+
+:root {
+  /* ── Color: surfaces ── */
+  --bg:          #faf6ee;   /* page */
+  --card-bg:     #ffffff;   /* cards, tables, pills */
+  --surface-2:   #f3ece0;   /* sunken: table headers, inner cards, pressed */
+  --card-border: #e7dcc6;
+  --header-bg:   linear-gradient(135deg, #fde7cf 0%, #fbd3a8 50%, #fde7cf 100%);
+
+  /* ── Color: text ── */
+  --text:     #2b1d0e;
+  --muted:    #7a6a4f;
+  --on-accent: #fff;        /* text and icons on a filled --fire / team / tribe color */
+
+  /* ── Color: accents ── */
+  --fire:   #c2410c;        /* brand, interactive, points */
+  --ember:  #b91c1c;        /* errors, eliminations, rank down */
+  --active: #15803d;        /* still in the game, rank up, positive points */
+  --adv:       #7e22ce;     /* idols and advantages */
+  --adv-light: #a855f7;
+
+  /* Accent tints: fills and borders made from the accents above */
+  --fire-tint:          rgba(194,65,12,0.06);   /* row hover */
+  --fire-border:        rgba(194,65,12,0.4);    /* outlined pills at rest; solid --fire on hover */
+  --fire-border-strong: rgba(194,65,12,0.5);    /* dashed "add / new" outlines */
+  --active-tint:        rgba(34,197,94,0.12);
+  --active-tint-strong: rgba(34,197,94,0.25);
+  --adv-tint:           rgba(168,85,247,0.15);
+  --adv-tint-strong:    rgba(168,85,247,0.25);
+
+  /* ── Color: lines and washes (the text color at low opacity, so they sit on any surface) ── */
+  --line:        rgba(61,42,15,0.2);    /* dividers between groups */
+  --line-soft:   rgba(61,42,15,0.15);   /* dividers between rows */
+  --line-faint:  rgba(61,42,15,0.1);    /* dividers inside a card; also the pressed-row fill */
+  --wash:        rgba(61,42,15,0.05);   /* faint fill behind a group */
+  --line-muted:  rgba(122,106,79,0.5);  /* outline of a crossed-out chip */
+  --underline:   rgba(61,42,15,0.25);   /* quiet link underline */
+  --press-opaque: #eceae7;              /* --line-faint over white, made opaque for sticky cells */
+
+  /* ── Color: overlays ── */
+  --scrim:  rgba(0,0,0,0.35);
+  --handle: rgba(0,0,0,0.2);
+
+  /* ── Type ── */
+  --font-display: 'Oswald', sans-serif;                  /* headings, numbers, pills, labels */
+  --font-body:    'Open Sans', system-ui, sans-serif;    /* everything else */
+
+  --text-3xs:  0.625rem;  /* 10px  fine print: badges, tiny caps labels */
+  --text-2xs:  0.75rem;   /* 12px  captions, chips, table headers */
+  --text-xs:   0.8rem;    /* 13px  secondary text, tabs */
+  --text-sm:   0.85rem;   /* 14px  dense UI text, pills */
+  --text-md:   0.9rem;    /* 14px  body text in cards */
+  --text-base: 1rem;      /* 16px  default; form inputs (iOS zooms below 16px) */
+  --text-lg:   1.1rem;    /* 18px  small numbers, compact titles */
+  --text-xl:   1.3rem;    /* 21px  section titles, ranks */
+  --text-2xl:  1.4rem;    /* 22px  big numbers, sheet title */
+  --text-3xl:  2rem;      /* 32px  logo text */
+
+  --tracking-sm: 0.5px;   /* Oswald UI text */
+  --tracking-md: 1px;
+  --tracking-lg: 1.5px;   /* uppercase labels and section titles */
+  --tracking-xl: 2px;
+
+  /* ── Shape ── */
+  --radius-sm:   4px;     /* badges, bars */
+  --radius-md:   8px;     /* controls, inputs, tables, cards */
+  --radius-lg:   12px;    /* panels and modals */
+  --radius-xl:   16px;    /* bottom sheet's top corners */
+  --radius-pill: 999px;   /* pills, chips; a circle on a square element */
+
+  --shadow-sm:  0 1px 3px rgba(61,42,15,0.15);   /* raised knob */
+  --shadow-pop: 0 4px 14px rgba(0,0,0,0.12);     /* popovers */
+
+  --focus-ring: 2px solid var(--fire);
+
+  /* ── Motion ── */
+  --dur-fast: 0.15s;      /* color and border feedback on hover / press */
+  --dur-base: 0.25s;      /* movement: expanding, sliding, sheets */
+  --ease-spring: cubic-bezier(0.3, 0.7, 0.4, 1);   /* knobs that slide into place */
+
+  /* ── Spacing (adopted as each component moves onto the shared primitives) ── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+}
