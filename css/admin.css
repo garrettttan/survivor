@@ -4,7 +4,7 @@
 .header-subtitle {
   margin-top: 0.15rem;
   font-family: var(--font-display);
-  font-size: 0.95rem;
+  font-size: var(--text-md);
   font-weight: 600;
   letter-spacing: var(--tracking-lg);
   color: var(--muted);
@@ -270,7 +270,7 @@
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-left: 3px solid var(--fire);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 .entry-card.has-errors { border-color: var(--ember); border-left-color: var(--ember); }
 .entry-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
@@ -306,7 +306,7 @@
 .entry-row-points.zero { color: var(--muted); font-weight: 400; }
 /* What an edit changes: one block per episode it reaches, each with the rows it adds and removes */
 .entry-change + .entry-change { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--card-border); }
-.entry-change-title { display: flex; align-items: baseline; gap: 0.6rem; font-size: 0.95rem; font-weight: 600; }
+.entry-change-title { display: flex; align-items: baseline; gap: 0.6rem; font-size: var(--text-md); font-weight: 600; }
 .entry-change-title .entry-hint { margin: 0; font-weight: 400; }
 .entry-change > .entry-hint { margin-top: 0.3rem; }
 .entry-change .entry-card-rows:first-of-type { border-top: 0; padding-top: 0; margin-top: 0.5rem; }
@@ -342,12 +342,12 @@
   gap: 0.5rem;
   margin-bottom: 1.25rem;
   padding: 0.7rem 1rem;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   font-size: var(--text-md);
 }
 .entry-restore { background: var(--surface-2); }
 .entry-restore-actions { display: flex; gap: 1rem; }
-.entry-flash { background: rgba(21,128,61,0.1); color: var(--active); }
+.entry-flash { background: var(--active-tint); color: var(--active); }
 .entry-flash a { color: inherit; font-weight: 600; }
 
 /* Save: stuck to the bottom of the screen so it's always in reach */

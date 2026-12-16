@@ -139,7 +139,7 @@ html { scroll-behavior: smooth; }
   text-decoration: none;
   white-space: nowrap;
   padding: 0.45rem 0.8rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   -webkit-tap-highlight-color: transparent;
   transition: color var(--dur-fast), background var(--dur-fast);
 }
@@ -202,7 +202,7 @@ html { scroll-behavior: smooth; }
 }
 .player-name {
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: var(--text-base);
 }
 .points-cell {
   font-family: var(--font-display);
@@ -229,7 +229,7 @@ html { scroll-behavior: smooth; }
   background: var(--active-tint);
   color: var(--active);
   border: 1px solid var(--active-tint-strong);
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   font-size: var(--text-2xs);
   padding: 0.15rem 0.6rem;
 }
@@ -294,7 +294,7 @@ html { scroll-behavior: smooth; }
   padding: 0.3rem 0.85rem;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.2s;
+  transition: color var(--dur-fast);
 }
 .segmented button[aria-pressed="true"] { color: var(--fire); }
 @media (hover: hover) {
@@ -325,10 +325,10 @@ html { scroll-behavior: smooth; }
   position: relative;
   width: 36px;
   height: 20px;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   background: var(--surface-2);
   border: 1px solid var(--card-border);
-  transition: background 0.2s, border-color 0.2s;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
 }
 .toggle-wrap.on .toggle-track {
   background: var(--active-tint-strong);
@@ -342,7 +342,7 @@ html { scroll-behavior: smooth; }
   height: 14px;
   border-radius: 50%;
   background: var(--muted);
-  transition: transform var(--dur-base) var(--ease-spring), background 0.2s;
+  transition: transform var(--dur-base) var(--ease-spring), background var(--dur-fast);
 }
 .toggle-wrap.on .toggle-thumb {
   transform: translateX(16px);
@@ -367,7 +367,7 @@ html { scroll-behavior: smooth; }
   color: var(--muted);
   transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
 }
-.expand-btn svg { transition: transform 0.2s; }
+.expand-btn svg { transition: transform var(--dur-base); }
 .team-row.open .expand-btn { background: var(--team); border-color: var(--team); color: var(--on-accent); }
 .team-row.open .expand-btn svg { transform: rotate(180deg); }
 @media (hover: hover) {
@@ -411,9 +411,9 @@ html { scroll-behavior: smooth; }
 }
 /* Small caps headings over the winner pick and the roster in a team's expanded detail */
 .detail-label {
-  font-size: 0.68rem;
+  font-size: var(--text-3xs);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-sm);
   text-transform: uppercase;
   color: var(--muted);
   margin-bottom: 0.3rem;
@@ -430,7 +430,7 @@ html { scroll-behavior: smooth; }
   border-radius: var(--radius-md);
 }
 .winner-pick .detail-label { margin-bottom: 0; }
-.winner-pick-value { font-size: 0.875rem; font-weight: 500; }
+.winner-pick-value { font-size: var(--text-sm); font-weight: 500; }
 .castaway-row {
   display: flex;
   justify-content: space-between;
@@ -444,7 +444,7 @@ html { scroll-behavior: smooth; }
 .castaway-row:last-child { border-bottom: none; }
 .castaway-row.out { opacity: 0.38; }
 .castaway-row.out .castaway-name { text-decoration: line-through; }
-.castaway-name { font-size: 0.875rem; font-weight: 500; }
+.castaway-name { font-size: var(--text-sm); font-weight: 500; }
 .castaway-pts {
   font-family: var(--font-display);
   font-size: var(--text-lg);
@@ -462,11 +462,11 @@ html { scroll-behavior: smooth; }
 
 .badge {
   display: inline-block;
-  font-size: 0.62rem;
+  font-size: var(--text-3xs);
   padding: 0.1rem 0.4rem;
   border-radius: var(--radius-sm);
   font-weight: 600;
-  letter-spacing: 0.3px;
+  letter-spacing: var(--tracking-sm);
 }
 .badge-tribe { border: 1px solid; } /* color set inline per tribe */
 .badge-adv   { background: var(--adv-tint); color: var(--adv); border: 1px solid var(--adv-tint-strong); }
@@ -547,7 +547,7 @@ html { scroll-behavior: smooth; }
   background: var(--card-bg);
   color: var(--text);
   font: 400 var(--text-xs) var(--font-display);
-  letter-spacing: 0.3px;
+  letter-spacing: var(--tracking-sm);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: opacity var(--dur-fast), border-color var(--dur-fast), background-color var(--dur-fast);
@@ -599,7 +599,7 @@ html { scroll-behavior: smooth; }
   margin-left: 0.25rem;
   letter-spacing: 0;
 }
-.sort-ind sup { font-size: 0.6rem; margin-left: 1px; }
+.sort-ind sup { font-size: var(--text-3xs); margin-left: 1px; }
 .sort-hint {
   font-size: var(--text-2xs);
   color: var(--muted);
@@ -638,7 +638,7 @@ html { scroll-behavior: smooth; }
   flex-direction: column;
   overflow: hidden;
   transform: translateY(100%);
-  transition: transform 0.3s ease;
+  transition: transform var(--dur-base) ease;
 }
 .bottom-sheet.open { transform: translateY(0); }
 
@@ -655,7 +655,7 @@ html { scroll-behavior: smooth; }
   content: '';
   width: 40px; height: 4px;
   background: var(--handle);
-  border-radius: 2px;
+  border-radius: var(--radius-pill);
 }
 /* The panel's top bar, pinned above the scrolling content: the drag handle (phones), the back pill and title,
    and the close button. A line appears under it once the content scrolls (castaway-sheet.js). */
@@ -741,7 +741,7 @@ html { scroll-behavior: smooth; }
   background: var(--fire);
   color: var(--on-accent);
   font-family: var(--font-display);
-  font-size: 0.95rem;
+  font-size: var(--text-md);
   font-weight: 600;
   letter-spacing: var(--tracking-sm);
   cursor: pointer;
@@ -876,11 +876,11 @@ html { scroll-behavior: smooth; }
   padding: 0.5rem 0.6rem 0.6rem;
   background: var(--tribe-tint);
   border: 1px solid var(--tribe-tint-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 }
 .band-members-label {
   font-family: var(--font-display);
-  font-size: 0.62rem;
+  font-size: var(--text-3xs);
   letter-spacing: var(--tracking-lg);
   text-transform: uppercase;
   color: var(--muted);
@@ -926,10 +926,10 @@ html { scroll-behavior: smooth; }
 /* Badges inside timeline rows: smaller than elsewhere, centered on the text line
    (two classes, so this also wins over the phone-size .badge rule) */
 .sheet-episode .badge {
-  font-size: 0.58rem;
+  font-size: var(--text-3xs);
   padding: 0 0.3rem;
   line-height: 1.4;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   vertical-align: middle;
   position: relative;
   top: -0.1em; /* middle still sits a little low next to the row text */
@@ -967,7 +967,7 @@ html { scroll-behavior: smooth; }
   padding: 1rem 1.1rem 1.1rem;
 }
 .recap-title { font: 700 var(--text-xl) var(--font-display); color: var(--text); }
-.recap-headline { margin-top: 0.4rem; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.95rem; }
+.recap-headline { margin-top: 0.4rem; display: flex; flex-direction: column; gap: 0.3rem; font-size: var(--text-md); }
 .recap-badges { display: inline-flex; gap: 0.25rem; vertical-align: middle; }
 .recap-group {
   margin-top: 0.9rem;
@@ -986,7 +986,7 @@ html { scroll-behavior: smooth; }
 .recap-row + .recap-row { border-top: 1px solid var(--line-faint); }
 .recap-label { font-size: var(--text-xs); color: var(--muted); margin-bottom: 0.2rem; }
 .recap-whos { display: flex; flex-wrap: wrap; gap: 0.2rem 0.75rem; font-size: var(--text-md); }
-.recap-who .badge { font-size: 0.65rem; }
+.recap-who .badge { font-size: var(--text-3xs); }
 .recap-whos-stacked { flex-direction: column; gap: 0.25rem; }
 .recap-vote { font-size: var(--text-md); padding: 0.1rem 0; }
 .recap-line { font-size: var(--text-md); padding: 0.1rem 0; }
@@ -1022,7 +1022,7 @@ html { scroll-behavior: smooth; }
   .standings-table td { padding: 0.6rem var(--cell-x); }
   .points-cell { font-size: var(--text-lg); }
   .rank-num { font-size: var(--text-base); }
-  .player-name { font-size: 0.95rem; }
+  .player-name { font-size: var(--text-md); }
 
   .chart-card { padding: 1rem 0.75rem; }
 
@@ -1031,11 +1031,11 @@ html { scroll-behavior: smooth; }
   .detail-pad { padding: 0 var(--cell-x) 0.6rem; }
   .castaway-row { padding: 0.4rem 6px 0.4rem 0.75rem; }
   .winner-pick { padding: 0.4rem 0.75rem; }
-  .winner-pick-value { font-size: 0.82rem; }
-  .castaway-name { font-size: 0.82rem; }
-  .castaway-pts { font-size: 0.95rem; }
+  .winner-pick-value { font-size: var(--text-xs); }
+  .castaway-name { font-size: var(--text-xs); }
+  .castaway-pts { font-size: var(--text-md); }
 
-  .badge { font-size: 0.7rem; }
+  .badge { font-size: var(--text-2xs); }
   .team-chart-inner { height: 260px; }
   .sort-hint { display: none; }
 
@@ -1055,7 +1055,7 @@ html { scroll-behavior: smooth; }
   #overview-table td:nth-child(6) { white-space: nowrap; }
   #overview-table th,
   #overview-table td { padding: 0.35rem 0.6rem; }
-  #overview-table .points-cell { font-size: 0.95rem; }
+  #overview-table .points-cell { font-size: var(--text-md); }
   #overview-table .name-full { display: none; }
   #overview-table .name-short { display: inline; }
   /* Only the current tribe; full tribe history is in the detail sheet */
@@ -1101,5 +1101,5 @@ html { scroll-behavior: smooth; }
 .muted { color: var(--muted); }
 .empty-note { font-size: var(--text-xs); color: var(--muted); }
 .eliminated-label { color: var(--ember); font-size: var(--text-xs); }
-.episode-label { font-size: 0.7rem; color: var(--muted); letter-spacing: var(--tracking-md); font-family: Oswald; margin-bottom: 0.2rem; }
+.episode-label { font-size: var(--text-2xs); color: var(--muted); letter-spacing: var(--tracking-md); font-family: var(--font-display); margin-bottom: 0.2rem; }
 .event-pts { color: var(--fire); font-weight: 600; padding-left: 0.75rem; white-space: nowrap; }
