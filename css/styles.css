@@ -231,49 +231,30 @@ html { scroll-behavior: smooth; }
   margin-bottom: 1rem;
   flex-wrap: wrap;
 }
+/* A finished season has no Active only switch, so the overview's row is empty */
+.chart-controls:empty { display: none; }
 
-/* Segmented selector (standings chart: scores / ranks). Two equal columns; the white highlight is a ::before that
-   slides under the chosen one, like an iOS segmented control. */
-.segmented {
-  position: relative;
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 2px;
-  border-radius: var(--radius-pill);
-  background: var(--sunken);
+/* Chip: one selectable chip (the design system's Chip). Picked fills fire. Used for the chart's Scores / Ranks. */
+.chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.chip {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  min-height: 30px;
+  padding: 0.15rem 0.7rem;
   border: 1px solid var(--border);
-}
-.segmented::before {
-  content: '';
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 2px;
-  width: calc(50% - 2px);
   border-radius: var(--radius-pill);
-  background: var(--card);
-  box-shadow: var(--shadow-sm);
-  transition: transform var(--dur-base) var(--ease-spring);
-}
-.segmented[data-selected="1"]::before { transform: translateX(100%); }
-.segmented button {
-  position: relative; /* above the highlight */
-  color: var(--muted);
-  background: none;
-  border: none;
-  border-radius: var(--radius-pill);
-  padding: 0.3rem 0.85rem;
+  background: var(--card); color: var(--text);
+  font: var(--type-small);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color var(--dur-fast);
-  font: var(--type-label); letter-spacing: var(--tracking-wide); text-transform: uppercase;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
 }
-.segmented button[aria-pressed="true"] { color: var(--fire); }
+.chip:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.chip[aria-pressed="true"] { background: var(--fire); border-color: var(--fire); color: var(--on-accent); }
 @media (hover: hover) {
-  .segmented button[aria-pressed="false"]:hover { color: var(--text); }
+  .chip:not([aria-pressed="true"]):hover { border-color: var(--fire); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .segmented::before, .segmented button { transition: none; }
+  .chip { transition: none; }
 }
 
 /* Toggle switch */
@@ -558,11 +539,6 @@ html { scroll-behavior: smooth; }
   color: var(--fire);
   margin-left: 0.25rem;
   letter-spacing: 0;
-}
-.sort-ind sup { font-size: var(--text-12); margin-left: 1px; }
-.sort-hint {
-  color: var(--muted);
-  font: var(--type-small);
 }
 
 /* ── Castaway Detail (bottom sheet on mobile, modal on desktop) */
@@ -971,7 +947,6 @@ html { scroll-behavior: smooth; }
   .winner-pick { padding: 0.4rem 0.75rem; }
 
   .team-chart-inner { height: 260px; }
-  .sort-hint { display: none; }
 
   /* Keep castaway names in view while the overview table scrolls sideways */
   #overview-table { overflow: visible; }
