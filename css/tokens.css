@@ -1,70 +1,49 @@
 /* Design tokens: the values every stylesheet draws from. Loaded first on both pages. Reach for a token before
-   writing a raw value; if none fits, add one here rather than a one-off in a component.
+   writing a raw value; if none fits, change the design system first rather than adding a one-off here.
    Team and tribe colors are data, not tokens: they come from js/shared/colors.js as --tribe / --team. */
 
 :root {
-  /* ── Color: surfaces ── */
-  --bg:          #faf6ee;   /* page */
-  --card-bg:     #ffffff;   /* cards, tables, pills */
-  --surface-2:   #f3ece0;   /* sunken: table headers, inner cards, pressed */
-  --card-border: #e7dcc6;
-  --header-light: #fde7cf;  /* the header's gradient, edges */
-  --header-mid:   #fbd3a8;  /* the header's gradient, middle */
-  --header-bg:   linear-gradient(135deg, var(--header-light) 0%, var(--header-mid) 50%, var(--header-light) 100%);
-
-  /* ── Color: text ── */
-  --text:     #2b1d0e;
-  --muted:    #7a6a4f;
-  --on-accent: #fff;        /* text and icons on a filled --fire / team / tribe color */
-
-  /* ── Color: accents ── */
-  --fire:   #c2410c;        /* brand, interactive, points */
-  --ember:  #b91c1c;        /* errors, eliminations, rank down */
-  --active: #15803d;        /* still in the game, rank up, positive points */
-  --adv:       #7e22ce;     /* idols and advantages */
-  --adv-light: #a855f7;
-
-  /* Accent tints: fills and borders made from the accents above */
-  --fire-tint:          rgba(194,65,12,0.06);   /* row hover */
-  --fire-border:        rgba(194,65,12,0.4);    /* outlined pills at rest; solid --fire on hover */
-  --fire-border-strong: rgba(194,65,12,0.5);    /* dashed "add / new" outlines */
-  --active-tint:        rgba(34,197,94,0.12);
-  --active-tint-strong: rgba(34,197,94,0.25);
-  --adv-tint:           rgba(168,85,247,0.15);
-  --adv-tint-strong:    rgba(168,85,247,0.25);
-
-  /* ── Color: lines and washes (the text color at low opacity, so they sit on any surface) ── */
-  --line:        rgba(61,42,15,0.2);    /* dividers between groups */
-  --line-soft:   rgba(61,42,15,0.15);   /* dividers between rows */
-  --line-faint:  rgba(61,42,15,0.1);    /* dividers inside a card; also the pressed-row fill */
-  --wash:        rgba(61,42,15,0.05);   /* faint fill behind a group */
-  --line-muted:  rgba(122,106,79,0.5);  /* outline of a crossed-out chip */
-  --underline:   rgba(61,42,15,0.25);   /* quiet link underline */
-  --press-opaque: #eceae7;              /* --line-faint over white, made opaque for sticky cells */
-
-  /* ── Color: overlays ── */
-  --scrim:  rgba(0,0,0,0.35);
-  --handle: rgba(0,0,0,0.2);
+  /* ── Color: 13 in all ── */
+  /* Surfaces */
+  --bg:      #faf6ee;   /* page */
+  --card:    #ffffff;   /* cards, tables, pills, chips, inputs, the sheet */
+  --sunken:  #f3ece0;   /* the header, table headers, inner cards, control tracks, hover and press fills */
+  /* Lines */
+  --border:        #e7dcc6;   /* every edge and divider */
+  --border-strong: #968568;   /* edges that must be seen: inputs, crossed-out chips, the sheet handle (3:1) */
+  /* Text */
+  --text:      #2b1d0e;
+  --muted:     #736348;       /* secondary text; 4.5:1 or better on every surface */
+  --on-accent: #ffffff;       /* text and icons on a fire fill */
+  /* Accent and signals */
+  --fire:   #bb3e0b;          /* brand, interactive, points */
+  --ember:  #b91c1c;          /* errors, eliminations, rank down */
+  --active: #13763a;          /* still in the game, rank up */
+  --adv:    #7e22ce;          /* idols and advantages */
+  /* Overlay */
+  --scrim: rgba(0,0,0,0.35);
 
   /* ── Type ── */
-  --font-display: 'Oswald', sans-serif;                  /* headings, numbers, pills, labels */
+  --font-display: 'Oswald', sans-serif;                  /* titles, numbers, labels */
   --font-body:    'Open Sans', system-ui, sans-serif;    /* everything else */
 
-  --text-3xs:  0.625rem;  /* 10px  fine print: badges, tiny caps labels */
-  --text-2xs:  0.75rem;   /* 12px  captions, chips, table headers */
-  --text-xs:   0.8rem;    /* 13px  secondary text, tabs */
-  --text-sm:   0.85rem;   /* 14px  dense UI text, pills */
-  --text-md:   0.9rem;    /* 14px  body text in cards */
-  --text-base: 1rem;      /* 16px  default; form inputs (iOS zooms below 16px) */
-  --text-lg:   1.1rem;    /* 18px  small numbers, compact titles */
-  --text-xl:   1.3rem;    /* 21px  section titles, ranks */
-  --text-2xl:  1.4rem;    /* 22px  big numbers, sheet title */
-  --text-3xl:  2rem;      /* 32px  logo text */
+  --text-12: 0.75rem;
+  --text-14: 0.875rem;
+  --text-16: 1rem;      /* also every form input: iOS zooms on anything smaller */
+  --text-20: 1.25rem;
+  --text-24: 1.5rem;
 
-  --tracking-sm: 0.5px;   /* Oswald UI text */
-  --tracking-md: 1px;
-  --tracking-lg: 1.5px;   /* uppercase labels and section titles */
-  --tracking-xl: 2px;
+  /* The six text styles, as `font` shorthands. Title and Label add `text-transform: uppercase` and
+     `letter-spacing: var(--tracking-wide)` beside them. */
+  --type-title:      600 var(--text-20) var(--font-display);   /* section titles */
+  --type-number-lg:  600 var(--text-24) var(--font-display);   /* team points, ranks, the sheet's name */
+  --type-number:     600 var(--text-16) var(--font-display);   /* castaway points, counts, team names, episode numbers */
+  --type-label:      600 var(--text-12) var(--font-display);   /* table and sheet headers, tabs, pills, buttons */
+  --type-body:       400 var(--text-14) var(--font-body);      /* names, rows, card text */
+  --type-small:      400 var(--text-12) var(--font-body);      /* captions, hints, chips, badges (600 for emphasis) */
+
+  --tracking:      0.5px;   /* Oswald at rest */
+  --tracking-wide: 1.5px;   /* uppercase: titles and labels */
 
   /* ── Shape ── */
   --radius-sm:   4px;     /* badges, bars */
