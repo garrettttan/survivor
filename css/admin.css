@@ -3,10 +3,10 @@
 /* The admin page's season, under its title */
 .header-subtitle {
   margin-top: 0.15rem;
-  font-family: 'Oswald', sans-serif;
-  font-size: 0.95rem;
+  font-family: var(--font-display);
+  font-size: var(--text-14);
   font-weight: 600;
-  letter-spacing: 1.5px;
+  letter-spacing: var(--tracking-wide);
   color: var(--muted);
   text-transform: uppercase;
 }
@@ -16,10 +16,10 @@
   max-width: 400px;
   margin: 0 auto;
   padding: 1.25rem;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
+  background: var(--card);
+  border: 1px solid var(--border);
   border-top: 2px solid var(--fire);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 .back-link {
   position: absolute;
@@ -29,19 +29,19 @@
   align-items: center;
   gap: 0.2rem;
   padding: 0.25rem 0.65rem 0.25rem 0.5rem;
-  border-radius: 999px;
-  background: var(--card-bg);
-  border: 1px solid rgba(194,65,12,0.4);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  border: 1px solid var(--border);
   color: var(--fire);
-  font-family: 'Oswald', sans-serif;
-  font-size: 0.85rem;
+  font-family: var(--font-display);
+  font-size: var(--text-14);
   font-weight: 600;
-  letter-spacing: 0.5px;
+  letter-spacing: var(--tracking);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
 .back-link svg { width: 12px; height: 12px; }
-.back-link:active { background: var(--surface-2); }
+.back-link:active { background: var(--sunken); }
 @media (hover: hover) {
   .back-link:hover { border-color: var(--fire); }
 }
@@ -53,75 +53,75 @@
 .entry-panel {
   margin-bottom: 1.25rem;
   padding: 1rem 1.1rem;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 #entry-cards { margin-bottom: 1.5rem; }
 #entry-notes:not(:empty) { margin-bottom: 1.5rem; }
 #entry-notes .entry-errors:first-child, #entry-notes .entry-warnings:first-child { margin-top: 0; }
 .entry-heading {
-  font-family: 'Oswald', sans-serif;
-  font-size: 0.85rem;
+  font-family: var(--font-display);
+  font-size: var(--text-14);
   font-weight: 600;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 1.5px;
+  letter-spacing: var(--tracking-wide);
   margin-bottom: 0.6rem;
 }
 .entry-label {
   display: block;
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: var(--text-12);
+  font-weight: 400;
   color: var(--muted);
   margin-bottom: 0.25rem;
 }
-.entry-hint { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; }
+.entry-hint { font-size: var(--text-14); color: var(--muted); margin-top: 0.4rem; }
 .entry-warn { color: var(--fire); }
 .entry-loading {
   text-align: center;
   padding: 3rem 1rem;
   color: var(--muted);
-  font-family: 'Oswald', sans-serif;
-  letter-spacing: 1px;
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-wide);
 }
 
 .entry-input { width: 100%; min-width: 0; padding: 0.45rem 0.6rem; }
 .entry-count { width: 5.5rem; }
 /* The episode picker: a button per entered episode, then a dashed one for the next; the open one is filled */
 .entry-episode-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem 0.9rem; }
-.entry-episode-row > .entry-label { margin: 0; font-family: 'Oswald', sans-serif; font-size: 1rem; color: var(--text); }
+.entry-episode-row > .entry-label { margin: 0; font-family: var(--font-display); font-size: var(--text-16); color: var(--text); }
 .entry-episodes { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .entry-episode {
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--text-14);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   min-width: 2.4rem;
   padding: 0.35rem 0.7rem;
-  border-radius: 999px;
-  border: 1px solid var(--card-border);
-  background: var(--card-bg);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--card);
   color: var(--text);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.entry-episode.new { border-style: dashed; border-color: rgba(194,65,12,0.5); color: var(--fire); }
-.entry-episode[aria-pressed="true"] { background: var(--fire); border: 1px solid var(--fire); color: #fff; }
-.entry-episode:focus-visible { outline: 2px solid var(--fire); outline-offset: 2px; }
-.entry-episode:not([aria-pressed="true"]):active { background: var(--surface-2); }
+.entry-episode.new { border-style: dashed; border-color: var(--fire); color: var(--fire); }
+.entry-episode[aria-pressed="true"] { background: var(--fire); border: 1px solid var(--fire); color: var(--on-accent); }
+.entry-episode:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.entry-episode:not([aria-pressed="true"]):active { background: var(--sunken); }
 @media (hover: hover) {
   .entry-episode:not([aria-pressed="true"]):hover { border-color: var(--fire); }
 }
 /* An entered episode, open to edit */
 .entry-editing {
-  font-family: 'Oswald', sans-serif;
-  font-size: 0.75rem;
+  font-family: var(--font-display);
+  font-size: var(--text-12);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: var(--tracking-wide);
   padding: 0.15rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--fire);
   border: 1px solid var(--fire);
 }
@@ -132,7 +132,7 @@
 @media (max-width: 640px) {
   .entry-row { grid-template-columns: 1fr; }
 }
-.entry-check { display: flex; align-items: center; gap: 0.45rem; margin-top: 0.7rem; font-size: 0.9rem; }
+.entry-check { display: flex; align-items: center; gap: 0.45rem; margin-top: 0.7rem; font-size: var(--text-14); }
 .entry-check input { width: 18px; height: 18px; accent-color: var(--fire); }
 /* A name and its control on one line (Tribal and jury votes) */
 .entry-pair {
@@ -140,10 +140,10 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.3rem 0;
-  border-bottom: 1px solid var(--surface-2);
+  border-bottom: 1px solid var(--sunken);
 }
 .entry-pair:last-child { border-bottom: none; }
-.entry-pair-name { flex: 1; min-width: 0; font-size: 0.9rem; }
+.entry-pair-name { flex: 1; min-width: 0; font-size: var(--text-14); }
 .entry-pair .entry-input { flex: 1.4; width: auto; }
 .entry-shot-outcome { flex: none; flex-wrap: nowrap; }
 
@@ -154,15 +154,15 @@
 .entry-chip input { position: absolute; opacity: 0; pointer-events: none; }
 .entry-chip span {
   display: inline-block;
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: var(--text-12);
+  font-weight: 400;
   padding: 0.25rem 0.7rem;
-  border-radius: 999px;
-  border: 1px solid var(--card-border);
-  background: var(--card-bg);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--card);
 }
-.entry-chip input:checked + span { background: var(--fire); border-color: var(--fire); color: #fff; }
-.entry-chip input:focus-visible + span { outline: 2px solid var(--fire); outline-offset: 2px; }
+.entry-chip input:checked + span { background: var(--fire); border-color: var(--fire); color: var(--on-accent); }
+.entry-chip input:focus-visible + span { outline: var(--focus-ring); outline-offset: 2px; }
 /* Colored pills (--tribe, --tribe-contrast and --tribe-tint set inline) fill with the tribe or team color when
    picked. Tribe buttons are tinted in their color; in a swap or team sort, a castaway placed in another group is
    dimmed. */
@@ -181,15 +181,15 @@
 .entry-tribes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.6rem; }
 .entry-tribe {
   padding: 0.5rem 0.6rem 0.6rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--tribe-tint);
   border-left: 4px solid var(--tribe);
 }
 .entry-tribe-name {
-  font-family: 'Oswald', sans-serif;
-  font-size: 0.85rem;
+  font-family: var(--font-display);
+  font-size: var(--text-14);
   font-weight: 600;
-  letter-spacing: 0.5px;
+  letter-spacing: var(--tracking);
   margin-bottom: 0.35rem;
 }
 /* Members as pills. An advantage holder's pill has a purple outline and dot, and is a button: tapping it opens a
@@ -198,30 +198,30 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: var(--text-12);
+  font-weight: 400;
   padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  border: 1px solid var(--border);
 }
 .entry-member.holds-adv {
   font-family: inherit;
   color: var(--adv);
-  border-color: var(--adv-light);
+  border-color: var(--adv);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.entry-member.holds-adv[aria-expanded="true"] { background: var(--adv-light); border-color: var(--adv-light); color: #fff; }
-.entry-member.holds-adv[aria-expanded="true"]::before { background: #fff; }
-.entry-member.holds-adv:focus-visible { outline: 2px solid var(--adv-light); outline-offset: 2px; }
+.entry-member.holds-adv[aria-expanded="true"] { background: var(--adv); border-color: var(--adv); color: var(--on-accent); }
+.entry-member.holds-adv[aria-expanded="true"]::before { background: var(--on-accent); }
+.entry-member.holds-adv:focus-visible { outline: 2px solid var(--adv); outline-offset: 2px; }
 .entry-member.holds-adv::before,
 .entry-adv-pop li::before {
   content: '';
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--adv-light);
+  background: var(--adv);
   flex-shrink: 0;
 }
 .entry-member.out {
@@ -239,11 +239,11 @@
   max-width: min(240px, calc(100vw - 32px));
   list-style: none;
   padding: 0.45rem 0.65rem;
-  border-radius: 8px;
-  background: var(--card-bg);
-  border: 1px solid var(--adv-light);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-  font-size: 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  border: 1px solid var(--adv);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--text-12);
   color: var(--adv);
 }
 .entry-adv-pop.flip { left: auto; right: 0; }
@@ -255,11 +255,11 @@
 /* Tribal vote count: a pill per castaway getting votes, with the number in bold */
 .entry-vote-counts { margin-bottom: 0.4rem; }
 .entry-vote-count {
-  font-size: 0.8rem;
+  font-size: var(--text-12);
   padding: 0.2rem 0.65rem;
-  border-radius: 999px;
-  background: var(--surface-2);
-  border: 1px solid var(--card-border);
+  border-radius: var(--radius-pill);
+  background: var(--sunken);
+  border: 1px solid var(--border);
 }
 .entry-vote-count strong { color: var(--fire); margin-left: 0.15rem; }
 
@@ -267,14 +267,14 @@
 .entry-list { display: flex; flex-direction: column; gap: 0.75rem; }
 .entry-card {
   padding: 0.75rem 1rem 1rem;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
+  background: var(--card);
+  border: 1px solid var(--border);
   border-left: 3px solid var(--fire);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 .entry-card.has-errors { border-color: var(--ember); border-left-color: var(--ember); }
 .entry-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.entry-card-title { font-family: 'Oswald', sans-serif; font-size: 1rem; font-weight: 600; }
+.entry-card-title { font-family: var(--font-display); font-size: var(--text-16); font-weight: 600; }
 .entry-card-actions { display: flex; gap: 0.25rem; }
 .entry-icon-button {
   width: 32px;
@@ -282,21 +282,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--card-border);
-  border-radius: 8px;
-  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
   color: var(--muted);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .entry-icon-button:disabled { opacity: 0.35; cursor: default; }
-.entry-icon-button:not(:disabled):active { background: var(--surface-2); }
+.entry-icon-button:not(:disabled):active { background: var(--sunken); }
 @media (hover: hover) {
   .entry-icon-button:not(:disabled):hover { color: var(--fire); border-color: var(--fire); }
 }
 /* The rows a card will save: who and what, the other columns in muted text, points on the right */
-.entry-card-rows { margin-top: 0.8rem; padding-top: 0.6rem; border-top: 1px dashed var(--card-border); }
-.entry-card-rows ul { list-style: none; font-size: 0.85rem; }
+.entry-card-rows { margin-top: 0.8rem; padding-top: 0.6rem; border-top: 1px dashed var(--border); }
+.entry-card-rows ul { list-style: none; font-size: var(--text-14); }
 .entry-card-rows li { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; padding: 0.15rem 0; }
 .entry-row-main strong { font-weight: 600; margin-right: 0.25rem; }
 .entry-row-details { color: var(--muted); margin-left: 0.4rem; }
@@ -305,12 +305,12 @@
 .entry-row-points.neg { color: var(--ember); }
 .entry-row-points.zero { color: var(--muted); font-weight: 400; }
 /* What an edit changes: one block per episode it reaches, each with the rows it adds and removes */
-.entry-change + .entry-change { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--card-border); }
-.entry-change-title { display: flex; align-items: baseline; gap: 0.6rem; font-size: 0.95rem; font-weight: 600; }
+.entry-change + .entry-change { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--border); }
+.entry-change-title { display: flex; align-items: baseline; gap: 0.6rem; font-size: var(--text-14); font-weight: 600; }
 .entry-change-title .entry-hint { margin: 0; font-weight: 400; }
 .entry-change > .entry-hint { margin-top: 0.3rem; }
 .entry-change .entry-card-rows:first-of-type { border-top: 0; padding-top: 0; margin-top: 0.5rem; }
-.entry-errors, .entry-warnings { list-style: none; margin-top: 0.7rem; font-size: 0.85rem; }
+.entry-errors, .entry-warnings { list-style: none; margin-top: 0.7rem; font-size: var(--text-14); }
 .entry-errors li { color: var(--ember); }
 .entry-warnings li { color: var(--fire); }
 .entry-errors li::before { content: '⚠ '; }
@@ -319,17 +319,17 @@
 .entry-add-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
 .entry-add {
   font: inherit;
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: var(--text-14);
+  font-weight: 400;
   padding: 0.4rem 0.8rem;
-  border-radius: 999px;
-  border: 1px dashed rgba(194,65,12,0.5);
+  border-radius: var(--radius-pill);
+  border: 1px dashed var(--fire);
   background: transparent;
   color: var(--fire);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.entry-add:active { background: var(--surface-2); }
+.entry-add:active { background: var(--sunken); }
 @media (hover: hover) {
   .entry-add:hover { border-style: solid; }
 }
@@ -342,12 +342,12 @@
   gap: 0.5rem;
   margin-bottom: 1.25rem;
   padding: 0.7rem 1rem;
-  border-radius: 10px;
-  font-size: 0.9rem;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-14);
 }
-.entry-restore { background: var(--surface-2); }
+.entry-restore { background: var(--sunken); }
 .entry-restore-actions { display: flex; gap: 1rem; }
-.entry-flash { background: rgba(21,128,61,0.1); color: var(--active); }
+.entry-flash { background: var(--sunken); color: var(--active); }
 .entry-flash a { color: inherit; font-weight: 600; }
 
 /* Save: stuck to the bottom of the screen so it's always in reach */
@@ -359,7 +359,7 @@
   gap: 0.75rem;
   padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom));
   background: var(--bg);
-  border-top: 1px solid var(--card-border);
+  border-top: 1px solid var(--border);
 }
-.entry-save-status { flex: 1; font-size: 0.85rem; color: var(--muted); }
+.entry-save-status { flex: 1; font-size: var(--text-14); color: var(--muted); }
 .entry-save-bar .admin-submit { width: auto; padding: 0.6rem 1.4rem; }

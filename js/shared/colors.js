@@ -1,15 +1,18 @@
 // Shared: the color palette and helpers for drawing things in a tribe's or team's color. Used by both pages.
 
-// Team colors, given out in alphabetical team order (js/site/badges.js), and the admin page's challenge teams
+// Team colors: a fixed palette, given out in alphabetical team order (js/site/badges.js), and the admin page's
+// challenge teams. Vivid, one per hue family (a single blue), and each at least 3:1 on white, for bold names and
+// points. Keep in step with the design system's Team colours. Tribe colors are not from here: they follow each
+// season's real buffs.
 const PALETTE = [
-  '#ea580c', // orange
-  '#ca8a04', // yellow
-  '#16a34a', // green
-  '#0284c7', // sky
-  '#7c3aed', // violet
-  '#db2777', // pink
-  '#0d9488', // teal
-  '#64748b', // slate
+  '#ea580c', // team-1 orange
+  '#c88804', // team-2 yellow
+  '#16a34a', // team-3 green
+  '#0284c7', // team-4 sky
+  '#7c3aed', // team-5 violet
+  '#d946ef', // team-6 fuchsia
+  '#0d9488', // team-7 teal
+  '#f43f5e', // team-8 rose
 ];
 
 // For a tribe with no color set
