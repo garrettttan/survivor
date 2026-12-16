@@ -1,8 +1,7 @@
 // Site: the game overview table — every castaway, sortable, with an active-only filter.
 
 let overviewActiveOnly = true;
-let overviewMultiSort = false; // taps add sort levels (like Shift-click)
-let overviewSort = [{ key: 'points', dir: 'desc' }]; // ordered sort levels
+let overviewSort = { key: 'points', dir: 'desc' }; // one column at a time
 
 // Sortable columns: default direction and the value compared
 const OVERVIEW_SORTS = {
@@ -21,7 +20,7 @@ function renderOverviewTable({ castaways, merged, finished }) {
   const rows = overviewActiveOnly ? castaways.filter(c => c.active) : [...castaways];
 
   // With Active only on, Status is 🟢 on every row, and after the merge Tribe is the same on every row: hide
-  // them, and stop sorting by them (back to points if nothing's left)
+  // them, and stop sorting by them (back to points)
   const hidden = new Set();
   if (overviewActiveOnly) {
     hidden.add('status');
@@ -30,16 +29,14 @@ function renderOverviewTable({ castaways, merged, finished }) {
   const table = document.getElementById('overview-table');
   table.classList.toggle('hide-status', hidden.has('status'));
   table.classList.toggle('hide-tribe', hidden.has('tribe'));
-  overviewSort = overviewSort.filter(s => !hidden.has(s.key));
-  if (!overviewSort.length) overviewSort = [{ key: 'points', dir: OVERVIEW_SORTS.points.dir }];
+  if (hidden.has(overviewSort.key)) overviewSort = { key: 'points', dir: OVERVIEW_SORTS.points.dir };
 
+  // Ties fall back to the name, A to Z
+  const { key, dir } = overviewSort;
   rows.sort((a, b) => {
-    for (const { key, dir } of overviewSort) {
-      const va = OVERVIEW_SORTS[key].val(a), vb = OVERVIEW_SORTS[key].val(b);
-      const cmp = typeof va === 'string' ? va.localeCompare(vb) : va - vb;
-      if (cmp) return dir === 'asc' ? cmp : -cmp;
-    }
-    return a.name.localeCompare(b.name);
+    const va = OVERVIEW_SORTS[key].val(a), vb = OVERVIEW_SORTS[key].val(b);
+    const cmp = typeof va === 'string' ? va.localeCompare(vb) : va - vb;
+    return (dir === 'asc' ? cmp : -cmp) || a.name.localeCompare(b.name);
   });
 
   document.getElementById('overview-body').innerHTML = rows.map(c => {
@@ -70,38 +67,20 @@ function renderOverviewTable({ castaways, merged, finished }) {
   updateOverviewSortIndicators();
 }
 
-// An arrow on each sorted column's header, numbered by level when there's more than one
+// An arrow on the sorted column's header
 function updateOverviewSortIndicators() {
   document.querySelectorAll('#overview-table th.sortable').forEach(th => {
     th.querySelector('.sort-ind')?.remove();
-    const level = overviewSort.findIndex(s => s.key === th.dataset.sort);
-    if (level === -1) return;
-    const arrow = overviewSort[level].dir === 'asc' ? '▲' : '▼';
-    const num = overviewSort.length > 1 ? `<sup>${level + 1}</sup>` : '';
-    th.insertAdjacentHTML('beforeend', `<span class="sort-ind">${arrow}${num}</span>`);
+    if (th.dataset.sort !== overviewSort.key) return;
+    th.insertAdjacentHTML('beforeend', `<span class="sort-ind">${overviewSort.dir === 'asc' ? '▲' : '▼'}</span>`);
   });
 }
 
-// Click: sort by this column alone (click again to reverse).
-// Shift-click or Multi-sort on: add as next level → reverse → remove.
-function onOverviewHeaderClick(e, key) {
-  const additive = e.shiftKey || overviewMultiSort;
-  const flip = dir => dir === 'asc' ? 'desc' : 'asc';
-  const existing = overviewSort.find(s => s.key === key);
-  if (!additive) {
-    overviewSort = [{
-      key,
-      dir: existing && overviewSort.length === 1 ? flip(existing.dir) : OVERVIEW_SORTS[key].dir,
-    }];
-  } else if (!existing) {
-    overviewSort.push({ key, dir: OVERVIEW_SORTS[key].dir });
-  } else if (existing.dir === OVERVIEW_SORTS[key].dir) {
-    existing.dir = flip(existing.dir);
-  } else if (overviewSort.length > 1) {
-    overviewSort = overviewSort.filter(s => s !== existing);
-  } else {
-    existing.dir = flip(existing.dir);
-  }
+// Tap a header to sort by that column in its natural order; tap it again to reverse
+function onOverviewHeaderClick(key) {
+  overviewSort = overviewSort.key === key
+    ? { key, dir: overviewSort.dir === 'asc' ? 'desc' : 'asc' }
+    : { key, dir: OVERVIEW_SORTS[key].dir };
   renderOverviewTable(appData);
 }
 
@@ -109,35 +88,26 @@ function onOverviewHeaderClick(e, key) {
 function renderOverviewFilters({ finished }) {
   if (finished) {
     overviewActiveOnly = false;
-    overviewSort = [{ key: 'status', dir: OVERVIEW_SORTS.status.dir }];
+    overviewSort = { key: 'status', dir: OVERVIEW_SORTS.status.dir };
   }
-  document.getElementById('overview-filters').innerHTML = `
-    ${finished ? '' : `<div class="toggle-wrap ${overviewActiveOnly ? 'on' : ''}" data-toggle="activeOnly">
+  document.getElementById('overview-filters').innerHTML = finished ? '' : `
+    <div class="toggle-wrap ${overviewActiveOnly ? 'on' : ''}" data-toggle="activeOnly">
       <div class="toggle-track"><div class="toggle-thumb"></div></div>
       <span class="toggle-label">Active only</span>
-    </div>`}
-    <div class="toggle-wrap ${overviewMultiSort ? 'on' : ''}" data-toggle="multiSort">
-      <div class="toggle-track"><div class="toggle-thumb"></div></div>
-      <span class="toggle-label">Multi-sort</span>
-    </div>
-    <span class="sort-hint">Tap a header to sort · Turn on Multi-sort to add levels</span>`;
+    </div>`;
 }
 
-// Sort by a header, and flip the two switches
+// Sort by a header, and flip the Active only switch
 document.querySelector('#overview-table thead').addEventListener('click', e => {
   const th = e.target.closest('th[data-sort]');
-  if (th) onOverviewHeaderClick(e, th.dataset.sort);
+  if (th) onOverviewHeaderClick(th.dataset.sort);
 });
 
 document.getElementById('overview-filters').addEventListener('click', e => {
   const toggle = e.target.closest('[data-toggle]');
   if (!toggle) return;
-  if (toggle.dataset.toggle === 'activeOnly') {
-    overviewActiveOnly = !overviewActiveOnly;
-    renderOverviewTable(appData);
-  } else {
-    overviewMultiSort = !overviewMultiSort;
-  }
+  overviewActiveOnly = !overviewActiveOnly;
+  renderOverviewTable(appData);
   // Flip the class rather than re-rendering, so the switch's thumb and colors animate (styles.css .toggle-*)
   toggle.classList.toggle('on');
 });
