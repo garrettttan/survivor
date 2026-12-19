@@ -1,14 +1,12 @@
 import { Card, Icon, Table, TextCell, NumberCell, type Column } from '../ui';
-import { TeamName } from '../team-name/TeamName';
+import { TeamName, type TeamNameProps } from '../team-name/TeamName';
 import './StandingsTable.css';
 
 export interface TeamStanding {
-  place: number;
-  /** Places moved since the last episode: positive is up, negative is down, 0 shows nothing. */
-  placesGained: number;
-  teamName: string;
-  /** Any CSS color, normally one of the --color-player tokens. */
-  color: string;
+  rank: number;
+  /** Ranks moved since the last episode: positive is up, negative is down, 0 shows nothing. */
+  ranksGained: number;
+  teamName: TeamNameProps;
   activeCount: number;
   memberCount: number;
   points: number;
@@ -20,18 +18,18 @@ export interface StandingsTableProps {
 }
 
 const columns: Column<TeamStanding>[] = [
-  { header: 'Rank', render: team => <PlaceCell {...team} />, width: '3rem' },
+  { header: 'Rank', render: standing => <RankCell {...standing} />, width: '3rem' },
   {
     header: 'Team',
-    render: team => <TextCell text={<TeamName name={team.teamName} color={team.color} />} />,
+    render: standing => <TextCell text={<TeamName {...standing.teamName} />} />,
   },
   {
     header: 'Left',
-    render: team => <span className="standings-left">{team.activeCount}/{team.memberCount}</span>,
+    render: standing => <span className="standings-left">{standing.activeCount}/{standing.memberCount}</span>,
     align: 'end',
     width: '3.5rem',
   },
-  { header: 'Points', render: team => <NumberCell value={team.points} />, align: 'end', width: '3.5rem' },
+  { header: 'Points', render: standing => <NumberCell value={standing.points} />, align: 'end', width: '3.5rem' },
 ];
 
 export function StandingsTable({ teams }: StandingsTableProps) {
@@ -40,23 +38,23 @@ export function StandingsTable({ teams }: StandingsTableProps) {
       <Table
         columns={columns}
         rows={teams}
-        getRowKey={team => team.teamName}
-        getRowLink={team => ({ href: team.href, label: team.teamName })}
+        getRowKey={standing => standing.teamName.name}
+        getRowLink={standing => ({ href: standing.href, label: standing.teamName.name })}
       />
     </Card>
   );
 }
 
-function PlaceCell({ place, placesGained }: TeamStanding) {
-  const direction = placesGained > 0 ? 'up' : 'down';
-  const places = Math.abs(placesGained);
+function RankCell({ rank, ranksGained }: TeamStanding) {
+  const direction = ranksGained > 0 ? 'up' : 'down';
+  const ranksMoved = Math.abs(ranksGained);
   return (
-    <div className="standings-place">
-      <NumberCell value={place} />
-      {places > 0 && (
-        <span role="img" aria-label={`${direction} ${places}`} className="standings-change">
+    <div className="standings-rank">
+      <NumberCell value={rank} />
+      {ranksMoved > 0 && (
+        <span role="img" aria-label={`${direction} ${ranksMoved}`} className="standings-change">
           <Icon name={`arrow-${direction}`} className="standings-arrow" />
-          {places}
+          {ranksMoved}
         </span>
       )}
     </div>

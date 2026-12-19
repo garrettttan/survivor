@@ -41,50 +41,45 @@ function ButtonExamples({ variant }: { variant: ButtonProps['variant'] }) {
 
 const teams: TeamStanding[] = [
   {
-    place: 1,
-    placesGained: 0,
-    teamName: 'Amie',
-    color: 'var(--color-player-1)',
+    rank: 1,
+    ranksGained: 0,
+    teamName: { name: 'Amie', color: 'var(--color-player-1)' },
     activeCount: 3,
     memberCount: 5,
     points: 61,
     href: '#Amie',
   },
   {
-    place: 2,
-    placesGained: 1,
-    teamName: 'Bea',
-    color: 'var(--color-player-2)',
+    rank: 2,
+    ranksGained: 1,
+    teamName: { name: 'Bea', color: 'var(--color-player-2)' },
     activeCount: 4,
     memberCount: 5,
     points: 48,
     href: '#Bea',
   },
   {
-    place: 3,
-    placesGained: -1,
-    teamName: 'Carlos',
-    color: 'var(--color-player-3)',
+    rank: 3,
+    ranksGained: -1,
+    teamName: { name: 'Carlos', color: 'var(--color-player-3)' },
     activeCount: 2,
     memberCount: 5,
     points: 44,
     href: '#Carlos',
   },
   {
-    place: 4,
-    placesGained: 1,
-    teamName: 'Andrew',
-    color: 'var(--color-player-4)',
+    rank: 4,
+    ranksGained: 1,
+    teamName: { name: 'Andrew', color: 'var(--color-player-4)' },
     activeCount: 2,
     memberCount: 5,
     points: 32,
     href: '#Andrew',
   },
   {
-    place: 5,
-    placesGained: -1,
-    teamName: 'Dana',
-    color: 'var(--color-player-5)',
+    rank: 5,
+    ranksGained: -1,
+    teamName: { name: 'Dana', color: 'var(--color-player-5)' },
     activeCount: 1,
     memberCount: 5,
     points: 27,
@@ -106,7 +101,7 @@ export function Gallery() {
         <div style={{ width: '100%', maxWidth: 390 }}>
           <Card>
             <div style={{ padding: 'var(--space-md)' }}>Card content</div>
-            <CardFooter expanded={false} onClick={() => {}}>Show all</CardFooter>
+            <CardFooter expanded={false} onClick={() => { }}>Show all</CardFooter>
           </Card>
         </div>
       </GallerySection>

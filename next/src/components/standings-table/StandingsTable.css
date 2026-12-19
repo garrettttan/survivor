@@ -1,4 +1,4 @@
-.standings-place {
+.standings-rank {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
