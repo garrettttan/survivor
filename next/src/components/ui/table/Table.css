@@ -1,0 +1,82 @@
+.table {
+  /* Each cell pads by half the 12px gap between columns */
+  --table-cell-padding: calc((var(--space-sm) + var(--space-xs)) / 2);
+
+  width: 100%;
+  table-layout: fixed;   /* makes column widths exact, so they don't shift with the rows' contents */
+  border-collapse: collapse;
+  color: var(--color-text);
+  font: var(--type-body-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-sm) var(--table-cell-padding);
+  overflow-wrap: break-word;
+}
+
+.table tr > :first-child { padding-left: var(--space-md); }
+.table tr > :last-child { padding-right: var(--space-md); }
+
+.table th {
+  color: var(--color-text-muted);
+  font: inherit;
+}
+
+.table tbody tr {
+  height: calc(var(--space-section) + var(--space-md));   /* 48px; table rows treat height as a minimum */
+  border-top: 1px solid var(--color-border);
+}
+
+.table .table-start { text-align: start; }
+.table .table-end { text-align: end; }
+
+.number-cell {
+  font: var(--type-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-cell-text {
+  font: var(--type-body);
+  font-weight: var(--weight-label);
+}
+
+.text-cell-subtext {
+  color: var(--color-text-muted);
+}
+
+.table-chevron {
+  box-sizing: border-box;
+  width: calc(var(--text-title-sm) + var(--table-cell-padding) + var(--space-md));   /* icon plus the cell's side padding */
+}
+
+.table-chevron a {
+  display: flex;
+  color: var(--color-text-muted);
+  font-size: var(--text-title-sm);   /* sizes the icon */
+}
+
+.table-row-link {
+  position: relative;
+  transition: background-color var(--duration-state) var(--ease-state);
+}
+
+.table-row-link:hover {
+  background-color: var(--color-surface-sunken);
+}
+
+/* A <tr> can't be wrapped in a link, so the chevron's link is stretched over the whole row */
+.table-chevron a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.table-chevron a:focus-visible {
+  outline: none;   /* drawn around the whole row instead */
+}
+
+.table-chevron a:focus-visible::after {
+  outline: 2px solid var(--color-action);
+  outline-offset: -2px;
+}
