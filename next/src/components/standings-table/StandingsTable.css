@@ -1,0 +1,22 @@
+.standings-rank {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.standings-change {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-text-muted);
+  font: var(--type-label-sm);
+}
+
+.standings-arrow {
+  width: var(--text-body);
+  height: var(--text-body);
+}
+
+.standings-left {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
