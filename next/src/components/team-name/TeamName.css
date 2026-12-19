@@ -1,0 +1,12 @@
+.team-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.team-name-dot {
+  flex-shrink: 0;
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: var(--radius-pill);
+}
