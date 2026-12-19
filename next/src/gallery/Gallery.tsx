@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Button, Card, CardFooter, type ButtonProps } from '../components/ui';
+import { TeamName } from '../components/team-name/TeamName';
+import { TribeBadge } from '../components/tribe-badge/TribeBadge';
 import '../styles/tokens.css';
 
 // Dev-only page for checking each component against the design system's previews. Not part of the build:
@@ -53,6 +55,17 @@ export function Gallery() {
             <CardFooter expanded={false} onClick={() => {}}>Show all</CardFooter>
           </Card>
         </div>
+      </GallerySection>
+      <GallerySection name="TeamName">
+        <div style={{ display: 'flex', gap: 'var(--space-md)', font: 'var(--type-body)' }}>
+          <TeamName name="Andrew" color="var(--color-player-4)" />
+          <TeamName name="Amie" color="var(--color-player-1)" />
+        </div>
+      </GallerySection>
+      <GallerySection name="TribeBadge">
+        <TribeBadge name="Lagi" color="#1f7a5a" />
+        <TribeBadge name="Kalo" color="#c9931a" />
+        <TribeBadge name="Vatu" color="#1f7a5a" eliminated />
       </GallerySection>
     </main>
   );
