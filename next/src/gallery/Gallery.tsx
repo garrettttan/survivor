@@ -176,6 +176,14 @@ export function Gallery() {
             </CardRowGroup>
           </Card>
         </div>
+        <div style={{ width: '100%', maxWidth: 390 }}>
+          <Card>
+            <CardRowGroup>
+              <CardRow title="Won individual immunity" value="+4" />
+              <CardRow title="Voted out Theo Park" value="+1" />
+            </CardRowGroup>
+          </Card>
+        </div>
       </GallerySection>
       <GallerySection name="ExpandableCard">
         <div style={{ width: '100%', maxWidth: 390 }}>
