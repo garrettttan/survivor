@@ -1,0 +1,49 @@
+.card {
+  overflow: hidden;   /* clips the content and footer to the rounded corners */
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text);
+  font: var(--type-body);
+}
+
+.card > :not(:first-child) {
+  border-top: 1px solid var(--color-border);
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  width: 100%;
+  /* 44px, the smallest comfortable touch target */
+  min-height: calc(var(--leading-label) + 2 * (var(--space-sm) + var(--space-xs)));
+  padding: var(--space-sm) var(--space-md);
+  border: none;
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text);
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+  cursor: pointer;
+  transition: background-color var(--duration-state) var(--ease-state);
+}
+
+.card-footer:hover {
+  background-color: var(--color-surface-strong);
+}
+
+.card-footer[aria-expanded='true'] .card-footer-icon {
+  transform: rotate(180deg);
+}
+
+.card-footer-icon {
+  width: var(--text-body);
+  height: var(--text-body);
+}
+
+/* Inset because the card clips anything drawn outside its edges */
+.card-footer:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: -2px;
+}

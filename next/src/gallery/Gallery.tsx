@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Button, type ButtonProps } from '../components/ui';
+import { Button, Card, CardFooter, type ButtonProps } from '../components/ui';
 import '../styles/tokens.css';
 
 // Dev-only page for checking each component against the design system's previews. Not part of the build:
@@ -45,6 +45,14 @@ export function Gallery() {
         <ButtonExamples variant="primary" />
         <ButtonExamples variant="secondary" />
         <ButtonExamples variant="ground" />
+      </GallerySection>
+      <GallerySection name="Card">
+        <div style={{ width: '100%', maxWidth: 390 }}>
+          <Card>
+            <div style={{ padding: 'var(--space-md)' }}>Card content</div>
+            <CardFooter expanded={false} onClick={() => {}}>Show all</CardFooter>
+          </Card>
+        </div>
       </GallerySection>
     </main>
   );
