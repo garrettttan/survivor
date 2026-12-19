@@ -11,6 +11,105 @@
   border-top: 1px solid var(--color-border);
 }
 
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+.card-row-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.card-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+}
+
+/* The group already pads its edges */
+.card-row-group .card-row {
+  padding: 0;
+}
+
+.card-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;   /* lets long titles wrap instead of pushing the value out */
+}
+
+.card-row-title {
+  font-weight: var(--weight-label);
+}
+
+.card-subtitle {
+  color: var(--color-text-muted);
+  font: var(--type-body-sm);
+}
+
+.card-row-value {
+  flex-shrink: 0;
+  font: var(--type-title-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-icon {
+  flex-shrink: 0;
+  width: var(--text-title-sm);
+  height: var(--text-title-sm);
+  color: var(--color-text-muted);
+}
+
+.card-row-interactive {
+  /* 44px, the smallest comfortable touch target */
+  min-height: calc(var(--leading-label) + 2 * (var(--space-sm) + var(--space-xs)));
+  box-sizing: border-box;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-state) var(--ease-state);
+}
+
+.card-row-interactive:hover {
+  background-color: var(--color-surface-sunken);
+}
+
+.card-row-interactive .card-row-value {
+  font: var(--type-title);
+  font-variant-numeric: tabular-nums;   /* the `font` shorthand resets it */
+}
+
+/* Safari draws its own disclosure triangle */
+.card-row-interactive::-webkit-details-marker {
+  display: none;
+}
+
+.card-row-toggle {
+  margin-left: var(--space-xs);
+  vertical-align: middle;
+}
+
+.card-row-expandable[open] .card-row-toggle {
+  transform: rotate(180deg);
+}
+
+.card-row-details {
+  padding: 0 var(--space-md) var(--space-md);
+  color: var(--color-text-muted);
+  font: var(--type-body-sm);
+}
+
 .card-footer {
   display: flex;
   align-items: center;
@@ -43,6 +142,7 @@
 }
 
 /* Inset because the card clips anything drawn outside its edges */
+.card-row-interactive:focus-visible,
 .card-footer:focus-visible {
   outline: 2px solid var(--color-action);
   outline-offset: -2px;
