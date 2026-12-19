@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Button, Card, CardFooter, type ButtonProps } from '../components/ui';
+import { Button, Card, CardFooter, ExpandableCard, type ButtonProps } from '../components/ui';
 import { StandingsTable, type TeamStanding } from '../components/standings-table/StandingsTable';
 import { TeamName } from '../components/team-name/TeamName';
 import { TribeBadge } from '../components/tribe-badge/TribeBadge';
@@ -103,6 +103,18 @@ export function Gallery() {
             <div style={{ padding: 'var(--space-md)' }}>Card content</div>
             <CardFooter expanded={false} onClick={() => { }}>Show all</CardFooter>
           </Card>
+        </div>
+      </GallerySection>
+      <GallerySection name="ExpandableCard">
+        <div style={{ width: '100%', maxWidth: 390 }}>
+          <ExpandableCard canExpand>
+            {showAll => (
+              <div style={{ padding: 'var(--space-md)' }}>
+                <div>Always shown</div>
+                {showAll && <div>Only shown when expanded</div>}
+              </div>
+            )}
+          </ExpandableCard>
         </div>
       </GallerySection>
       <GallerySection name="TeamName">
