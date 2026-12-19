@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import {
   Button,
   Card,
-  CardFooter,
   CardHeader,
   CardRow,
   CardRowGroup,
@@ -159,12 +158,6 @@ export function Gallery() {
         <ButtonExamples variant="ground" />
       </GallerySection>
       <GallerySection name="Card">
-        <div style={{ width: '100%', maxWidth: 390 }}>
-          <Card>
-            <div style={{ padding: 'var(--space-md)' }}>Card content</div>
-            <CardFooter expanded={false} onClick={() => { }}>Show all</CardFooter>
-          </Card>
-        </div>
         <div style={{ width: '100%', maxWidth: 390 }}>
           <Card>
             <CardHeader>Immunity &amp; reward challenge</CardHeader>
