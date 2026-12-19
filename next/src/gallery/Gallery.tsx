@@ -89,56 +89,51 @@ const teams: TeamStanding[] = [
 ];
 
 // Tribe colors are per-season data rather than tokens, so the examples carry their own
-const lagi = { tribeName: 'Lagi', tribeColor: '#1f7a5a' };
+const lagi = { name: 'Lagi', color: '#1f7a5a' };
+const vatu = { name: 'Vatu', color: '#1f7a5a' };
 
 const castaways: CastawayStanding[] = [
   {
     name: 'Kai Moreno',
     note: '◆ Idol',
-    ...lagi,
+    tribe: lagi,
     eliminated: false,
-    teamName: 'Amie',
-    teamColor: 'var(--color-player-1)',
+    teamName: { name: 'Amie', color: 'var(--color-player-1)' },
     points: 26,
     href: '#Kai',
   },
   {
     name: 'Priya Das',
-    ...lagi,
+    tribe: lagi,
     eliminated: false,
-    teamName: 'Bea',
-    teamColor: 'var(--color-player-2)',
+    teamName: { name: 'Bea', color: 'var(--color-player-2)' },
     points: 24,
     href: '#Priya',
   },
   {
     name: 'Sam Reyes',
     note: '◆ Extra vote',
-    ...lagi,
+    tribe: lagi,
     eliminated: false,
-    teamName: 'Carlos',
-    teamColor: 'var(--color-player-3)',
+    teamName: { name: 'Carlos', color: 'var(--color-player-3)' },
     points: 19,
     href: '#Sam',
   },
   {
     name: 'Theo Park',
     note: '6th out',
-    ...lagi,
+    tribe: lagi,
     eliminated: true,
-    teamName: 'Amie',
-    teamColor: 'var(--color-player-1)',
+    teamName: { name: 'Amie', color: 'var(--color-player-1)' },
     points: 14,
     href: '#Theo',
   },
   {
     name: 'Mara Bell',
     note: '4th out',
-    ...lagi,
-    tribeName: 'Vatu',
+    tribe: vatu,
     eliminated: true,
-    teamName: 'Amie',
-    teamColor: 'var(--color-player-1)',
+    teamName: { name: 'Amie', color: 'var(--color-player-1)' },
     points: -9,
     href: '#Mara',
   },

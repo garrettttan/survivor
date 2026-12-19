@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Card, CardFooter, NumberCell, Table, TextCell, type Column } from '../ui';
-import { TeamName } from '../team-name/TeamName';
+import { TeamName, type TeamNameProps } from '../team-name/TeamName';
 import { TribeBadge } from '../tribe-badge/TribeBadge';
 import './CastawaysTable.css';
 
@@ -9,13 +9,10 @@ export interface CastawayStanding {
   name: string;
   /** Muted line under the name, such as an advantage held or "6th out". */
   note?: string;
-  tribeName: string;
-  /** "#rrggbb", from the season's tribe data. Not used once the castaway is eliminated. */
-  tribeColor: string;
+  /** `color` is "#rrggbb", from the season's tribe data. Not used once the castaway is eliminated. */
+  tribe: { name: string; color: string };
   eliminated: boolean;
-  teamName: string;
-  /** Any CSS color, normally one of the --color-player tokens. */
-  teamColor: string;
+  teamName: TeamNameProps;
   points: number;
   href: string;
 }
@@ -30,14 +27,12 @@ const columns: Column<CastawayStanding>[] = [
   { header: 'Castaway', render: castaway => <TextCell text={castaway.name} subtext={castaway.note} /> },
   {
     header: 'Tribe',
-    render: ({ tribeName, tribeColor, eliminated }) => (
-      <TribeBadge name={tribeName} color={tribeColor} eliminated={eliminated} />
-    ),
+    render: castaway => <TribeBadge {...castaway.tribe} eliminated={castaway.eliminated} />,
     width: '3.5rem',
   },
   {
     header: 'Team',
-    render: castaway => <TeamName name={castaway.teamName} color={castaway.teamColor} />,
+    render: castaway => <TeamName {...castaway.teamName} />,
     width: '3.5rem',
   },
   { header: 'Points', render: castaway => <NumberCell value={castaway.points} />, align: 'end', width: '3.5rem' },
