@@ -1,0 +1,26 @@
+// Each icon is an SVG path drawn on a 24x24 grid. Adding one here adds its name to IconName.
+const paths = {
+  'close': 'M6 6l12 12M18 6L6 18',
+  'chevron-down': 'M6 9l6 6 6-6',
+};
+
+export type IconName = keyof typeof paths;
+
+// Hidden from screen readers because the control around it carries the label. 1em follows the text size unless
+// className sets another.
+export function Icon({ name, className }: { name: IconName; className?: string }) {
+  return (
+    <svg
+      className={className}
+      width="1em"
+      height="1em"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}

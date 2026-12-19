@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Button, type ButtonProps } from '../components/ui';
+import '../styles/tokens.css';
 
 // Dev-only page for checking each component against the design system's previews. Not part of the build:
 // vite.config.ts only builds index.html, and the dev server serves this page at /survivor/next/gallery.html.
@@ -13,11 +15,37 @@ export function GallerySection({ name, children }: { name: string; children: Rea
   );
 }
 
+// One Button color variant in each of its forms, on the background it is meant for
+function ButtonExamples({ variant }: { variant: ButtonProps['variant'] }) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 'var(--space-md)',
+        padding: 'var(--space-md)',
+        borderRadius: 'var(--radius-card)',
+        background: variant === 'ground' ? 'var(--color-bg-primary)' : 'var(--color-surface)',
+      }}
+    >
+      <Button variant={variant} label="Text only" />
+      <Button variant={variant} icon="close" aria-label="Icon only" />
+      <Button variant={variant} icon="chevron-down" label="Icon with text" />
+      <Button variant={variant} disabled label="Disabled" />
+    </div>
+  );
+}
+
 export function Gallery() {
   return (
     <main>
       <h1>Components</h1>
       {/* Each component task adds its GallerySection here */}
+      <GallerySection name="Button">
+        <ButtonExamples variant="primary" />
+        <ButtonExamples variant="secondary" />
+        <ButtonExamples variant="ground" />
+      </GallerySection>
     </main>
   );
 }
