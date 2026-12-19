@@ -1,5 +1,12 @@
 import type { ReactNode } from 'react';
-import { Button, type ButtonProps } from '../components/ui';
+import {
+  Button,
+  Card,
+  CardHeader,
+  CardRow,
+  CardRowGroup,
+  type ButtonProps,
+} from '../components/ui';
 import '../styles/tokens.css';
 
 // Dev-only page for checking each component against the design system's previews. Not part of the build:
@@ -45,6 +52,19 @@ export function Gallery() {
         <ButtonExamples variant="primary" />
         <ButtonExamples variant="secondary" />
         <ButtonExamples variant="ground" />
+      </GallerySection>
+      <GallerySection name="Card">
+        <Card style={{ width: '100%', maxWidth: 390 }}>
+          <CardHeader>Immunity &amp; reward challenge</CardHeader>
+          <CardRow title="Won individual immunity" value="+4" />
+          <CardRow title="Holding Idol" subtitle="Since episode 3" />
+          <CardRow title="Andrew" value="+7" href="#andrew" />
+          <CardRow title="Won individual reward" value="+3" details="Won an individual reward challenge." />
+          <CardRowGroup eyebrow="Episode 7">
+            <CardRow title="Won individual immunity" value="+4" />
+            <CardRow title="Voted out Theo Park" value="+1" />
+          </CardRowGroup>
+        </Card>
       </GallerySection>
     </main>
   );
