@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button, Card, CardFooter, type ButtonProps } from '../components/ui';
+import { StandingsTable, type TeamStanding } from '../components/standings-table/StandingsTable';
 import { TeamName } from '../components/team-name/TeamName';
 import { TribeBadge } from '../components/tribe-badge/TribeBadge';
 import '../styles/tokens.css';
@@ -38,6 +39,59 @@ function ButtonExamples({ variant }: { variant: ButtonProps['variant'] }) {
   );
 }
 
+const teams: TeamStanding[] = [
+  {
+    place: 1,
+    placesGained: 0,
+    teamName: 'Amie',
+    color: 'var(--color-player-1)',
+    activeCount: 3,
+    memberCount: 5,
+    points: 61,
+    href: '#Amie',
+  },
+  {
+    place: 2,
+    placesGained: 1,
+    teamName: 'Bea',
+    color: 'var(--color-player-2)',
+    activeCount: 4,
+    memberCount: 5,
+    points: 48,
+    href: '#Bea',
+  },
+  {
+    place: 3,
+    placesGained: -1,
+    teamName: 'Carlos',
+    color: 'var(--color-player-3)',
+    activeCount: 2,
+    memberCount: 5,
+    points: 44,
+    href: '#Carlos',
+  },
+  {
+    place: 4,
+    placesGained: 1,
+    teamName: 'Andrew',
+    color: 'var(--color-player-4)',
+    activeCount: 2,
+    memberCount: 5,
+    points: 32,
+    href: '#Andrew',
+  },
+  {
+    place: 5,
+    placesGained: -1,
+    teamName: 'Dana',
+    color: 'var(--color-player-5)',
+    activeCount: 1,
+    memberCount: 5,
+    points: 27,
+    href: '#Dana',
+  },
+];
+
 export function Gallery() {
   return (
     <main>
@@ -66,6 +120,11 @@ export function Gallery() {
         <TribeBadge name="Lagi" color="#1f7a5a" />
         <TribeBadge name="Kalo" color="#c9931a" />
         <TribeBadge name="Vatu" color="#1f7a5a" eliminated />
+      </GallerySection>
+      <GallerySection name="StandingsTable">
+        <div style={{ width: '100%', maxWidth: 390 }}>
+          <StandingsTable teams={teams} />
+        </div>
       </GallerySection>
     </main>
   );
