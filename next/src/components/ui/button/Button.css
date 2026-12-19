@@ -1,0 +1,81 @@
+.button {
+  /* 44px, the smallest comfortable touch target */
+  --button-size: calc(var(--leading-label) + 2 * (var(--space-sm) + var(--space-xs)));
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-size);
+  padding: var(--space-sm) var(--space-lg);
+  border: none;
+  border-radius: var(--radius-pill);
+  font: var(--type-label);
+  cursor: pointer;
+  transition-property: background-color, border-color;
+  transition-duration: var(--duration-state);
+  transition-timing-function: var(--ease-state);
+}
+
+.button-with-icon {
+  gap: var(--space-xs);
+  padding-inline: var(--space-md);
+}
+
+.button-icon-only {
+  width: var(--button-size);
+  padding: 0;
+}
+
+.button-icon {
+  width: var(--text-title-sm);
+  height: var(--text-title-sm);
+}
+
+.button-icon-only .button-icon {
+  width: var(--leading-label);
+  height: var(--leading-label);
+}
+
+.button-primary {
+  background-color: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.button-primary:hover:enabled {
+  background-color: var(--color-action-strong);
+}
+
+.button-secondary {
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text);
+}
+
+.button-secondary:hover:enabled {
+  background-color: var(--color-surface-strong);
+}
+
+.button-ground {
+  border: 1px solid var(--color-border-on-bg);
+  background-color: var(--color-action-strong);
+  color: var(--color-text-on-bg);
+}
+
+.button-ground:hover:enabled {
+  border-color: var(--color-text-on-bg-muted);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+
+/* The action color is the same teal as the page ground, so the ring would disappear there */
+.button-ground:focus-visible {
+  outline-color: var(--color-text-on-bg);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
