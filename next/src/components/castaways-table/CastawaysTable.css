@@ -1,0 +1,11 @@
+/* The height animation runs from CastawaysTable.tsx, which reads its duration and easing from here */
+.castaways-list {
+  overflow: hidden;
+  transition: none var(--duration-enter) var(--ease-enter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .castaways-list {
+    transition-duration: 0s;
+  }
+}

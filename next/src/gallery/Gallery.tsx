@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button, Card, CardFooter, ExpandableCard, type ButtonProps } from '../components/ui';
+import { CastawaysTable, type CastawayStanding } from '../components/castaways-table/CastawaysTable';
 import { StandingsTable, type TeamStanding } from '../components/standings-table/StandingsTable';
 import { TeamName } from '../components/team-name/TeamName';
 import { TribeBadge } from '../components/tribe-badge/TribeBadge';
@@ -87,6 +88,62 @@ const teams: TeamStanding[] = [
   },
 ];
 
+// Tribe colors are per-season data rather than tokens, so the examples carry their own
+const lagi = { tribeName: 'Lagi', tribeColor: '#1f7a5a' };
+
+const castaways: CastawayStanding[] = [
+  {
+    name: 'Kai Moreno',
+    note: '◆ Idol',
+    ...lagi,
+    eliminated: false,
+    teamName: 'Amie',
+    teamColor: 'var(--color-player-1)',
+    points: 26,
+    href: '#Kai',
+  },
+  {
+    name: 'Priya Das',
+    ...lagi,
+    eliminated: false,
+    teamName: 'Bea',
+    teamColor: 'var(--color-player-2)',
+    points: 24,
+    href: '#Priya',
+  },
+  {
+    name: 'Sam Reyes',
+    note: '◆ Extra vote',
+    ...lagi,
+    eliminated: false,
+    teamName: 'Carlos',
+    teamColor: 'var(--color-player-3)',
+    points: 19,
+    href: '#Sam',
+  },
+  {
+    name: 'Theo Park',
+    note: '6th out',
+    ...lagi,
+    eliminated: true,
+    teamName: 'Amie',
+    teamColor: 'var(--color-player-1)',
+    points: 14,
+    href: '#Theo',
+  },
+  {
+    name: 'Mara Bell',
+    note: '4th out',
+    ...lagi,
+    tribeName: 'Vatu',
+    eliminated: true,
+    teamName: 'Amie',
+    teamColor: 'var(--color-player-1)',
+    points: -9,
+    href: '#Mara',
+  },
+];
+
 export function Gallery() {
   return (
     <main>
@@ -131,6 +188,11 @@ export function Gallery() {
       <GallerySection name="StandingsTable">
         <div style={{ width: '100%', maxWidth: 390 }}>
           <StandingsTable teams={teams} />
+        </div>
+      </GallerySection>
+      <GallerySection name="CastawaysTable">
+        <div style={{ width: '100%', maxWidth: 390 }}>
+          <CastawaysTable castaways={castaways} collapsedCount={3} />
         </div>
       </GallerySection>
     </main>
