@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Icon } from '../icon/Icon';
 import './Card.css';
 
@@ -11,10 +11,12 @@ export function Card({ children }: CardProps) {
   return <div className="card">{children}</div>;
 }
 
-export type CardHeaderProps = ComponentProps<'div'>;
+export interface CardHeaderProps {
+  children: ReactNode;
+}
 
-export function CardHeader({ className = '', ...rest }: CardHeaderProps) {
-  return <div className={`card-header ${className}`} {...rest} />;
+export function CardHeader({ children }: CardHeaderProps) {
+  return <div className="card-header">{children}</div>;
 }
 
 export interface CardRowGroupProps {
