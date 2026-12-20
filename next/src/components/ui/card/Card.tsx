@@ -44,15 +44,19 @@ export function CardHeader({ children, details, detailsLabel }: CardHeaderProps)
 }
 
 export interface CardHeaderLinkProps {
-  href: string;
+  onClick: () => void;
   /** Grays the link out, such as for a castaway who is out of the game. */
   muted?: boolean;
   children: ReactNode;
 }
 
 // For a CardHeader's `details`, which lays its links out in wrapping lines
-export function CardHeaderLink({ href, muted = false, children }: CardHeaderLinkProps) {
-  return <a href={href} className={`card-header-link ${muted ? 'card-header-link-muted' : ''}`}>{children}</a>;
+export function CardHeaderLink({ onClick, muted = false, children }: CardHeaderLinkProps) {
+  return (
+    <button type="button" className={`card-header-link ${muted ? 'card-header-link-muted' : ''}`} onClick={onClick}>
+      {children}
+    </button>
+  );
 }
 
 export interface CardRowGroupProps {

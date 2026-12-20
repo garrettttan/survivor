@@ -99,10 +99,14 @@
 }
 
 .card-header-link {
-  padding-block: var(--space-xs);
+  padding: var(--space-xs) 0;
+  border: none;
+  background-color: transparent;
   color: inherit;
-  text-decoration-color: var(--color-text-muted);
+  font: inherit;
+  text-decoration: underline var(--color-text-muted);
   text-underline-offset: var(--space-xs);
+  cursor: pointer;
 }
 
 .card-header-link-muted {

@@ -189,12 +189,12 @@ export function Gallery() {
               detailsLabel="6 tribemates"
               details={
                 <>
-                  <CardHeaderLink href="#priya">Priya Das</CardHeaderLink>
-                  <CardHeaderLink href="#sam">Sam Reyes</CardHeaderLink>
-                  <CardHeaderLink href="#rosa">Rosa Lind</CardHeaderLink>
-                  <CardHeaderLink href="#ollie">Ollie Grant</CardHeaderLink>
-                  <CardHeaderLink href="#jun">Jun Ito</CardHeaderLink>
-                  <CardHeaderLink href="#theo" muted>Theo Park</CardHeaderLink>
+                  <CardHeaderLink onClick={() => { }}>Priya Das</CardHeaderLink>
+                  <CardHeaderLink onClick={() => { }}>Sam Reyes</CardHeaderLink>
+                  <CardHeaderLink onClick={() => { }}>Rosa Lind</CardHeaderLink>
+                  <CardHeaderLink onClick={() => { }}>Ollie Grant</CardHeaderLink>
+                  <CardHeaderLink onClick={() => { }}>Jun Ito</CardHeaderLink>
+                  <CardHeaderLink onClick={() => { }} muted>Theo Park</CardHeaderLink>
                 </>
               }
             >
