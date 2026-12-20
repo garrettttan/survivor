@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Icon } from '../icon/Icon';
 import './Card.css';
 
@@ -17,18 +17,29 @@ export type CardHeaderProps = {
 } & ({ details?: never; detailsLabel?: never } | { details: ReactNode; detailsLabel: ReactNode });
 
 export function CardHeader({ children, details, detailsLabel }: CardHeaderProps) {
+  const [expanded, setExpanded] = useState(false);
+
   if (!details) return <div className="card-header">{children}</div>;
   return (
-    <details className="card-header-expandable">
-      <summary className="card-header card-header-interactive">
+    <div>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        className="card-header card-header-interactive"
+        onClick={() => setExpanded(!expanded)}
+      >
         <span className="card-header-content">{children}</span>
         <span className="card-header-toggle">
           {detailsLabel}
           <Icon name="chevron-down" className="card-header-icon" />
         </span>
-      </summary>
-      <div className="card-header-details">{details}</div>
-    </details>
+      </button>
+      <div className="card-header-drawer">
+        <div className="card-header-clip">
+          <div className="card-header-details">{details}</div>
+        </div>
+      </div>
+    </div>
   );
 }
 
