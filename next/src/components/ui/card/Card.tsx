@@ -34,14 +34,14 @@ export function CardRowGroup({ eyebrow, children }: CardRowGroupProps) {
   );
 }
 
-// `href` makes the whole row a link; `details` makes it expand. A row can't do both.
+// `onClick` makes the whole row a button; `details` makes it expand. A row can't do both.
 export type CardRowProps = {
   title: ReactNode;
   subtitle?: string;
   rightText?: string;
-} & ({ href?: string; details?: never } | { href?: never; details: ReactNode });
+} & ({ onClick?: () => void; details?: never } | { onClick?: never; details: ReactNode });
 
-export function CardRow({ title, subtitle, rightText, href, details }: CardRowProps) {
+export function CardRow({ title, subtitle, rightText, onClick, details }: CardRowProps) {
   const content = (
     <>
       <span className="card-row-text">
@@ -52,11 +52,13 @@ export function CardRow({ title, subtitle, rightText, href, details }: CardRowPr
         {subtitle && <span className="card-subtitle">{subtitle}</span>}
       </span>
       {rightText && <span className="card-row-right-text">{rightText}</span>}
-      {href && <Icon name="chevron-right" className="card-icon" />}
+      {onClick && <Icon name="chevron-right" className="card-icon" />}
     </>
   );
 
-  if (href) return <a href={href} className="card-row card-row-interactive">{content}</a>;
+  if (onClick) {
+    return <button type="button" className="card-row card-row-interactive" onClick={onClick}>{content}</button>;
+  }
   if (details) {
     return (
       <details className="card-row-expandable">

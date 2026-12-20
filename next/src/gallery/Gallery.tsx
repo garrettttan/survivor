@@ -163,11 +163,11 @@ export function Gallery() {
             <CardHeader>Immunity &amp; reward challenge</CardHeader>
             <CardRow title="Won individual immunity" rightText="+4" />
             <CardRow title="Holding Idol" subtitle="Since episode 3" />
-            <CardRow title="Andrew" rightText="+7" href="#andrew" />
+            <CardRow title="Andrew" rightText="+7" onClick={() => { }} />
             <CardRow
               title="7. Heavy Is the Head That Wears the Crown"
               subtitle="Theo Park voted out · Amie scored most"
-              href="#ep-7"
+              onClick={() => { }}
             />
             <CardRow title="Won individual reward" rightText="+3" details="Won an individual reward challenge." />
             <CardRowGroup eyebrow="Episode 7">

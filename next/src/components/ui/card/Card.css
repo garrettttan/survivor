@@ -75,8 +75,12 @@
   /* 44px, the smallest comfortable touch target */
   min-height: calc(var(--leading-label) + 2 * (var(--space-sm) + var(--space-xs)));
   box-sizing: border-box;
+  width: 100%;
+  border: none;
+  background-color: transparent;
   color: inherit;
-  text-decoration: none;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
   transition: background-color var(--duration-state) var(--ease-state);
 }
