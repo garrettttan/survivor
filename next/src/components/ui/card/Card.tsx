@@ -20,7 +20,7 @@ export function CardHeader({ children }: CardHeaderProps) {
 }
 
 export interface CardRowGroupProps {
-  eyebrow?: ReactNode;
+  eyebrow?: string;
   children: ReactNode;
 }
 
@@ -37,11 +37,11 @@ export function CardRowGroup({ eyebrow, children }: CardRowGroupProps) {
 // `href` makes the whole row a link; `details` makes it expand. A row can't do both.
 export type CardRowProps = {
   title: ReactNode;
-  subtitle?: ReactNode;
-  value?: ReactNode;
+  subtitle?: string;
+  rightText?: string;
 } & ({ href?: string; details?: never } | { href?: never; details: ReactNode });
 
-export function CardRow({ title, subtitle, value, href, details }: CardRowProps) {
+export function CardRow({ title, subtitle, rightText, href, details }: CardRowProps) {
   const content = (
     <>
       <span className="card-row-text">
@@ -51,7 +51,7 @@ export function CardRow({ title, subtitle, value, href, details }: CardRowProps)
         </span>
         {subtitle && <span className="card-subtitle">{subtitle}</span>}
       </span>
-      {value != null && <span className="card-row-value">{value}</span>}
+      {rightText && <span className="card-row-right-text">{rightText}</span>}
       {href && <Icon name="chevron-right" className="card-icon" />}
     </>
   );

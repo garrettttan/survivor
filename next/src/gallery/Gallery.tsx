@@ -161,26 +161,18 @@ export function Gallery() {
         <div style={{ width: '100%', maxWidth: 390 }}>
           <Card>
             <CardHeader>Immunity &amp; reward challenge</CardHeader>
-            <CardRow title="Won individual immunity" value="+4" />
+            <CardRow title="Won individual immunity" rightText="+4" />
             <CardRow title="Holding Idol" subtitle="Since episode 3" />
-            <CardRow title="Andrew" value="+7" href="#andrew" />
+            <CardRow title="Andrew" rightText="+7" href="#andrew" />
             <CardRow
               title="7. Heavy Is the Head That Wears the Crown"
               subtitle="Theo Park voted out · Amie scored most"
               href="#ep-7"
             />
-            <CardRow title="Won individual reward" value="+3" details="Won an individual reward challenge." />
+            <CardRow title="Won individual reward" rightText="+3" details="Won an individual reward challenge." />
             <CardRowGroup eyebrow="Episode 7">
-              <CardRow title="Won individual immunity" value="+4" />
-              <CardRow title="Voted out Theo Park" value="+1" />
-            </CardRowGroup>
-          </Card>
-        </div>
-        <div style={{ width: '100%', maxWidth: 390 }}>
-          <Card>
-            <CardRowGroup>
-              <CardRow title="Won individual immunity" value="+4" />
-              <CardRow title="Voted out Theo Park" value="+1" />
+              <CardRow title="Won individual immunity" rightText="+4" />
+              <CardRow title="Voted out Theo Park" rightText="+1" />
             </CardRowGroup>
           </Card>
         </div>

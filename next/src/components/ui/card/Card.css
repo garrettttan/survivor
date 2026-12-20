@@ -46,7 +46,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  min-width: 0;   /* lets long titles wrap instead of pushing the value out */
+  min-width: 0;   /* lets long titles wrap instead of pushing the right text out */
 }
 
 .card-row-title {
@@ -58,7 +58,7 @@
   font: var(--type-body-sm);
 }
 
-.card-row-value {
+.card-row-right-text {
   flex-shrink: 0;
   font: var(--type-title-sm);
   font-variant-numeric: tabular-nums;
@@ -85,7 +85,7 @@
   background-color: var(--color-surface-sunken);
 }
 
-.card-row-interactive .card-row-value {
+.card-row-interactive .card-row-right-text {
   font: var(--type-title);
   font-variant-numeric: tabular-nums;   /* the `font` shorthand resets it */
 }
