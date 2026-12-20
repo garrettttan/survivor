@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   CardHeader,
+  CardHeaderLink,
   CardRow,
   CardRowGroup,
   ClickableCardRow,
@@ -184,7 +185,19 @@ export function Gallery() {
         </div>
         <div style={{ width: '100%', maxWidth: 390 }}>
           <Card>
-            <CardHeader details="Kai Moreno, Priya Das, Sam Reyes" detailsLabel="3 tribemates">
+            <CardHeader
+              detailsLabel="6 tribemates"
+              details={
+                <>
+                  <CardHeaderLink href="#priya">Priya Das</CardHeaderLink>
+                  <CardHeaderLink href="#sam">Sam Reyes</CardHeaderLink>
+                  <CardHeaderLink href="#rosa">Rosa Lind</CardHeaderLink>
+                  <CardHeaderLink href="#ollie">Ollie Grant</CardHeaderLink>
+                  <CardHeaderLink href="#jun">Jun Ito</CardHeaderLink>
+                  <CardHeaderLink href="#theo" muted>Theo Park</CardHeaderLink>
+                </>
+              }
+            >
               <TribeBadge {...lagi} />
               Ep 6–7
             </CardHeader>
