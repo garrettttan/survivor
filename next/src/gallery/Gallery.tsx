@@ -182,6 +182,15 @@ export function Gallery() {
             </CardRowGroup>
           </Card>
         </div>
+        <div style={{ width: '100%', maxWidth: 390 }}>
+          <Card>
+            <CardHeader details="Kai Moreno, Priya Das, Sam Reyes" detailsLabel="3 tribemates">
+              <TribeBadge {...lagi} />
+              Ep 6–7
+            </CardHeader>
+            <CardRow title="Won individual immunity" rightText="+4" />
+          </Card>
+        </div>
       </GallerySection>
       <GallerySection name="ExpandableCard">
         <div style={{ width: '100%', maxWidth: 390 }}>

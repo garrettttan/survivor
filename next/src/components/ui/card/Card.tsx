@@ -11,12 +11,25 @@ export function Card({ children }: CardProps) {
   return <div className="card">{children}</div>;
 }
 
-export interface CardHeaderProps {
+// `details` makes the header expand. `detailsLabel` sits beside its chevron, such as "6 tribemates".
+export type CardHeaderProps = {
   children: ReactNode;
-}
+} & ({ details?: never; detailsLabel?: never } | { details: ReactNode; detailsLabel: ReactNode });
 
-export function CardHeader({ children }: CardHeaderProps) {
-  return <div className="card-header">{children}</div>;
+export function CardHeader({ children, details, detailsLabel }: CardHeaderProps) {
+  if (!details) return <div className="card-header">{children}</div>;
+  return (
+    <details className="card-header-expandable">
+      <summary className="card-header card-header-interactive">
+        <span className="card-header-content">{children}</span>
+        <span className="card-header-toggle">
+          {detailsLabel}
+          <Icon name="chevron-down" className="card-header-icon" />
+        </span>
+      </summary>
+      <div className="card-header-details">{details}</div>
+    </details>
+  );
 }
 
 export interface CardRowGroupProps {
