@@ -43,11 +43,9 @@ export function ExpandableCardHeader({ children, details, detailsLabel }: Expand
           <Icon name="chevron-down" className="card-header-icon" />
         </span>
       </button>
-      <div className="card-header-drawer">
-        <div className="card-header-clip">
-          <div className="card-header-details">{details}</div>
-        </div>
-      </div>
+      <CardDrawer>
+        <div className="card-header-details">{details}</div>
+      </CardDrawer>
     </div>
   );
 }
@@ -113,14 +111,31 @@ export interface ExpandableCardRowProps extends CardRowProps {
 }
 
 export function ExpandableCardRow({ title, details, ...content }: ExpandableCardRowProps) {
+  const [expanded, setExpanded] = useState(false);
   const titleWithChevron = <>{title}<Icon name="chevron-down" className="card-icon card-row-toggle" /></>;
   return (
-    <details className="card-row-expandable">
-      <summary className="card-row card-row-interactive">
+    <div>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        className="card-row card-row-interactive"
+        onClick={() => setExpanded(!expanded)}
+      >
         <CardRowContent title={titleWithChevron} {...content} />
-      </summary>
-      <div className="card-row-details">{details}</div>
-    </details>
+      </button>
+      <CardDrawer>
+        <div className="card-row-details">{details}</div>
+      </CardDrawer>
+    </div>
+  );
+}
+
+// Slides open under an expandable header or row. The CSS opens it when the button right before it is expanded.
+function CardDrawer({ children }: { children: ReactNode }) {
+  return (
+    <div className="card-drawer">
+      <div className="card-drawer-clip">{children}</div>
+    </div>
   );
 }
 

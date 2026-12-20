@@ -64,31 +64,6 @@
   color: var(--color-text);
 }
 
-/* A grid row can animate from 0fr to its content's height, which `height` can't do in every browser */
-.card-header-drawer {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;   /* keeps the closed links out of the tab order */
-  transition-property: grid-template-rows, visibility;
-  transition-duration: var(--duration-enter);
-  transition-timing-function: var(--ease-enter);
-}
-
-.card-header-interactive[aria-expanded='true'] + .card-header-drawer {
-  grid-template-rows: 1fr;
-  visibility: visible;
-}
-
-.card-header-clip {
-  overflow: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card-header-drawer {
-    transition-duration: 0s;
-  }
-}
-
 .card-header-details {
   display: flex;
   flex-wrap: wrap;
@@ -164,7 +139,6 @@
 .card-row-interactive {
   /* 44px, the smallest comfortable touch target */
   min-height: calc(var(--leading-label) + 2 * (var(--space-sm) + var(--space-xs)));
-  box-sizing: border-box;
   width: 100%;
   border: none;
   background-color: transparent;
@@ -184,17 +158,12 @@
   font-variant-numeric: tabular-nums;   /* the `font` shorthand resets it */
 }
 
-/* Safari draws its own disclosure triangle */
-.card-row-interactive::-webkit-details-marker {
-  display: none;
-}
-
 .card-row-toggle {
   margin-left: var(--space-xs);
   vertical-align: middle;
 }
 
-.card-row-expandable[open] .card-row-toggle {
+.card-row-interactive[aria-expanded='true'] .card-row-toggle {
   transform: rotate(180deg);
 }
 
@@ -202,6 +171,31 @@
   padding: 0 var(--space-md) var(--space-md);
   color: var(--color-text-muted);
   font: var(--type-body-sm);
+}
+
+/* A grid row can animate from 0fr to its content's height, which `height` can't do in every browser */
+.card-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;   /* keeps links inside a closed drawer out of the tab order */
+  transition-property: grid-template-rows, visibility;
+  transition-duration: var(--duration-enter);
+  transition-timing-function: var(--ease-enter);
+}
+
+[aria-expanded='true'] + .card-drawer {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.card-drawer-clip {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-drawer {
+    transition-duration: 0s;
+  }
 }
 
 .card-footer {
