@@ -208,13 +208,8 @@ export function Gallery() {
       </GallerySection>
       <GallerySection name="ExpandableCard">
         <div style={{ width: '100%', maxWidth: 390 }}>
-          <ExpandableCard canExpand>
-            {showAll => (
-              <div style={{ padding: 'var(--space-md)' }}>
-                <div>Always shown</div>
-                {showAll && <div>Only shown when expanded</div>}
-              </div>
-            )}
+          <ExpandableCard more={<div style={{ padding: 'var(--space-md)' }}>Only shown when expanded</div>}>
+            <div style={{ padding: 'var(--space-md)' }}>Always shown</div>
           </ExpandableCard>
         </div>
       </GallerySection>

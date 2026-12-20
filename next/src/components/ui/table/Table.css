@@ -23,6 +23,17 @@
   font: inherit;
 }
 
+/* Hides the text but keeps the cells, because a fixed-layout table takes its column widths from its first row */
+.table .table-header-hidden > tr > * {
+  position: relative;
+  padding-block: 0;
+}
+
+.table-header-hidden span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
 .table tbody tr {
   height: calc(var(--space-section) + var(--space-md));   /* 48px; table rows treat height as a minimum */
   border-top: 1px solid var(--color-border);
