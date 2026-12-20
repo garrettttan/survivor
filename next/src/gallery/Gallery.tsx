@@ -8,6 +8,7 @@ import {
   CardRowGroup,
   ClickableCardRow,
   ExpandableCard,
+  ExpandableCardHeader,
   ExpandableCardRow,
   type ButtonProps,
 } from '../components/ui';
@@ -185,7 +186,7 @@ export function Gallery() {
         </div>
         <div style={{ width: '100%', maxWidth: 390 }}>
           <Card>
-            <CardHeader
+            <ExpandableCardHeader
               detailsLabel="6 tribemates"
               details={
                 <>
@@ -200,7 +201,7 @@ export function Gallery() {
             >
               <TribeBadge {...lagi} />
               Ep 6–7
-            </CardHeader>
+            </ExpandableCardHeader>
             <CardRow title="Won individual immunity" rightText="+4" />
           </Card>
         </div>

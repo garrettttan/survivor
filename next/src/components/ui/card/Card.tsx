@@ -11,15 +11,24 @@ export function Card({ children }: CardProps) {
   return <div className="card">{children}</div>;
 }
 
-// `details` makes the header expand. `detailsLabel` sits beside its chevron, such as "6 tribemates".
-export type CardHeaderProps = {
+export interface CardHeaderProps {
   children: ReactNode;
-} & ({ details?: never; detailsLabel?: never } | { details: ReactNode; detailsLabel: ReactNode });
+}
 
-export function CardHeader({ children, details, detailsLabel }: CardHeaderProps) {
+export function CardHeader({ children }: CardHeaderProps) {
+  return <div className="card-header">{children}</div>;
+}
+
+export interface ExpandableCardHeaderProps extends CardHeaderProps {
+  /** Shown under the header while it is open. */
+  details: ReactNode;
+  /** Sits beside the chevron, such as "6 tribemates". */
+  detailsLabel: string;
+}
+
+export function ExpandableCardHeader({ children, details, detailsLabel }: ExpandableCardHeaderProps) {
   const [expanded, setExpanded] = useState(false);
 
-  if (!details) return <div className="card-header">{children}</div>;
   return (
     <div>
       <button
@@ -50,7 +59,7 @@ export interface CardHeaderLinkProps {
   children: ReactNode;
 }
 
-// For a CardHeader's `details`, which lays its links out in wrapping lines
+// For an ExpandableCardHeader's `details`, which lays its links out in wrapping lines
 export function CardHeaderLink({ onClick, muted = false, children }: CardHeaderLinkProps) {
   return (
     <button type="button" className={`card-header-link ${muted ? 'card-header-link-muted' : ''}`} onClick={onClick}>
