@@ -1,5 +1,15 @@
 import type { ReactNode } from 'react';
-import { Button, Card, CardFooter, ExpandableCard, type ButtonProps } from '../components/ui';
+import {
+  Button,
+  Card,
+  CardHeader,
+  CardRow,
+  CardRowGroup,
+  ClickableCardRow,
+  ExpandableCard,
+  ExpandableCardRow,
+  type ButtonProps,
+} from '../components/ui';
 import { CastawaysTable, type CastawayStanding } from '../components/castaways-table/CastawaysTable';
 import { StandingsTable, type TeamStanding } from '../components/standings-table/StandingsTable';
 import { TeamName } from '../components/team-name/TeamName';
@@ -152,8 +162,24 @@ export function Gallery() {
       <GallerySection name="Card">
         <div style={{ width: '100%', maxWidth: 390 }}>
           <Card>
-            <div style={{ padding: 'var(--space-md)' }}>Card content</div>
-            <CardFooter expanded={false} onClick={() => { }}>Show all</CardFooter>
+            <CardHeader>Immunity &amp; reward challenge</CardHeader>
+            <CardRow title="Won individual immunity" rightText="+4" />
+            <CardRow title="Holding Idol" subtitle="Since episode 3" />
+            <ClickableCardRow title="Andrew" rightText="+7" onClick={() => { }} />
+            <ClickableCardRow
+              title="7. Heavy Is the Head That Wears the Crown"
+              subtitle="Theo Park voted out · Amie scored most"
+              onClick={() => { }}
+            />
+            <ExpandableCardRow
+              title="Won individual reward"
+              rightText="+3"
+              details="Won an individual reward challenge."
+            />
+            <CardRowGroup eyebrow="Episode 7">
+              <CardRow title="Won individual immunity" rightText="+4" />
+              <CardRow title="Voted out Theo Park" rightText="+1" />
+            </CardRowGroup>
           </Card>
         </div>
       </GallerySection>
