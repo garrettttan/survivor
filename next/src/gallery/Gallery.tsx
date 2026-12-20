@@ -3,10 +3,12 @@ import {
   Button,
   Card,
   CardHeader,
+  CardHeaderLink,
   CardRow,
   CardRowGroup,
   ClickableCardRow,
   ExpandableCard,
+  ExpandableCardHeader,
   ExpandableCardRow,
   type ButtonProps,
 } from '../components/ui';
@@ -180,6 +182,27 @@ export function Gallery() {
               <CardRow title="Won individual immunity" rightText="+4" />
               <CardRow title="Voted out Theo Park" rightText="+1" />
             </CardRowGroup>
+          </Card>
+        </div>
+        <div style={{ width: '100%', maxWidth: 390 }}>
+          <Card>
+            <ExpandableCardHeader
+              detailsLabel="6 tribemates"
+              details={
+                <>
+                  <CardHeaderLink onClick={() => { }}>Priya Das</CardHeaderLink>
+                  <CardHeaderLink onClick={() => { }}>Sam Reyes</CardHeaderLink>
+                  <CardHeaderLink onClick={() => { }}>Rosa Lind</CardHeaderLink>
+                  <CardHeaderLink onClick={() => { }}>Ollie Grant</CardHeaderLink>
+                  <CardHeaderLink onClick={() => { }}>Jun Ito</CardHeaderLink>
+                  <CardHeaderLink onClick={() => { }} muted>Theo Park</CardHeaderLink>
+                </>
+              }
+            >
+              <TribeBadge {...lagi} />
+              Ep 6–7
+            </ExpandableCardHeader>
+            <CardRow title="Won individual immunity" rightText="+4" />
           </Card>
         </div>
       </GallerySection>

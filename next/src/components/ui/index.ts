@@ -5,6 +5,8 @@ export type { IconName } from './icon/Icon';
 export {
   Card,
   CardHeader,
+  ExpandableCardHeader,
+  CardHeaderLink,
   CardRowGroup,
   CardRow,
   ClickableCardRow,
@@ -13,6 +15,8 @@ export {
 export type {
   CardProps,
   CardHeaderProps,
+  ExpandableCardHeaderProps,
+  CardHeaderLinkProps,
   CardRowGroupProps,
   CardRowProps,
   ClickableCardRowProps,

@@ -23,6 +23,96 @@
   letter-spacing: var(--tracking-label-sm);
 }
 
+.card-header-interactive {
+  width: 100%;
+  /* 44px, the smallest comfortable touch target */
+  min-height: calc(var(--leading-label) + 2 * (var(--space-sm) + var(--space-xs)));
+  border: none;
+  cursor: pointer;
+  transition: background-color var(--duration-state) var(--ease-state);
+}
+
+.card-header-interactive:hover {
+  background-color: var(--color-surface-strong);
+}
+
+.card-header-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.card-header-toggle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--type-body-sm);
+  letter-spacing: var(--tracking-normal);
+}
+
+.card-header-icon {
+  width: var(--text-body);
+  height: var(--text-body);
+}
+
+.card-header-interactive[aria-expanded='true'] .card-header-icon {
+  transform: rotate(180deg);
+}
+
+.card-header-interactive[aria-expanded='true'] .card-header-toggle {
+  color: var(--color-text);
+}
+
+/* A grid row can animate from 0fr to its content's height, which `height` can't do in every browser */
+.card-header-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;   /* keeps the closed links out of the tab order */
+  transition-property: grid-template-rows, visibility;
+  transition-duration: var(--duration-enter);
+  transition-timing-function: var(--ease-enter);
+}
+
+.card-header-interactive[aria-expanded='true'] + .card-header-drawer {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.card-header-clip {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-header-drawer {
+    transition-duration: 0s;
+  }
+}
+
+.card-header-details {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(var(--space-sm) + var(--space-xs));
+  padding: var(--space-sm) var(--space-md);
+  border-top: 1px solid var(--color-border);
+  font: var(--type-body-sm);
+}
+
+.card-header-link {
+  padding: var(--space-xs) 0;
+  border: none;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline var(--color-text-muted);
+  text-underline-offset: var(--space-xs);
+  cursor: pointer;
+}
+
+.card-header-link-muted {
+  color: var(--color-text-muted);
+}
+
 .card-row-group {
   display: flex;
   flex-direction: column;
@@ -146,6 +236,7 @@
 }
 
 /* Inset because the card clips anything drawn outside its edges */
+.card-header-interactive:focus-visible,
 .card-row-interactive:focus-visible,
 .card-footer:focus-visible {
   outline: 2px solid var(--color-action);

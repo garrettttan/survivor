@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Icon } from '../icon/Icon';
 import './Card.css';
 
@@ -17,6 +17,55 @@ export interface CardHeaderProps {
 
 export function CardHeader({ children }: CardHeaderProps) {
   return <div className="card-header">{children}</div>;
+}
+
+export interface ExpandableCardHeaderProps extends CardHeaderProps {
+  /** Shown under the header while it is open. */
+  details: ReactNode;
+  /** Sits beside the chevron, such as "6 tribemates". */
+  detailsLabel: string;
+}
+
+export function ExpandableCardHeader({ children, details, detailsLabel }: ExpandableCardHeaderProps) {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        className="card-header card-header-interactive"
+        onClick={() => setExpanded(!expanded)}
+      >
+        <span className="card-header-content">{children}</span>
+        <span className="card-header-toggle">
+          {detailsLabel}
+          <Icon name="chevron-down" className="card-header-icon" />
+        </span>
+      </button>
+      <div className="card-header-drawer">
+        <div className="card-header-clip">
+          <div className="card-header-details">{details}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export interface CardHeaderLinkProps {
+  onClick: () => void;
+  /** Grays the link out, such as for a castaway who is out of the game. */
+  muted?: boolean;
+  children: ReactNode;
+}
+
+// For an ExpandableCardHeader's `details`, which lays its links out in wrapping lines
+export function CardHeaderLink({ onClick, muted = false, children }: CardHeaderLinkProps) {
+  return (
+    <button type="button" className={`card-header-link ${muted ? 'card-header-link-muted' : ''}`} onClick={onClick}>
+      {children}
+    </button>
+  );
 }
 
 export interface CardRowGroupProps {
