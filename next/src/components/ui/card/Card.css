@@ -183,7 +183,7 @@
   transition-timing-function: var(--ease-enter);
 }
 
-[aria-expanded='true'] + .card-drawer {
+.card-drawer-open {
   grid-template-rows: 1fr;
   visibility: visible;
 }

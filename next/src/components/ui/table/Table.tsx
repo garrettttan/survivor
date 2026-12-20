@@ -16,17 +16,19 @@ export interface TableProps<T> {
   getRowKey: (row: T) => string | number;
   /** Makes each whole row a link with a trailing chevron. `label` names the link for screen readers. */
   getRowLink?: (row: T) => { href: string; label: string };
+  /** Hides the header from view but not from screen readers, for a table that continues the one above it. */
+  hideHeader?: boolean;
 }
 
 // Has no background or corners of its own: put it inside a Card.
-export function Table<T>({ columns, rows, getRowKey, getRowLink }: TableProps<T>) {
+export function Table<T>({ columns, rows, getRowKey, getRowLink, hideHeader = false }: TableProps<T>) {
   return (
     <table className="table">
-      <thead>
+      <thead className={hideHeader ? 'table-header-hidden' : undefined}>
         <tr>
           {columns.map((column, i) => (
             <th key={i} scope="col" className={`table-${column.align ?? 'start'}`} style={{ width: column.width }}>
-              {column.header}
+              <span>{column.header}</span>
             </th>
           ))}
           {getRowLink && <td className="table-chevron" />}

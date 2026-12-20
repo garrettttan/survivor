@@ -36,16 +36,17 @@ const columns: Column<CastawayStanding>[] = [
 ];
 
 export function CastawaysTable({ castaways, collapsedCount }: CastawaysTableProps) {
+  const extra = castaways.slice(collapsedCount);
+  const tableProps = {
+    columns,
+    getRowKey: (castaway: CastawayStanding) => castaway.name,
+    getRowLink: (castaway: CastawayStanding) => ({ href: castaway.href, label: castaway.name }),
+  };
+
+  // The extra rows need their own table, because a drawer can't wrap only some of a table's rows
   return (
-    <ExpandableCard canExpand={castaways.length > collapsedCount}>
-      {showAll => (
-        <Table
-          columns={columns}
-          rows={showAll ? castaways : castaways.slice(0, collapsedCount)}
-          getRowKey={castaway => castaway.name}
-          getRowLink={castaway => ({ href: castaway.href, label: castaway.name })}
-        />
-      )}
+    <ExpandableCard more={extra.length > 0 && <Table {...tableProps} rows={extra} hideHeader />}>
+      <Table {...tableProps} rows={castaways.slice(0, collapsedCount)} />
     </ExpandableCard>
   );
 }
