@@ -5,7 +5,9 @@ import {
   CardHeader,
   CardRow,
   CardRowGroup,
+  ClickableCardRow,
   ExpandableCard,
+  ExpandableCardRow,
   type ButtonProps,
 } from '../components/ui';
 import { CastawaysTable, type CastawayStanding } from '../components/castaways-table/CastawaysTable';
@@ -163,13 +165,17 @@ export function Gallery() {
             <CardHeader>Immunity &amp; reward challenge</CardHeader>
             <CardRow title="Won individual immunity" rightText="+4" />
             <CardRow title="Holding Idol" subtitle="Since episode 3" />
-            <CardRow title="Andrew" rightText="+7" onClick={() => { }} />
-            <CardRow
+            <ClickableCardRow title="Andrew" rightText="+7" onClick={() => { }} />
+            <ClickableCardRow
               title="7. Heavy Is the Head That Wears the Crown"
               subtitle="Theo Park voted out · Amie scored most"
               onClick={() => { }}
             />
-            <CardRow title="Won individual reward" rightText="+3" details="Won an individual reward challenge." />
+            <ExpandableCardRow
+              title="Won individual reward"
+              rightText="+3"
+              details="Won an individual reward challenge."
+            />
             <CardRowGroup eyebrow="Episode 7">
               <CardRow title="Won individual immunity" rightText="+4" />
               <CardRow title="Voted out Theo Park" rightText="+1" />
