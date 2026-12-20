@@ -1,0 +1,61 @@
+.switcher {
+  position: relative;
+  display: inline-grid;
+  /* Equal widths, so the highlight can slide between the tabs without resizing */
+  grid-template-columns: 1fr 1fr;
+  padding: var(--space-xs);
+  border: 1px solid var(--color-border-on-bg);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-action-strong);
+}
+
+/* The highlight behind the selected tab */
+.switcher::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--space-xs);
+  left: var(--space-xs);
+  width: calc(50% - var(--space-xs));
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  transition: transform var(--duration-enter) var(--ease-enter);
+}
+
+.switcher:has(.switcher-tab:last-child[aria-selected='true'])::before {
+  transform: translateX(100%);
+}
+
+.switcher-tab {
+  /* Keeps the label above the highlight */
+  position: relative;
+  /* 36px, so the track around it is a comfortable touch target */
+  min-height: calc(var(--leading-label) + 2 * var(--space-sm));
+  padding: 0 var(--space-md);
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-text-on-bg-muted);
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+  cursor: pointer;
+  transition: color var(--duration-state) var(--ease-state);
+}
+
+.switcher-tab:hover {
+  color: var(--color-text-on-bg);
+}
+
+.switcher-tab[aria-selected='true'] {
+  color: var(--color-text);
+}
+
+.switcher-tab:focus-visible {
+  outline: 2px solid var(--color-text-on-bg);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switcher::before {
+    transition-duration: 0s;
+  }
+}

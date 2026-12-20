@@ -26,3 +26,5 @@ export { ExpandableCard } from './card/ExpandableCard';
 export type { ExpandableCardProps } from './card/ExpandableCard';
 export { Table, TextCell, NumberCell } from './table/Table';
 export type { Column, TableProps, TextCellProps, NumberCellProps } from './table/Table';
+export { Switcher } from './switcher/Switcher';
+export type { SwitcherOption, SwitcherProps } from './switcher/Switcher';

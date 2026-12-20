@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   Button,
   Card,
@@ -10,6 +10,7 @@ import {
   ExpandableCard,
   ExpandableCardHeader,
   ExpandableCardRow,
+  Switcher,
   type ButtonProps,
 } from '../components/ui';
 import { CastawaysTable, type CastawayStanding } from '../components/castaways-table/CastawaysTable';
@@ -48,6 +49,37 @@ function ButtonExamples({ variant }: { variant: ButtonProps['variant'] }) {
       <Button variant={variant} icon="close" aria-label="Icon only" />
       <Button variant={variant} icon="chevron-down" label="Icon with text" />
       <Button variant={variant} disabled label="Disabled" />
+    </div>
+  );
+}
+
+// Two Switchers on the teal ground they are meant for
+function SwitcherExamples() {
+  const [metric, setMetric] = useState<'points' | 'rank'>('points');
+  const [filter, setFilter] = useState<'everyone' | 'still-in'>('everyone');
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 'var(--space-md)',
+        padding: 'var(--space-md)',
+        borderRadius: 'var(--radius-card)',
+        background: 'var(--color-bg-primary)',
+      }}
+    >
+      <Switcher
+        aria-label="Chart metric"
+        options={[{ value: 'points', label: 'Points' }, { value: 'rank', label: 'Rank' }]}
+        value={metric}
+        onChange={setMetric}
+      />
+      <Switcher
+        aria-label="Filter castaways"
+        options={[{ value: 'everyone', label: 'Everyone' }, { value: 'still-in', label: 'Still in' }]}
+        value={filter}
+        onChange={setFilter}
+      />
     </div>
   );
 }
@@ -212,6 +244,9 @@ export function Gallery() {
             <div style={{ padding: 'var(--space-md)' }}>Always shown</div>
           </ExpandableCard>
         </div>
+      </GallerySection>
+      <GallerySection name="Switcher">
+        <SwitcherExamples />
       </GallerySection>
       <GallerySection name="TeamName">
         <div style={{ display: 'flex', gap: 'var(--space-md)', font: 'var(--type-body)' }}>
