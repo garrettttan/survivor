@@ -86,15 +86,40 @@ function SwitcherExamples() {
 }
 
 const chartTeams = [
-  { name: 'Amie', color: 'var(--color-player-1)', points: [5, 10, 19, 31, 40, 52, 61], ranks: [3, 3, 2, 1, 1, 1, 1] },
-  { name: 'Bea', color: 'var(--color-player-2)', points: [8, 12, 18, 26, 36, 43, 48], ranks: [2, 2, 3, 3, 2, 3, 2] },
-  { name: 'Carlos', color: 'var(--color-player-3)', points: [9, 15, 22, 29, 35, 44, 45], ranks: [1, 1, 1, 2, 3, 2, 3] },
-  { name: 'Andrew', color: 'var(--color-player-4)', points: [2, 6, 9, 13, 20, 26, 32], ranks: [5, 5, 5, 5, 5, 5, 4] },
-  { name: 'Dana', color: 'var(--color-player-5)', points: [3, 8, 12, 17, 21, 27, 28], ranks: [4, 4, 4, 4, 4, 4, 5] },
+  {
+    name: 'Amie',
+    color: 'var(--color-player-1)',
+    points: [5, 10, 19, 31, 40, 52, 61, 66, 74, 79, 88, 93, 104],
+    ranks: [3, 3, 2, 1, 1, 1, 1],
+  },
+  {
+    name: 'Bea',
+    color: 'var(--color-player-2)',
+    points: [8, 12, 18, 26, 36, 43, 48, 57, 63, 75, 84, 96, 101],
+    ranks: [2, 2, 3, 3, 2, 3, 2],
+  },
+  {
+    name: 'Carlos',
+    color: 'var(--color-player-3)',
+    points: [9, 15, 22, 29, 35, 44, 45, 49, 58, 62, 70, 73, 80],
+    ranks: [1, 1, 1, 2, 3, 2, 3],
+  },
+  {
+    name: 'Andrew',
+    color: 'var(--color-player-4)',
+    points: [2, 6, 9, 13, 20, 26, 32, 36, 45, 51, 55, 64, 69],
+    ranks: [5, 5, 5, 5, 5, 5, 4],
+  },
+  {
+    name: 'Dana',
+    color: 'var(--color-player-5)',
+    points: [3, 8, 12, 17, 21, 27, 28, 31, 33, 38, 40, 41, 43],
+    ranks: [4, 4, 4, 4, 4, 4, 5],
+  },
 ];
 
-// One SeasonChart metric on the teal ground it is meant for, at phone width
-function SeasonChartExample({ metric }: { metric: 'points' | 'rank' }) {
+// One SeasonChart metric on the teal ground it is meant for, at phone width. Ranks only go up to episode 7.
+function SeasonChartExample({ metric, episodeCount }: { metric: 'points' | 'rank'; episodeCount: number }) {
   return (
     <div
       style={{
@@ -111,9 +136,9 @@ function SeasonChartExample({ metric }: { metric: 'points' | 'rank' }) {
         series={chartTeams.map(({ name, color, points, ranks }) => ({
           name,
           color,
-          values: metric === 'rank' ? ranks : points,
+          values: (metric === 'rank' ? ranks : points).slice(0, episodeCount),
         }))}
-        episodeLabels={['Ep 1', 'Ep 2', 'Ep 3', 'Ep 4', 'Ep 5', 'Ep 6', 'Ep 7']}
+        episodeLabels={Array.from({ length: episodeCount }, (_, i) => `Ep ${i + 1}`)}
       />
     </div>
   );
@@ -284,8 +309,10 @@ export function Gallery() {
         <SwitcherExamples />
       </GallerySection>
       <GallerySection name="SeasonChart">
-        <SeasonChartExample metric="points" />
-        <SeasonChartExample metric="rank" />
+        <SeasonChartExample metric="points" episodeCount={7} />
+        <SeasonChartExample metric="rank" episodeCount={7} />
+        {/* Too many episodes to fit, so the plot scrolls */}
+        <SeasonChartExample metric="points" episodeCount={13} />
       </GallerySection>
       <GallerySection name="TeamName">
         <div style={{ display: 'flex', gap: 'var(--space-md)', font: 'var(--type-body)' }}>
