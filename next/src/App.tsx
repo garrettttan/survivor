@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchHome, type Episode, type Standing } from './api/home';
+import { fetchHome, type Episode, type TeamStanding } from './api/home';
 import { EpisodeList } from './components/episode-list/EpisodeList';
 import { StandingsTable, type StandingsTableRow } from './components/standings-table/StandingsTable';
 import './styles/tokens.css';
@@ -8,7 +8,7 @@ import './App.css';
 const PLAYER_COLOR_COUNT = 7;   // --color-player-1 to --color-player-7
 
 // Colors go out in alphabetical order, not by rank, so a team keeps its color as the standings change
-function toStandingsTableRows(standings: Standing[]): StandingsTableRow[] {
+function toStandingsTableRows(standings: TeamStanding[]): StandingsTableRow[] {
   const names = standings.map(standing => standing.name).sort();
   return standings.map(({ name, ...rest }) => ({
     ...rest,
@@ -18,7 +18,7 @@ function toStandingsTableRows(standings: Standing[]): StandingsTableRow[] {
 }
 
 export function App() {
-  const [standings, setStandings] = useState<Standing[]>();
+  const [standings, setStandings] = useState<TeamStanding[]>();
   const [episodes, setEpisodes] = useState<Episode[]>();
 
   useEffect(() => {
