@@ -14,6 +14,7 @@ import {
   type ButtonProps,
 } from '../components/ui';
 import { CastawaysTable, type CastawayStanding } from '../components/castaways-table/CastawaysTable';
+import { SeasonChart } from '../components/season-chart/SeasonChart';
 import { StandingsTable, type TeamStanding } from '../components/standings-table/StandingsTable';
 import { TeamName } from '../components/team-name/TeamName';
 import { TribeBadge } from '../components/tribe-badge/TribeBadge';
@@ -79,6 +80,40 @@ function SwitcherExamples() {
         options={[{ value: 'everyone', label: 'Everyone' }, { value: 'still-in', label: 'Still in' }]}
         value={filter}
         onChange={setFilter}
+      />
+    </div>
+  );
+}
+
+const chartTeams = [
+  { name: 'Amie', color: 'var(--color-player-1)', points: [5, 10, 19, 31, 40, 52, 61], ranks: [3, 3, 2, 1, 1, 1, 1] },
+  { name: 'Bea', color: 'var(--color-player-2)', points: [8, 12, 18, 26, 36, 43, 48], ranks: [2, 2, 3, 3, 2, 3, 2] },
+  { name: 'Carlos', color: 'var(--color-player-3)', points: [9, 15, 22, 29, 35, 44, 45], ranks: [1, 1, 1, 2, 3, 2, 3] },
+  { name: 'Andrew', color: 'var(--color-player-4)', points: [2, 6, 9, 13, 20, 26, 32], ranks: [5, 5, 5, 5, 5, 5, 4] },
+  { name: 'Dana', color: 'var(--color-player-5)', points: [3, 8, 12, 17, 21, 27, 28], ranks: [4, 4, 4, 4, 4, 4, 5] },
+];
+
+// One SeasonChart metric on the teal ground it is meant for, at phone width
+function SeasonChartExample({ metric }: { metric: 'points' | 'rank' }) {
+  return (
+    <div
+      style={{
+        boxSizing: 'border-box',
+        width: '100%',
+        maxWidth: 390,
+        padding: 'var(--space-md)',
+        borderRadius: 'var(--radius-card)',
+        background: 'var(--color-bg-primary)',
+      }}
+    >
+      <SeasonChart
+        metric={metric}
+        series={chartTeams.map(({ name, color, points, ranks }) => ({
+          name,
+          color,
+          values: metric === 'rank' ? ranks : points,
+        }))}
+        episodeLabels={['Ep 1', 'Ep 2', 'Ep 3', 'Ep 4', 'Ep 5', 'Ep 6', 'Ep 7']}
       />
     </div>
   );
@@ -247,6 +282,10 @@ export function Gallery() {
       </GallerySection>
       <GallerySection name="Switcher">
         <SwitcherExamples />
+      </GallerySection>
+      <GallerySection name="SeasonChart">
+        <SeasonChartExample metric="points" />
+        <SeasonChartExample metric="rank" />
       </GallerySection>
       <GallerySection name="TeamName">
         <div style={{ display: 'flex', gap: 'var(--space-md)', font: 'var(--type-body)' }}>
