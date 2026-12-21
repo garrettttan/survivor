@@ -28,3 +28,5 @@ export { Table, TextCell, NumberCell } from './table/Table';
 export type { Column, TableProps, TextCellProps, NumberCellProps } from './table/Table';
 export { Switcher } from './switcher/Switcher';
 export type { SwitcherOption, SwitcherProps } from './switcher/Switcher';
+export { Chart } from './chart/Chart';
+export type { ChartProps, ChartScale, ChartSeries } from './chart/Chart';

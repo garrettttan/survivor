@@ -1,0 +1,126 @@
+.chart {
+  /* The narrowest a column gets before the plot scrolls: seven just about fit a phone */
+  --chart-column: calc(var(--space-xl) + var(--space-md));
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  /* Keeps the scroll cue inside the rounded corners */
+  overflow: hidden;
+  border: 1px solid var(--color-border-on-bg);
+  border-radius: var(--radius-card);
+  background-color: color-mix(in srgb, var(--color-action-strong) 60%, transparent);
+}
+
+.chart-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border-on-bg);
+}
+
+.chart-key-pill {
+  /* 32px, compact enough to sit inside the card */
+  min-height: calc(var(--leading-label-sm) + 2 * var(--space-sm));
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border-on-bg);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-action-strong);
+  color: var(--color-text-on-bg);
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+  cursor: pointer;
+  transition: border-color var(--duration-state) var(--ease-state);
+}
+
+.chart-key-pill:hover {
+  border-color: var(--color-text-on-bg-muted);
+}
+
+.chart-key-pill[aria-pressed='true'] {
+  border-color: var(--color-text-on-bg);
+}
+
+.chart-key-pill:focus-visible {
+  outline: 2px solid var(--color-text-on-bg);
+  outline-offset: 2px;
+}
+
+.chart-scroll-cue {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  width: var(--space-lg);
+  background-image: linear-gradient(to right, var(--color-action-strong), transparent);
+  color: var(--color-text-on-bg-muted);
+  /* Lets a swipe that starts on the cue scroll the plot */
+  pointer-events: none;
+}
+
+.chart-scroller {
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Stops a mouse drag from selecting the labels */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.chart-plot {
+  display: block;
+  width: 100%;
+  height: calc(5 * var(--space-section));
+}
+
+.chart-gridline {
+  stroke: var(--color-border-on-bg);
+}
+
+.chart-gridline-label {
+  fill: var(--color-text-on-bg-muted);
+  font: var(--type-label-sm);
+}
+
+.chart-series {
+  transition: opacity var(--duration-state) var(--ease-state);
+}
+
+.chart-series-dimmed {
+  opacity: 0.2;
+}
+
+.chart-line {
+  fill: none;
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* Keeps the stroke even while the space it's drawn in is stretched */
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-line.chart-series-highlighted {
+  stroke-width: 3px;
+}
+
+.chart-dot {
+  r: 4px;
+  /* Separates dots that overlap */
+  stroke: var(--color-action-strong);
+  stroke-width: 1.5px;
+}
+
+.chart-x-labels {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding-top: var(--space-sm);
+  color: var(--color-text-on-bg-muted);
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+  text-align: center;
+}
