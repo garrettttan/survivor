@@ -66,6 +66,9 @@
 .chart-scroller {
   overflow-x: auto;
   scrollbar-width: none;
+  /* Stops a mouse drag from selecting the labels */
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .chart-plot {

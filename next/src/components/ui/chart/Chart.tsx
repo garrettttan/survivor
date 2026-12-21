@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { TeamName } from '../../team-name/TeamName';
 import { Icon } from '../icon/Icon';
 import './Chart.css';
@@ -39,12 +39,26 @@ export function Chart({ scale, series, xLabels, keyLabel, 'aria-label': ariaLabe
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [hasMoreLeft, setHasMoreLeft] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  // Where the pointer and the plot were when a mouse drag began, or null when not dragging
+  const dragStart = useRef<{ x: number; scrollLeft: number } | null>(null);
 
   // Start at the latest values when they don't all fit
   useLayoutEffect(() => {
     const scroller = scrollRef.current;
     if (scroller) scroller.scrollLeft = scroller.scrollWidth;
   }, [xLabels.length]);
+
+  // Browsers scroll by touch on their own, but not by dragging with a mouse
+  const startDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    dragStart.current = { x: event.clientX, scrollLeft: event.currentTarget.scrollLeft };
+    // Keeps the drag going when the mouse leaves the plot
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const drag = (event: PointerEvent<HTMLDivElement>) => {
+    if (!dragStart.current) return;
+    event.currentTarget.scrollLeft = dragStart.current.scrollLeft - (event.clientX - dragStart.current.x);
+  };
 
   const { top, bottom, gridlines } = scale;
   // The middle of the label's column
@@ -69,6 +83,9 @@ export function Chart({ scale, series, xLabels, keyLabel, 'aria-label': ariaLabe
         ref={scrollRef}
         className="chart-scroller"
         onScroll={event => setHasMoreLeft(event.currentTarget.scrollLeft > 0)}
+        onPointerDown={startDrag}
+        onPointerMove={drag}
+        onLostPointerCapture={() => { dragStart.current = null; }}
       >
         <div className="chart-content" style={{ minWidth: `calc(${xLabels.length} * var(--chart-column))` }}>
           <svg role="img" aria-label={ariaLabel} className="chart-plot">
