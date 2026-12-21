@@ -15,7 +15,7 @@ export function ExpandableCard({ children, more }: ExpandableCardProps) {
   return (
     <Card>
       {/* One element, so Card doesn't draw a divider above the closed drawer */}
-      <div>
+      <div className="expandable-card-content">
         {children}
         {more && <CardDrawer open={expanded}>{more}</CardDrawer>}
       </div>

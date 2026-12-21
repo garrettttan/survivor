@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { fetchStandings, type Standing } from './api/standings';
+import { fetchHome, type Episode, type Standing } from './api/home';
+import { EpisodeList } from './components/episode-list/EpisodeList';
 import { StandingsTable, type TeamStanding } from './components/standings-table/StandingsTable';
 import './styles/tokens.css';
 import './App.css';
@@ -18,9 +19,13 @@ function toTeamStandings(standings: Standing[]): TeamStanding[] {
 
 export function App() {
   const [standings, setStandings] = useState<Standing[]>();
+  const [episodes, setEpisodes] = useState<Episode[]>();
 
   useEffect(() => {
-    fetchStandings().then(setStandings);
+    fetchHome().then(({ standings, episodes }) => {
+      setStandings(standings);
+      setEpisodes(episodes);
+    });
   }, []);
 
   return (
@@ -28,6 +33,10 @@ export function App() {
       <section aria-labelledby="standings-heading" className="page-section">
         <h2 id="standings-heading" className="page-section-heading">Standings</h2>
         {standings && <StandingsTable teams={toTeamStandings(standings)} />}
+      </section>
+      <section aria-labelledby="episodes-heading" className="page-section">
+        <h2 id="episodes-heading" className="page-section-heading">Episodes</h2>
+        {episodes && <EpisodeList episodes={episodes} />}
       </section>
     </main>
   );
