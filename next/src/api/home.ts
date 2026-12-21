@@ -1,4 +1,4 @@
-export interface Standing {
+export interface TeamStanding {
   name: string;
   rank: number;
   /** Ranks moved since the last episode: positive is up, negative is down. */
@@ -15,11 +15,11 @@ export interface Episode {
 }
 
 export interface HomeResponse {
-  standings: Standing[];
+  standings: TeamStanding[];
   episodes: Episode[];
 }
 
-const MOCK_STANDINGS: Standing[] = [
+const MOCK_TEAM_STANDINGS: TeamStanding[] = [
   { name: 'Amie', rank: 1, ranksGained: 0, activeCount: 3, memberCount: 5, points: 61 },
   { name: 'Bea', rank: 2, ranksGained: 1, activeCount: 4, memberCount: 5, points: 48 },
   { name: 'Carlos', rank: 3, ranksGained: -1, activeCount: 2, memberCount: 5, points: 44 },
@@ -38,7 +38,7 @@ const MOCK_EPISODES: Episode[] = [
 ];
 
 const MOCK_RESPONSE: HomeResponse = {
-  standings: MOCK_STANDINGS,
+  standings: MOCK_TEAM_STANDINGS,
   episodes: MOCK_EPISODES,
 };
 
