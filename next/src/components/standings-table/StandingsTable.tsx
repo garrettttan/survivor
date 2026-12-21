@@ -2,7 +2,7 @@ import { Card, Icon, Table, TextCell, NumberCell, type Column } from '../ui';
 import { TeamName, type TeamNameProps } from '../team-name/TeamName';
 import './StandingsTable.css';
 
-export interface TeamStanding {
+export interface StandingsTableRow {
   rank: number;
   /** Ranks moved since the last episode: positive is up, negative is down, 0 shows nothing. */
   ranksGained: number;
@@ -14,38 +14,38 @@ export interface TeamStanding {
 }
 
 export interface StandingsTableProps {
-  teams: TeamStanding[];
+  rows: StandingsTableRow[];
 }
 
-const columns: Column<TeamStanding>[] = [
-  { header: 'Rank', render: standing => <RankCell {...standing} />, width: '3rem' },
+const columns: Column<StandingsTableRow>[] = [
+  { header: 'Rank', render: row => <RankCell {...row} />, width: '3rem' },
   {
     header: 'Team',
-    render: standing => <TextCell text={<TeamName {...standing.teamName} />} />,
+    render: row => <TextCell text={<TeamName {...row.teamName} />} />,
   },
   {
     header: 'Left',
-    render: standing => <span className="standings-left">{standing.activeCount}/{standing.memberCount}</span>,
+    render: row => <span className="standings-left">{row.activeCount}/{row.memberCount}</span>,
     align: 'end',
     width: '3.5rem',
   },
-  { header: 'Points', render: standing => <NumberCell value={standing.points} />, align: 'end', width: '3.5rem' },
+  { header: 'Points', render: row => <NumberCell value={row.points} />, align: 'end', width: '3.5rem' },
 ];
 
-export function StandingsTable({ teams }: StandingsTableProps) {
+export function StandingsTable({ rows }: StandingsTableProps) {
   return (
     <Card>
       <Table
         columns={columns}
-        rows={teams}
-        getRowKey={standing => standing.teamName.name}
-        getRowLink={standing => ({ href: standing.href, label: standing.teamName.name })}
+        rows={rows}
+        getRowKey={row => row.teamName.name}
+        getRowLink={row => ({ href: row.href, label: row.teamName.name })}
       />
     </Card>
   );
 }
 
-function RankCell({ rank, ranksGained }: TeamStanding) {
+function RankCell({ rank, ranksGained }: StandingsTableRow) {
   const direction = ranksGained > 0 ? 'up' : 'down';
   const ranksMoved = Math.abs(ranksGained);
   return (

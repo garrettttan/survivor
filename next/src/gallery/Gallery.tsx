@@ -15,7 +15,7 @@ import {
 } from '../components/ui';
 import { CastawaysTable, type CastawayStanding } from '../components/castaways-table/CastawaysTable';
 import { SeasonChart } from '../components/season-chart/SeasonChart';
-import { StandingsTable, type TeamStanding } from '../components/standings-table/StandingsTable';
+import { StandingsTable, type StandingsTableRow } from '../components/standings-table/StandingsTable';
 import { TeamName } from '../components/team-name/TeamName';
 import { TribeBadge } from '../components/tribe-badge/TribeBadge';
 import '../styles/tokens.css';
@@ -144,7 +144,7 @@ function SeasonChartExample({ metric, episodeCount }: { metric: 'points' | 'rank
   );
 }
 
-const teams: TeamStanding[] = [
+const teams: StandingsTableRow[] = [
   {
     rank: 1,
     ranksGained: 0,
@@ -327,7 +327,7 @@ export function Gallery() {
       </GallerySection>
       <GallerySection name="StandingsTable">
         <div style={{ width: '100%', maxWidth: 390 }}>
-          <StandingsTable teams={teams} />
+          <StandingsTable rows={teams} />
         </div>
       </GallerySection>
       <GallerySection name="CastawaysTable">
