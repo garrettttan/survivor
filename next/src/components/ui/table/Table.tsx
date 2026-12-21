@@ -10,12 +10,15 @@ export interface Column<T> {
   width?: string;
 }
 
+// `href` makes the row a link; `onClick` makes it a button. `label` names it for screen readers.
+export type RowLink = { label: string } & ({ href: string; onClick?: never } | { href?: never; onClick: () => void });
+
 export interface TableProps<T> {
   columns: Column<T>[];
   rows: T[];
   getRowKey: (row: T) => string | number;
-  /** Makes each whole row a link with a trailing chevron. `label` names the link for screen readers. */
-  getRowLink?: (row: T) => { href: string; label: string };
+  /** Makes each whole row clickable, with a trailing chevron. */
+  getRowLink?: (row: T) => RowLink;
   /** Hides the header from view but not from screen readers, for a table that continues the one above it. */
   hideHeader?: boolean;
 }
@@ -44,7 +47,11 @@ export function Table<T>({ columns, rows, getRowKey, getRowLink, hideHeader = fa
               ))}
               {link && (
                 <td className="table-chevron">
-                  <a href={link.href} aria-label={link.label}><Icon name="chevron-right" /></a>
+                  {link.onClick ? (
+                    <button type="button" aria-label={link.label} onClick={link.onClick}><Icon name="chevron-right" /></button>
+                  ) : (
+                    <a href={link.href} aria-label={link.label}><Icon name="chevron-right" /></a>
+                  )}
                 </td>
               )}
             </tr>

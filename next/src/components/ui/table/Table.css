@@ -61,10 +61,14 @@
   width: calc(var(--text-title-sm) + var(--table-cell-padding) + var(--space-md));   /* icon plus the cell's side padding */
 }
 
-.table-chevron a {
+.table-chevron :is(a, button) {
   display: flex;
+  padding: 0;
+  border: none;
+  background-color: transparent;
   color: var(--color-text-muted);
   font-size: var(--text-title-sm);   /* sizes the icon */
+  cursor: pointer;
 }
 
 .table-row-link {
@@ -76,18 +80,18 @@
   background-color: var(--color-surface-sunken);
 }
 
-/* A <tr> can't be wrapped in a link, so the chevron's link is stretched over the whole row */
-.table-chevron a::after {
+/* A <tr> can't be wrapped in a link, so the chevron's link or button is stretched over the whole row */
+.table-chevron :is(a, button)::after {
   content: '';
   position: absolute;
   inset: 0;
 }
 
-.table-chevron a:focus-visible {
+.table-chevron :is(a, button):focus-visible {
   outline: none;   /* drawn around the whole row instead */
 }
 
-.table-chevron a:focus-visible::after {
+.table-chevron :is(a, button):focus-visible::after {
   outline: 2px solid var(--color-action);
   outline-offset: -2px;
 }

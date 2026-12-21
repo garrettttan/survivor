@@ -12,7 +12,7 @@ function toTeamStandings(standings: Standing[]): TeamStanding[] {
   return standings.map(({ name, ...rest }) => ({
     ...rest,
     teamName: { name, color: `var(--color-player-${(names.indexOf(name) % PLAYER_COLOR_COUNT) + 1})` },
-    href: `#team-${encodeURIComponent(name)}`,
+    onClick: () => {},   // nothing to open until the team view is built
   }));
 }
 

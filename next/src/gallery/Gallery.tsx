@@ -152,7 +152,7 @@ const teams: TeamStanding[] = [
     activeCount: 3,
     memberCount: 5,
     points: 61,
-    href: '#Amie',
+    onClick: () => {},
   },
   {
     rank: 2,
@@ -161,7 +161,7 @@ const teams: TeamStanding[] = [
     activeCount: 4,
     memberCount: 5,
     points: 48,
-    href: '#Bea',
+    onClick: () => {},
   },
   {
     rank: 3,
@@ -170,7 +170,7 @@ const teams: TeamStanding[] = [
     activeCount: 2,
     memberCount: 5,
     points: 44,
-    href: '#Carlos',
+    onClick: () => {},
   },
   {
     rank: 4,
@@ -179,7 +179,7 @@ const teams: TeamStanding[] = [
     activeCount: 2,
     memberCount: 5,
     points: 32,
-    href: '#Andrew',
+    onClick: () => {},
   },
   {
     rank: 5,
@@ -188,7 +188,7 @@ const teams: TeamStanding[] = [
     activeCount: 1,
     memberCount: 5,
     points: 27,
-    href: '#Dana',
+    onClick: () => {},
   },
 ];
 

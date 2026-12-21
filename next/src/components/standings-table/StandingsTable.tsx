@@ -10,7 +10,7 @@ export interface TeamStanding {
   activeCount: number;
   memberCount: number;
   points: number;
-  href: string;
+  onClick: () => void;
 }
 
 export interface StandingsTableProps {
@@ -39,7 +39,7 @@ export function StandingsTable({ teams }: StandingsTableProps) {
         columns={columns}
         rows={teams}
         getRowKey={standing => standing.teamName.name}
-        getRowLink={standing => ({ href: standing.href, label: standing.teamName.name })}
+        getRowLink={standing => ({ onClick: standing.onClick, label: standing.teamName.name })}
       />
     </Card>
   );
