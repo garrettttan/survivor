@@ -1,0 +1,33 @@
+import { ClickableCardRow, ExpandableCard } from '../ui';
+
+const COLLAPSED_EPISODE_COUNT = 2;
+
+export interface EpisodeListItem {
+    number: number;
+    title: string;
+    events: string[];
+}
+
+export interface EpisodeListProps {
+    /** Newest first. */
+    episodes: EpisodeListItem[];
+}
+
+export function EpisodeList({ episodes }: EpisodeListProps) {
+    const rows = episodes.map(episode => (
+        <ClickableCardRow
+            key={episode.number}
+            title={`${episode.number}. ${episode.title}`}
+            subtitle={episode.events.join(' · ')}
+            onClick={() => { }}   // nothing to open until the episode view is built
+        />
+    ));
+    const hiddenRows = rows.slice(COLLAPSED_EPISODE_COUNT);
+
+    return (
+        // An empty array is truthy, so without the length check a short list would still get a button
+        <ExpandableCard more={hiddenRows.length > 0 && hiddenRows}>
+            {rows.slice(0, COLLAPSED_EPISODE_COUNT)}
+        </ExpandableCard>
+    );
+}

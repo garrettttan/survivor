@@ -11,6 +11,12 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* Rows in an ExpandableCard aren't direct children of the card, so they need their own dividers */
+.expandable-card-content > .card-row:not(:first-child),
+.expandable-card-content > .card-drawer > .card-drawer-clip > .card-row {
+  border-top: 1px solid var(--color-border);
+}
+
 .card-header {
   display: flex;
   align-items: center;
