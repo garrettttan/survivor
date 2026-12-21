@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchHome, type Episode, type TeamStanding } from './api/home';
+import { fetchHome, type HomeResponse, type TeamStanding } from './api/home';
 import { EpisodeList } from './components/episode-list/EpisodeList';
 import { StandingsTable, type StandingsTableRow } from './components/standings-table/StandingsTable';
 import './styles/tokens.css';
@@ -18,25 +18,21 @@ function toStandingsTableRows(standings: TeamStanding[]): StandingsTableRow[] {
 }
 
 export function App() {
-  const [standings, setStandings] = useState<TeamStanding[]>();
-  const [episodes, setEpisodes] = useState<Episode[]>();
+  const [homeData, setHomeData] = useState<HomeResponse>();
 
   useEffect(() => {
-    fetchHome().then(({ standings, episodes }) => {
-      setStandings(standings);
-      setEpisodes(episodes);
-    });
+    fetchHome().then(setHomeData);
   }, []);
 
   return (
     <main className="page">
       <section aria-labelledby="standings-heading" className="page-section">
         <h2 id="standings-heading" className="page-section-heading">Standings</h2>
-        {standings && <StandingsTable rows={toStandingsTableRows(standings)} />}
+        {homeData && <StandingsTable rows={toStandingsTableRows(homeData.standings)} />}
       </section>
       <section aria-labelledby="episodes-heading" className="page-section">
         <h2 id="episodes-heading" className="page-section-heading">Episodes</h2>
-        {episodes && <EpisodeList episodes={episodes} />}
+        {homeData && <EpisodeList episodes={homeData.episodes} />}
       </section>
     </main>
   );
