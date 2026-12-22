@@ -1,4 +1,7 @@
 .bottom-sheet {
+  /* Browsers only do this for an open modal, so without it the sheet would jump while closing */
+  position: fixed;
+  inset: 0;
   box-sizing: border-box;
   width: 100%;
   max-width: 28rem;   /* same as the page column */
@@ -13,11 +16,38 @@
   box-shadow: var(--shadow-sheet);
   color: var(--color-text);
   font: var(--type-body);
-  animation: bottom-sheet-enter var(--duration-enter) var(--ease-enter);
+  transform: translateY(100%);
+  /* Closing sets display: none and leaves the top layer (overlay). allow-discrete holds both off until the end. */
+  transition: transform, display allow-discrete, overlay allow-discrete;
+  transition-duration: var(--duration-enter);
+  transition-timing-function: var(--ease-enter);
+}
+
+.bottom-sheet[open] {
+  transform: none;
 }
 
 .bottom-sheet::backdrop {
   background-color: color-mix(in srgb, var(--color-action-strong) 60%, transparent);
+  opacity: 0;
+  transition: opacity, display allow-discrete, overlay allow-discrete;
+  transition-duration: var(--duration-enter);
+  transition-timing-function: var(--ease-enter);
+}
+
+.bottom-sheet[open]::backdrop {
+  opacity: 1;
+}
+
+/* Where the opening starts from, because an element that was display: none has no earlier style to move from */
+@starting-style {
+  .bottom-sheet[open] {
+    transform: translateY(100%);
+  }
+
+  .bottom-sheet[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 /* A modal dialog blocks clicks on the page behind it, but not scrolling */
@@ -36,12 +66,9 @@ html:has(.bottom-sheet[open]) {
   align-self: flex-end;
 }
 
-@keyframes bottom-sheet-enter {
-  from { transform: translateY(100%); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .bottom-sheet {
-    animation: none;
+  .bottom-sheet,
+  .bottom-sheet::backdrop {
+    transition: none;
   }
 }

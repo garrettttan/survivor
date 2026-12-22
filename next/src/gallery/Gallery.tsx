@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import {
+  BottomSheet,
   Button,
   Card,
   CardHeader,
@@ -51,6 +52,21 @@ function ButtonExamples({ variant }: { variant: ButtonProps['variant'] }) {
       <Button variant={variant} icon="chevron-down" label="Icon with text" />
       <Button variant={variant} disabled label="Disabled" />
     </div>
+  );
+}
+
+// A sheet is open for as long as it's rendered, so this only renders it after the button is pressed
+function BottomSheetExample() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button label="Open sheet" onClick={() => setOpen(true)} />
+      {open && (
+        <BottomSheet aria-label="Example sheet" closeLabel="Close example sheet" onClose={() => setOpen(false)}>
+          Sheet content
+        </BottomSheet>
+      )}
+    </>
   );
 }
 
@@ -320,6 +336,9 @@ export function Gallery() {
             <div style={{ padding: 'var(--space-md)' }}>Always shown</div>
           </ExpandableCard>
         </div>
+      </GallerySection>
+      <GallerySection name="BottomSheet">
+        <BottomSheetExample />
       </GallerySection>
       <GallerySection name="Switcher">
         <SwitcherExamples />

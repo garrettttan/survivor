@@ -7,7 +7,7 @@ export interface BottomSheetProps {
   'aria-label': string;
   /** Names the close button for screen readers, e.g. "Close team sheet". */
   closeLabel: string;
-  /** Called once the sheet has closed. Stop rendering it in response. */
+  /** Called once the sheet has slid closed. Stop rendering it in response. */
   onClose: () => void;
   children: ReactNode;
 }
@@ -24,12 +24,21 @@ export function BottomSheet({ 'aria-label': ariaLabel, closeLabel, onClose, chil
   // Every way out goes through the dialog's own close(), which puts focus back on whatever opened the sheet
   const close = () => dialogRef.current?.close();
 
+  // Calling onClose right away would remove the sheet before it could slide down
+  const waitForExit = async () => {
+    const animations = dialogRef.current?.getAnimations() ?? [];
+    // allSettled because the browser can cancel the slide, and the sheet still has to report that it closed
+    await Promise.allSettled(animations.map(animation => animation.finished));
+    // The ref is empty if the parent already removed the sheet, and it may have opened another one since
+    if (dialogRef.current) onClose();
+  };
+
   return (
     <dialog
       ref={dialogRef}
       aria-label={ariaLabel}
       className="bottom-sheet"
-      onClose={onClose}
+      onClose={waitForExit}
       // The content covers the whole dialog, so a click on the dialog itself is on the backdrop
       onClick={event => { if (event.target === event.currentTarget) close(); }}
     >
