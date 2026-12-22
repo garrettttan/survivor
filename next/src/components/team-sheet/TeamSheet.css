@@ -1,0 +1,64 @@
+.team-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.team-sheet-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.team-sheet-title,
+.team-sheet-points {
+  margin: 0;
+  font: var(--type-display);
+}
+
+.team-sheet-points {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The dot and gap are sized for table text, so they grow with the larger name */
+.team-sheet-title .team-name {
+  display: flex;   /* inline-flex sits on the text baseline, which drops it below the points beside it */
+  gap: var(--space-sm);
+}
+
+.team-sheet-title .team-name-dot {
+  width: var(--text-label-sm);
+  height: var(--text-label-sm);
+}
+
+.team-sheet-total {
+  text-align: end;
+}
+
+.team-sheet-caption {
+  color: var(--color-text-muted);
+  font: var(--type-body-sm);
+}
+
+.team-sheet-heading {
+  margin: 0 0 var(--space-xs);
+  font: var(--type-title);
+}
+
+.team-sheet-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.team-sheet-row .card-row {
+  min-height: calc(2 * var(--space-xl));   /* 56px */
+  padding-inline: 0;   /* the sheet already pads its edges */
+}
+
+.team-sheet-row-eliminated {
+  color: var(--color-text-muted);
+}
+
+.team-sheet-row-eliminated .card-row-title {
+  font-weight: var(--weight-body);
+}

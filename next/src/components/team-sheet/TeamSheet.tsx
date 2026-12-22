@@ -1,0 +1,89 @@
+import { BarChart, BottomSheet, ClickableCardRow } from '../ui';
+import { TeamName, type TeamNameProps } from '../team-name/TeamName';
+import './TeamSheet.css';
+
+export interface TeamSheetCastaway {
+  name: string;
+  /** Muted line under the name, such as an advantage held or "6th out". */
+  note?: string;
+  eliminated: boolean;
+  points: number;
+}
+
+export interface TeamSheetProps {
+  teamName: TeamNameProps;
+  rank: number;
+  points: number;
+  /** Highest points first. Eliminated castaways are moved to the end. */
+  roster: TeamSheetCastaway[];
+  /** Without one, the section is left out. */
+  winnerPick?: TeamSheetCastaway;
+  /** Points scored in each episode, oldest first. Not running totals. */
+  episodePoints: number[];
+  onClose: () => void;
+}
+
+export function TeamSheet({ teamName, rank, points, roster, winnerPick, episodePoints, onClose }: TeamSheetProps) {
+  const sortedRoster = [...roster.filter(c => !c.eliminated), ...roster.filter(c => c.eliminated)];
+
+  return (
+    <BottomSheet aria-label={teamName.name} closeLabel="Close team sheet" onClose={onClose}>
+      <div className="team-sheet">
+        <header className="team-sheet-header">
+          <div>
+            <h2 className="team-sheet-title"><TeamName {...teamName} /></h2>
+            <div className="team-sheet-caption">{['1st', '2nd', '3rd'][rank - 1] ?? `${rank}th`} place</div>
+          </div>
+          <div className="team-sheet-total">
+            <div className="team-sheet-points">{points}</div>
+            <div className="team-sheet-caption">points</div>
+          </div>
+        </header>
+        <section aria-labelledby="team-roster-heading">
+          <h3 id="team-roster-heading" className="team-sheet-heading">Roster</h3>
+          {sortedRoster.map(castaway => (
+            <CastawayRow
+              key={castaway.name}
+              castaway={castaway}
+              subtitle={castaway.note}
+              rightText={String(castaway.points)}
+            />
+          ))}
+        </section>
+        {winnerPick && (
+          <section aria-labelledby="team-winner-pick-heading">
+            <h3 id="team-winner-pick-heading" className="team-sheet-heading">Winner pick</h3>
+            <CastawayRow castaway={winnerPick} subtitle={winnerPick.eliminated ? winnerPick.note : 'Still in'} />
+          </section>
+        )}
+        <section aria-labelledby="team-episode-points-heading">
+          <h3 id="team-episode-points-heading" className="team-sheet-heading">Points each episode</h3>
+          <BarChart
+            aria-label="Points each episode"
+            color={teamName.color}
+            bars={episodePoints.map((value, i) => ({ label: `Ep ${i + 1}`, value }))}
+          />
+        </section>
+      </div>
+    </BottomSheet>
+  );
+}
+
+interface CastawayRowProps {
+  castaway: TeamSheetCastaway;
+  subtitle?: string;
+  rightText?: string;
+}
+
+function CastawayRow({ castaway, subtitle, rightText }: CastawayRowProps) {
+  return (
+    <div className={`team-sheet-row ${castaway.eliminated ? 'team-sheet-row-eliminated' : ''}`}>
+      <ClickableCardRow
+        title={castaway.name}
+        subtitle={subtitle}
+        rightText={rightText}
+        onClick={() => { }}   // nothing to open until the castaway view is built
+      />
+    </div>
+  );
+}
