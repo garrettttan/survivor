@@ -1,3 +1,4 @@
+import { ordinal } from '../../ordinal';
 import { Chart, type ChartScale, type ChartSeries } from '../ui';
 
 export interface SeasonChartProps {
@@ -28,7 +29,7 @@ function pointsScale(series: ChartSeries[]): ChartScale {
 }
 
 function rankScale(series: ChartSeries[]): ChartScale {
-  const gridlines = series.map((_, i) => ({ value: i + 1, label: ['1st', '2nd', '3rd'][i] ?? `${i + 1}th` }));
+  const gridlines = series.map((_, i) => ({ value: i + 1, label: ordinal(i + 1) }));
   return { top: 1, bottom: Math.max(2, series.length), gridlines };
 }
 
