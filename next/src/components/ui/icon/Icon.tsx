@@ -6,6 +6,7 @@ const paths = {
   'chevron-right': 'M9 6l6 6-6 6',
   'arrow-up': 'M12 20V4M5 11l7-7 7 7',
   'arrow-down': 'M12 4v16M5 13l7 7 7-7',
+  'arrow-left': 'M20 12H4M11 5l-7 7 7 7',
   'sort': 'M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4',
 };
 
