@@ -3,6 +3,7 @@ import { fetchHome, type HomeResponse, type TeamStanding } from '../../api/home'
 import { CastawaysTable } from '../../components/castaways-table/CastawaysTable';
 import { EpisodeList } from '../../components/episode-list/EpisodeList';
 import { SeasonChart } from '../../components/season-chart/SeasonChart';
+import { SeasonHeader } from '../../components/season-header/SeasonHeader';
 import { StandingsTable, type StandingsTableRow } from '../../components/standings-table/StandingsTable';
 import { Switcher } from '../../components/ui';
 import './HomePage.css';
@@ -46,6 +47,7 @@ export function HomePage() {
 
   return (
     <main className="page">
+      <SeasonHeader seasonNumber={homeData.seasonNumber} latestEpisode={homeData.episodes[0]?.number} />
       <section aria-labelledby="standings-heading" className="page-section">
         <h2 id="standings-heading" className="page-section-heading">Standings</h2>
         <StandingsTable rows={toStandingsTableRows(homeData.standings, teamColors)} />
