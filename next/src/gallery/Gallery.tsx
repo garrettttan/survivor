@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import {
+  BarChart,
   BottomSheet,
   Button,
   Card,
@@ -138,6 +139,23 @@ const chartTeams = [
     ranks: [4, 4, 4, 4, 4, 4, 5],
   },
 ];
+
+// One BarChart on the parchment it is meant for, at phone width
+function BarChartExample({ values }: { values: number[] }) {
+  return (
+    <div style={{ width: '100%', maxWidth: 390 }}>
+      <Card>
+        <div style={{ padding: 'var(--space-md)' }}>
+          <BarChart
+            aria-label="Points each episode"
+            color="var(--color-player-1)"
+            bars={values.map((value, i) => ({ label: `Ep ${i + 1}`, value }))}
+          />
+        </div>
+      </Card>
+    </div>
+  );
+}
 
 // One SeasonChart metric on the teal ground it is meant for, at phone width. Ranks only go up to episode 7.
 function SeasonChartExample({ metric, episodeCount }: { metric: 'points' | 'rank'; episodeCount: number }) {
@@ -348,6 +366,11 @@ export function Gallery() {
         <SeasonChartExample metric="rank" episodeCount={7} />
         {/* Too many episodes to fit, so the plot scrolls */}
         <SeasonChartExample metric="points" episodeCount={13} />
+      </GallerySection>
+      <GallerySection name="BarChart">
+        <BarChartExample values={[4, 6, -3, 10, 0, 12, 9]} />
+        {/* Too many episodes to fit, so the bars scroll */}
+        <BarChartExample values={[5, 5, 9, 12, 9, 12, 9, 5, 8, 5, 7, 11, 6]} />
       </GallerySection>
       <GallerySection name="TeamName">
         <div style={{ display: 'flex', gap: 'var(--space-md)', font: 'var(--type-body)' }}>

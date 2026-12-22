@@ -30,5 +30,7 @@ export { Switcher } from './switcher/Switcher';
 export type { SwitcherOption, SwitcherProps } from './switcher/Switcher';
 export { Chart } from './chart/Chart';
 export type { ChartProps, ChartScale, ChartSeries } from './chart/Chart';
+export { BarChart } from './bar-chart/BarChart';
+export type { BarChartBar, BarChartProps } from './bar-chart/BarChart';
 export { BottomSheet } from './bottom-sheet/BottomSheet';
 export type { BottomSheetProps } from './bottom-sheet/BottomSheet';
