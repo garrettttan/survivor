@@ -1,0 +1,47 @@
+.bottom-sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 28rem;   /* same as the page column */
+  max-height: calc(100dvh - var(--space-lg));
+  margin: auto auto 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: none;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sheet);
+  color: var(--color-text);
+  font: var(--type-body);
+  animation: bottom-sheet-enter var(--duration-enter) var(--ease-enter);
+}
+
+.bottom-sheet::backdrop {
+  background-color: color-mix(in srgb, var(--color-action-strong) 60%, transparent);
+}
+
+/* A modal dialog blocks clicks on the page behind it, but not scrolling */
+html:has(.bottom-sheet[open]) {
+  overflow: hidden;
+}
+
+.bottom-sheet-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-md) calc(var(--space-section) + env(safe-area-inset-bottom));
+}
+
+.bottom-sheet-close {
+  align-self: flex-end;
+}
+
+@keyframes bottom-sheet-enter {
+  from { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-sheet {
+    animation: none;
+  }
+}
