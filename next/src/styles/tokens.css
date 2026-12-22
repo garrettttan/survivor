@@ -35,7 +35,10 @@
   --color-player-4: #e5a812;
   --color-player-5: #9b6bf2;
   --color-player-6: #e02840;
-  --color-player-7: #1268e0;
+  --color-player-7: #2b7fff;
+  --color-player-8: #ff6b1a;
+  --color-player-9: #78c800;
+  --color-player-10: #ff7aa2;
 
   /* ── Typography ── */
   --font-display: 'Londrina Solid', sans-serif;   /* headings, player names, point totals */

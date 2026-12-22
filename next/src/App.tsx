@@ -6,7 +6,7 @@ import { StandingsTable, type StandingsTableRow } from './components/standings-t
 import './styles/tokens.css';
 import './App.css';
 
-const TEAM_COLOR_COUNT = 7;   // --color-player-1 to --color-player-7
+const TEAM_COLOR_COUNT = 10;   // --color-player-1 to --color-player-10
 
 function toStandingsTableRows(standings: TeamStanding[], teamColors: Record<string, string>): StandingsTableRow[] {
   return standings.map(({ name, ...rest }) => ({
