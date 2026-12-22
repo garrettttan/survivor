@@ -21,7 +21,9 @@ export interface Episode {
 export interface TeamProgress {
   teamId: number;
   teamName: string;
-  points: number[];
+  /** Points scored in each episode, oldest first. Not running totals. */
+  episodePoints: number[];
+  /** Standings position after each episode, oldest first. */
   ranks: number[];
 }
 
@@ -74,43 +76,43 @@ const MOCK_CHART_DATA = [
   {
     teamId: 1,
     teamName: 'Amie',
-    points: [5, 10, 19, 31, 40, 52, 61, 66, 74, 79],
+    episodePoints: [5, 5, 9, 12, 9, 12, 9, 5, 8, 5],
     ranks: [4, 4, 2, 1, 1, 1, 1, 1, 1, 1],
   },
   {
     teamId: 3,
     teamName: 'Bea',
-    points: [8, 12, 18, 26, 36, 43, 48, 57, 63, 75],
+    episodePoints: [8, 4, 6, 8, 10, 7, 5, 9, 6, 12],
     ranks: [2, 2, 3, 3, 2, 3, 2, 2, 2, 2],
   },
   {
     teamId: 4,
     teamName: 'Carlos',
-    points: [9, 15, 22, 29, 35, 44, 45, 49, 58, 62],
+    episodePoints: [9, 6, 7, 7, 6, 9, 1, 4, 9, 4],
     ranks: [1, 1, 1, 2, 3, 2, 3, 3, 3, 4],
   },
   {
     teamId: 2,
     teamName: 'Andrew',
-    points: [2, 6, 9, 13, 20, 26, 32, 36, 45, 51],
+    episodePoints: [2, 4, 3, 4, 7, 6, 6, 4, 9, 6],
     ranks: [7, 7, 7, 7, 7, 7, 6, 6, 6, 5],
   },
   {
     teamId: 5,
     teamName: 'Dana',
-    points: [3, 8, 12, 17, 21, 27, 28, 31, 33, 38],
+    episodePoints: [3, 5, 4, 5, 4, 6, 1, 3, 2, 5],
     ranks: [6, 5, 6, 6, 6, 6, 7, 7, 7, 7],
   },
   {
     teamId: 6,
     teamName: 'Elliot',
-    points: [6, 11, 16, 22, 30, 34, 41, 47, 55, 64],
+    episodePoints: [6, 5, 5, 6, 8, 4, 7, 6, 8, 9],
     ranks: [3, 3, 4, 4, 4, 4, 4, 4, 4, 3],
   },
   {
     teamId: 7,
     teamName: 'Fiona',
-    points: [4, 7, 14, 19, 23, 29, 35, 40, 46, 48],
+    episodePoints: [4, 3, 7, 5, 4, 6, 6, 5, 6, 2],
     ranks: [5, 6, 5, 5, 5, 5, 5, 5, 5, 6],
   },
 ];

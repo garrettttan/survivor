@@ -15,9 +15,10 @@ function teamHref(teamId: number): string {
   return `#team-${teamId}`;
 }
 
-// Running totals to the points added by each one
-function toEpisodePoints(totals: number[]): number[] {
-  return totals.map((total, i) => total - (totals[i - 1] ?? 0));
+// Points scored in each episode to the running total after each one
+function toRunningTotals(episodePoints: number[]): number[] {
+  let total = 0;
+  return episodePoints.map(points => total += points);
 }
 
 function toStandingsTableRows(standings: TeamStanding[], teamColors: Record<number, string>): StandingsTableRow[] {
@@ -99,11 +100,11 @@ export function HomePage() {
         </div>
         <SeasonChart
           metric={chartMetric}
-          series={homeData.chart.map(({ teamId, teamName, points, ranks }) => ({
+          series={homeData.chart.map(({ teamId, teamName, episodePoints, ranks }) => ({
             id: teamId,
             name: teamName,
             color: teamColors[teamId],
-            values: chartMetric === 'points' ? points : ranks,
+            values: chartMetric === 'points' ? toRunningTotals(episodePoints) : ranks,
           }))}
           episodeLabels={homeData.episodes.map((_, i) => `Ep ${i + 1}`)}
         />
@@ -142,7 +143,7 @@ export function HomePage() {
           points={openTeam.points}
           roster={homeData.castaways.filter(({ teamId }) => teamId === openTeam.id)}
           winnerPick={homeData.castaways.find(({ id }) => id === openTeam.winnerPickId)}
-          episodePoints={toEpisodePoints(homeData.chart.find(({ teamId }) => teamId === openTeam.id)?.points ?? [])}
+          episodePoints={homeData.chart.find(({ teamId }) => teamId === openTeam.id)?.episodePoints ?? []}
           onClose={closeTeamSheet}
         />
       )}
