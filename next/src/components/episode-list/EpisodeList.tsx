@@ -3,6 +3,7 @@ import { ClickableCardRow, ExpandableCard } from '../ui';
 const COLLAPSED_EPISODE_COUNT = 3;
 
 export interface EpisodeListItem {
+    id: number;
     number: number;
     title: string;
     events: string[];
@@ -16,7 +17,7 @@ export interface EpisodeListProps {
 export function EpisodeList({ episodes }: EpisodeListProps) {
     const rows = episodes.map(episode => (
         <ClickableCardRow
-            key={episode.number}
+            key={episode.id}
             title={`${episode.number}. ${episode.title}`}
             subtitle={episode.events.join(' · ')}
             onClick={() => { }}   // nothing to open until the episode view is built

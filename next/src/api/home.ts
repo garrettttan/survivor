@@ -10,6 +10,7 @@ export interface TeamStanding {
 }
 
 export interface Episode {
+  id: number;
   number: number;
   title: string;
   events: string[];
@@ -55,16 +56,16 @@ const MOCK_TEAM_STANDINGS: TeamStanding[] = [
 ];
 
 const MOCK_EPISODES: Episode[] = [
-  { number: 10, title: 'The Tide Turns', events: ['Nina Cole voted out', 'Bea scored most'] },
-  { number: 9, title: 'Blood in the Water', events: ['Caleb Stone voted out', 'Iris Vance won immunity'] },
-  { number: 8, title: 'No Good Deed', events: ['Ruth Abara voted out', 'Bea scored most'] },
-  { number: 7, title: 'Heavy Is the Head That Wears the Crown', events: ['Theo Park voted out', 'Amie scored most'] },
-  { number: 6, title: 'A Tribe Called Merge', events: ['Lena Cho voted out', 'Tribes merged into Lagi'] },
-  { number: 5, title: 'Double or Nothing', events: ['Mara Bell voted out', 'Kalo won immunity'] },
-  { number: 4, title: 'Trust Falls', events: ['Owen Reyes voted out', 'Bea scored most'] },
-  { number: 3, title: 'Smoke on the Water', events: ['Priya Nair voted out', 'Kalo won immunity'] },
-  { number: 2, title: 'The Idol Rumor', events: ['Grant Willis voted out', 'Carlos scored most'] },
-  { number: 1, title: 'Welcome to the Jungle', events: ['June Abbott voted out', 'Kalo won immunity'] },
+  { id: 210, number: 10, title: 'The Tide Turns', events: ['Nina Cole voted out', 'Bea scored most'] },
+  { id: 209, number: 9, title: 'Blood in the Water', events: ['Caleb Stone voted out', 'Iris Vance won immunity'] },
+  { id: 208, number: 8, title: 'No Good Deed', events: ['Ruth Abara voted out', 'Bea scored most'] },
+  { id: 207, number: 7, title: 'Heavy Is the Head That Wears the Crown', events: ['Theo Park voted out', 'Amie scored most'] },
+  { id: 206, number: 6, title: 'A Tribe Called Merge', events: ['Lena Cho voted out', 'Tribes merged into Lagi'] },
+  { id: 205, number: 5, title: 'Double or Nothing', events: ['Mara Bell voted out', 'Kalo won immunity'] },
+  { id: 204, number: 4, title: 'Trust Falls', events: ['Owen Reyes voted out', 'Bea scored most'] },
+  { id: 203, number: 3, title: 'Smoke on the Water', events: ['Priya Nair voted out', 'Kalo won immunity'] },
+  { id: 202, number: 2, title: 'The Idol Rumor', events: ['Grant Willis voted out', 'Carlos scored most'] },
+  { id: 201, number: 1, title: 'Welcome to the Jungle', events: ['June Abbott voted out', 'Kalo won immunity'] },
 ];
 
 const MOCK_CHART_DATA = [
