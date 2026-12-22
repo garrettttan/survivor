@@ -1,7 +1,24 @@
 import { useEffect, useState } from 'react';
-import { fetchCastaway, type CastawayAdvantage, type CastawayResponse } from '../../api/castaway';
+import {
+  fetchCastaway,
+  type CastawayAdvantage,
+  type CastawayEvent,
+  type CastawayRef,
+  type CastawayResponse,
+  type TribeStint,
+} from '../../api/castaway';
 import { TeamName } from '../../components/team-name/TeamName';
-import { Button, Card, CardRow, PointsHeader } from '../../components/ui';
+import { TribeBadge } from '../../components/tribe-badge/TribeBadge';
+import {
+  Button,
+  Card,
+  CardHeaderLink,
+  CardRow,
+  CardRowGroup,
+  ExpandableCardHeader,
+  PointsHeader,
+} from '../../components/ui';
+import { getCastawayHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
 import './CastawayPage.css';
 
@@ -43,6 +60,12 @@ export function CastawayPage({ castawayId }: CastawayPageProps) {
           </Card>
         </section>
       )}
+      {castaway && (
+        <section aria-labelledby="their-game-heading" className="page-section">
+          <h2 id="their-game-heading" className="page-section-heading">Their game</h2>
+          {castaway.stints.map(stint => <TribeStintCard key={stint.firstEpisode} stint={stint} />)}
+        </section>
+      )}
     </main>
   );
 }
@@ -69,4 +92,46 @@ function CastawayHeader({ castaway }: { castaway: CastawayResponse }) {
     </>
   );
   return <PointsHeader title={name} caption={caption} points={points} onGround />;
+}
+
+function TribeStintCard({ stint }: { stint: TribeStint }) {
+  const { tribe, firstEpisode, lastEpisode, tribemates, episodes } = stint;
+  return (
+    <Card>
+      <ExpandableCardHeader
+        detailsLabel={`${tribemates.length} tribemates`}
+        details={tribemates.map(tribemate => <CastawayLink key={tribemate.id} {...tribemate} />)}
+      >
+        <TribeBadge {...tribe} />
+        Ep {firstEpisode === lastEpisode ? firstEpisode : `${firstEpisode}–${lastEpisode}`}
+      </ExpandableCardHeader>
+      {episodes.map(({ number, events }) => (
+        <CardRowGroup key={number} eyebrow={`Episode ${number}`}>
+          {events.map((event, i) => <EventRow key={i} {...event} />)}
+        </CardRowGroup>
+      ))}
+    </Card>
+  );
+}
+
+function EventRow({ text, castaway, points }: CastawayEvent) {
+  return (
+    <CardRow
+      title={castaway ? <>{text} <CastawayLink {...castaway} /></> : text}
+      rightText={points === 0 ? <span className="castaway-zero-points">0</span> : formatPoints(points)}
+    />
+  );
+}
+
+function CastawayLink({ id, name, eliminated }: CastawayRef) {
+  return (
+    <CardHeaderLink muted={eliminated} onClick={() => { window.location.hash = getCastawayHref(id); }}>
+      {name}
+    </CardHeaderLink>
+  );
+}
+
+function formatPoints(points?: number): string | undefined {
+  if (points === undefined) return undefined;
+  return points > 0 ? `+${points}` : `${points}`;
 }
