@@ -32,6 +32,7 @@ export interface Castaway {
 }
 
 export interface HomeResponse {
+  seasonNumber: number;
   standings: TeamStanding[];
   episodes: Episode[];
   chart: TeamProgress[];
@@ -114,6 +115,7 @@ const MOCK_CASTAWAYS: Castaway[] = [
 ];
 
 const MOCK_RESPONSE: HomeResponse = {
+  seasonNumber: 51,
   standings: MOCK_TEAM_STANDINGS,
   episodes: MOCK_EPISODES,
   chart: MOCK_CHART_DATA,

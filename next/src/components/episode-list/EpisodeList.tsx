@@ -1,6 +1,6 @@
 import { ClickableCardRow, ExpandableCard } from '../ui';
 
-const COLLAPSED_EPISODE_COUNT = 2;
+const COLLAPSED_EPISODE_COUNT = 3;
 
 export interface EpisodeListItem {
     number: number;
