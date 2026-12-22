@@ -54,11 +54,3 @@
   min-height: calc(2 * var(--space-xl));   /* 56px */
   padding-inline: 0;   /* the sheet already pads its edges */
 }
-
-.team-sheet-row-eliminated {
-  color: var(--color-text-muted);
-}
-
-.team-sheet-row-eliminated .card-row-title {
-  font-weight: var(--weight-body);
-}

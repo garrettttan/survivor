@@ -1,5 +1,6 @@
 import { BarChart, BottomSheet, ClickableCardRow } from '../ui';
 import { TeamName, type TeamNameProps } from '../team-name/TeamName';
+import '../castaways-table/CastawaysTable.css';   // for the castaway-eliminated classes
 import './TeamSheet.css';
 
 export interface TeamSheetCastaway {
@@ -14,7 +15,7 @@ export interface TeamSheetProps {
   teamName: TeamNameProps;
   rank: number;
   points: number;
-  /** Highest points first. Eliminated castaways are moved to the end. */
+  /** In any order. */
   roster: TeamSheetCastaway[];
   /** Without one, the section is left out. */
   winnerPick?: TeamSheetCastaway;
@@ -24,7 +25,8 @@ export interface TeamSheetProps {
 }
 
 export function TeamSheet({ teamName, rank, points, roster, winnerPick, episodePoints, onClose }: TeamSheetProps) {
-  const sortedRoster = [...roster.filter(c => !c.eliminated), ...roster.filter(c => c.eliminated)];
+  // Everyone still in comes first, then highest points first
+  const sortedRoster = [...roster].sort((a, b) => Number(a.eliminated) - Number(b.eliminated) || b.points - a.points);
 
   return (
     <BottomSheet aria-label={teamName.name} closeLabel="Close team sheet" onClose={onClose}>
@@ -41,19 +43,12 @@ export function TeamSheet({ teamName, rank, points, roster, winnerPick, episodeP
         </header>
         <section aria-labelledby="team-roster-heading">
           <h3 id="team-roster-heading" className="team-sheet-heading">Roster</h3>
-          {sortedRoster.map(castaway => (
-            <CastawayRow
-              key={castaway.name}
-              castaway={castaway}
-              subtitle={castaway.note}
-              rightText={String(castaway.points)}
-            />
-          ))}
+          {sortedRoster.map(castaway => <CastawayRow key={castaway.name} castaway={castaway} showPoints />)}
         </section>
         {winnerPick && (
           <section aria-labelledby="team-winner-pick-heading">
             <h3 id="team-winner-pick-heading" className="team-sheet-heading">Winner pick</h3>
-            <CastawayRow castaway={winnerPick} subtitle={winnerPick.eliminated ? winnerPick.note : 'Still in'} />
+            <CastawayRow castaway={winnerPick} showPoints={false} />
           </section>
         )}
         <section aria-labelledby="team-episode-points-heading">
@@ -71,17 +66,17 @@ export function TeamSheet({ teamName, rank, points, roster, winnerPick, episodeP
 
 interface CastawayRowProps {
   castaway: TeamSheetCastaway;
-  subtitle?: string;
-  rightText?: string;
+  showPoints: boolean;
 }
 
-function CastawayRow({ castaway, subtitle, rightText }: CastawayRowProps) {
+function CastawayRow({ castaway, showPoints }: CastawayRowProps) {
+  const { name, note, eliminated, points } = castaway;
   return (
-    <div className={`team-sheet-row ${castaway.eliminated ? 'team-sheet-row-eliminated' : ''}`}>
+    <div className={`team-sheet-row ${eliminated ? 'castaway-eliminated' : ''}`}>
       <ClickableCardRow
-        title={castaway.name}
-        subtitle={subtitle}
-        rightText={rightText}
+        title={eliminated ? <span className="castaway-eliminated-name">{name}</span> : name}
+        subtitle={note}
+        rightText={showPoints ? String(points) : undefined}
         onClick={() => { }}   // nothing to open until the castaway view is built
       />
     </div>
