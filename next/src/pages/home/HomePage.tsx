@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { fetchHome, type HomeResponse, type TeamStanding } from '../../api/home';
+import { CastawaysTable } from '../../components/castaways-table/CastawaysTable';
 import { EpisodeList } from '../../components/episode-list/EpisodeList';
 import { SeasonChart } from '../../components/season-chart/SeasonChart';
 import { StandingsTable, type StandingsTableRow } from '../../components/standings-table/StandingsTable';
 import { Switcher } from '../../components/ui';
 import './HomePage.css';
 
+const COLLAPSED_CASTAWAY_COUNT = 5;
 const TEAM_COLOR_COUNT = 10;   // --color-player-1 to --color-player-10
 
 function toStandingsTableRows(standings: TeamStanding[], teamColors: Record<string, string>): StandingsTableRow[] {
@@ -65,6 +67,17 @@ export function HomePage() {
             values: chartMetric === 'points' ? points : ranks,
           }))}
           episodeLabels={homeData.episodes.map((_, i) => `Ep ${i + 1}`)}
+        />
+      </section>
+      <section aria-labelledby="castaways-heading" className="page-section">
+        <h2 id="castaways-heading" className="page-section-heading">Castaways</h2>
+        <CastawaysTable
+          castaways={homeData.castaways.map(({ teamName, ...rest }) => ({
+            ...rest,
+            teamName: { name: teamName, color: teamColors[teamName] },
+            href: `#castaway-${encodeURIComponent(rest.name)}`,
+          }))}
+          collapsedCount={COLLAPSED_CASTAWAY_COUNT}
         />
       </section>
     </main>
