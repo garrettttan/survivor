@@ -10,11 +10,12 @@ import './HomePage.css';
 const COLLAPSED_CASTAWAY_COUNT = 5;
 const TEAM_COLOR_COUNT = 10;   // --color-player-1 to --color-player-10
 
-function toStandingsTableRows(standings: TeamStanding[], teamColors: Record<string, string>): StandingsTableRow[] {
-  return standings.map(({ name, ...rest }) => ({
+function toStandingsTableRows(standings: TeamStanding[], teamColors: Record<number, string>): StandingsTableRow[] {
+  return standings.map(({ id, name, ...rest }) => ({
     ...rest,
-    teamName: { name, color: teamColors[name] },
-    href: `#team-${encodeURIComponent(name)}`,
+    id,
+    teamName: { name, color: teamColors[id] },
+    href: `#team-${id}`,
   }));
 }
 
@@ -35,11 +36,11 @@ export function HomePage() {
     );
   }
 
-  // Colors go out in alphabetical order, not by rank, so a team keeps its color as the standings change
-  const teamColors: Record<string, string> = {};
-  const teamNames = homeData.standings.map(standing => standing.name).sort();
-  teamNames.forEach((name, index) => {
-    teamColors[name] = `var(--color-player-${(index % TEAM_COLOR_COUNT) + 1})`;
+  // Colors go out in ID order, not by rank, so a team keeps its color as the standings change
+  const teamColors: Record<number, string> = {};
+  const teamIds = homeData.standings.map(({ id }) => id).sort((a, b) => a - b);
+  teamIds.forEach((id, index) => {
+    teamColors[id] = `var(--color-player-${(index % TEAM_COLOR_COUNT) + 1})`;
   });
 
   const castaways = homeData.castaways.filter(({ eliminated }) => castawayFilter === 'everyone' || !eliminated);
@@ -72,9 +73,10 @@ export function HomePage() {
         </div>
         <SeasonChart
           metric={chartMetric}
-          series={homeData.chart.map(({ teamName, points, ranks }) => ({
+          series={homeData.chart.map(({ teamId, teamName, points, ranks }) => ({
+            id: teamId,
             name: teamName,
-            color: teamColors[teamName],
+            color: teamColors[teamId],
             values: chartMetric === 'points' ? points : ranks,
           }))}
           episodeLabels={homeData.episodes.map((_, i) => `Ep ${i + 1}`)}
@@ -95,8 +97,8 @@ export function HomePage() {
         <CastawaysTable
           castaways={castaways.map(({ teamName, ...rest }) => ({
             ...rest,
-            teamName: { name: teamName, color: teamColors[teamName] },
-            href: `#castaway-${encodeURIComponent(rest.name)}`,
+            teamName: { name: teamName, color: teamColors[rest.teamId] },
+            href: `#castaway-${rest.id}`,
           }))}
           collapsedCount={COLLAPSED_CASTAWAY_COUNT}
         />

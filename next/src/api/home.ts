@@ -1,4 +1,5 @@
 export interface TeamStanding {
+  id: number;
   name: string;
   rank: number;
   /** Ranks moved since the last episode: positive is up, negative is down. */
@@ -15,18 +16,21 @@ export interface Episode {
 }
 
 export interface TeamProgress {
+  teamId: number;
   teamName: string;
   points: number[];
   ranks: number[];
 }
 
 export interface Castaway {
+  id: number;
   name: string;
   /** An advantage held or when they went out, e.g. "◆ Idol" or "6th out". */
   note?: string;
   /** `color` is "#rrggbb", from the season's buff. */
   tribe: { name: string; color: string };
   eliminated: boolean;
+  teamId: number;
   teamName: string;
   points: number;
 }
@@ -41,13 +45,13 @@ export interface HomeResponse {
 }
 
 const MOCK_TEAM_STANDINGS: TeamStanding[] = [
-  { name: 'Amie', rank: 1, ranksGained: 0, activeCount: 3, memberCount: 5, points: 79 },
-  { name: 'Bea', rank: 2, ranksGained: 0, activeCount: 4, memberCount: 5, points: 75 },
-  { name: 'Elliot', rank: 3, ranksGained: 1, activeCount: 3, memberCount: 5, points: 64 },
-  { name: 'Carlos', rank: 4, ranksGained: -1, activeCount: 2, memberCount: 5, points: 62 },
-  { name: 'Andrew', rank: 5, ranksGained: 1, activeCount: 2, memberCount: 5, points: 51 },
-  { name: 'Fiona', rank: 6, ranksGained: -1, activeCount: 2, memberCount: 5, points: 48 },
-  { name: 'Dana', rank: 7, ranksGained: 0, activeCount: 1, memberCount: 5, points: 38 },
+  { id: 1, name: 'Amie', rank: 1, ranksGained: 0, activeCount: 3, memberCount: 5, points: 79 },
+  { id: 3, name: 'Bea', rank: 2, ranksGained: 0, activeCount: 4, memberCount: 5, points: 75 },
+  { id: 6, name: 'Elliot', rank: 3, ranksGained: 1, activeCount: 3, memberCount: 5, points: 64 },
+  { id: 4, name: 'Carlos', rank: 4, ranksGained: -1, activeCount: 2, memberCount: 5, points: 62 },
+  { id: 2, name: 'Andrew', rank: 5, ranksGained: 1, activeCount: 2, memberCount: 5, points: 51 },
+  { id: 7, name: 'Fiona', rank: 6, ranksGained: -1, activeCount: 2, memberCount: 5, points: 48 },
+  { id: 5, name: 'Dana', rank: 7, ranksGained: 0, activeCount: 1, memberCount: 5, points: 38 },
 ];
 
 const MOCK_EPISODES: Episode[] = [
@@ -65,36 +69,43 @@ const MOCK_EPISODES: Episode[] = [
 
 const MOCK_CHART_DATA = [
   {
+    teamId: 1,
     teamName: 'Amie',
     points: [5, 10, 19, 31, 40, 52, 61, 66, 74, 79],
     ranks: [4, 4, 2, 1, 1, 1, 1, 1, 1, 1],
   },
   {
+    teamId: 3,
     teamName: 'Bea',
     points: [8, 12, 18, 26, 36, 43, 48, 57, 63, 75],
     ranks: [2, 2, 3, 3, 2, 3, 2, 2, 2, 2],
   },
   {
+    teamId: 4,
     teamName: 'Carlos',
     points: [9, 15, 22, 29, 35, 44, 45, 49, 58, 62],
     ranks: [1, 1, 1, 2, 3, 2, 3, 3, 3, 4],
   },
   {
+    teamId: 2,
     teamName: 'Andrew',
     points: [2, 6, 9, 13, 20, 26, 32, 36, 45, 51],
     ranks: [7, 7, 7, 7, 7, 7, 6, 6, 6, 5],
   },
   {
+    teamId: 5,
     teamName: 'Dana',
     points: [3, 8, 12, 17, 21, 27, 28, 31, 33, 38],
     ranks: [6, 5, 6, 6, 6, 6, 7, 7, 7, 7],
   },
   {
+    teamId: 6,
     teamName: 'Elliot',
     points: [6, 11, 16, 22, 30, 34, 41, 47, 55, 64],
     ranks: [3, 3, 4, 4, 4, 4, 4, 4, 4, 3],
   },
   {
+    teamId: 7,
     teamName: 'Fiona',
     points: [4, 7, 14, 19, 23, 29, 35, 40, 46, 48],
     ranks: [5, 6, 5, 5, 5, 5, 5, 5, 5, 6],
@@ -105,13 +116,13 @@ const LAGI = { name: 'Lagi', color: '#1f7a5a' };
 const VATU = { name: 'Vatu', color: '#b83a2d' };
 
 const MOCK_CASTAWAYS: Castaway[] = [
-  { name: 'Kai Moreno', note: '◆ Idol', tribe: LAGI, eliminated: false, teamName: 'Amie', points: 26 },
-  { name: 'Priya Das', tribe: LAGI, eliminated: false, teamName: 'Bea', points: 24 },
-  { name: 'Sam Reyes', note: '◆ Extra vote', tribe: LAGI, eliminated: false, teamName: 'Carlos', points: 19 },
-  { name: 'Iris Vance', tribe: LAGI, eliminated: false, teamName: 'Elliot', points: 17 },
-  { name: 'Theo Park', note: '7th out', tribe: LAGI, eliminated: true, teamName: 'Amie', points: 14 },
-  { name: 'Nina Cole', note: '10th out', tribe: LAGI, eliminated: true, teamName: 'Dana', points: 11 },
-  { name: 'Mara Bell', note: '5th out', tribe: VATU, eliminated: true, teamName: 'Amie', points: -9 },
+  { id: 101, name: 'Kai Moreno', note: '◆ Idol', tribe: LAGI, eliminated: false, teamId: 1, teamName: 'Amie', points: 26 },
+  { id: 102, name: 'Priya Das', tribe: LAGI, eliminated: false, teamId: 3, teamName: 'Bea', points: 24 },
+  { id: 103, name: 'Sam Reyes', note: '◆ Extra vote', tribe: LAGI, eliminated: false, teamId: 4, teamName: 'Carlos', points: 19 },
+  { id: 104, name: 'Iris Vance', tribe: LAGI, eliminated: false, teamId: 6, teamName: 'Elliot', points: 17 },
+  { id: 105, name: 'Theo Park', note: '7th out', tribe: LAGI, eliminated: true, teamId: 1, teamName: 'Amie', points: 14 },
+  { id: 106, name: 'Nina Cole', note: '10th out', tribe: LAGI, eliminated: true, teamId: 5, teamName: 'Dana', points: 11 },
+  { id: 107, name: 'Mara Bell', note: '5th out', tribe: VATU, eliminated: true, teamId: 1, teamName: 'Amie', points: -9 },
 ];
 
 const MOCK_RESPONSE: HomeResponse = {

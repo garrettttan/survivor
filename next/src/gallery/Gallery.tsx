@@ -87,30 +87,35 @@ function SwitcherExamples() {
 
 const chartTeams = [
   {
+    id: 1,
     name: 'Amie',
     color: 'var(--color-player-1)',
     points: [5, 10, 19, 31, 40, 52, 61, 66, 74, 79, 88, 93, 104],
     ranks: [3, 3, 2, 1, 1, 1, 1],
   },
   {
+    id: 3,
     name: 'Bea',
     color: 'var(--color-player-2)',
     points: [8, 12, 18, 26, 36, 43, 48, 57, 63, 75, 84, 96, 101],
     ranks: [2, 2, 3, 3, 2, 3, 2],
   },
   {
+    id: 4,
     name: 'Carlos',
     color: 'var(--color-player-3)',
     points: [9, 15, 22, 29, 35, 44, 45, 49, 58, 62, 70, 73, 80],
     ranks: [1, 1, 1, 2, 3, 2, 3],
   },
   {
+    id: 2,
     name: 'Andrew',
     color: 'var(--color-player-4)',
     points: [2, 6, 9, 13, 20, 26, 32, 36, 45, 51, 55, 64, 69],
     ranks: [5, 5, 5, 5, 5, 5, 4],
   },
   {
+    id: 5,
     name: 'Dana',
     color: 'var(--color-player-5)',
     points: [3, 8, 12, 17, 21, 27, 28, 31, 33, 38, 40, 41, 43],
@@ -133,7 +138,8 @@ function SeasonChartExample({ metric, episodeCount }: { metric: 'points' | 'rank
     >
       <SeasonChart
         metric={metric}
-        series={chartTeams.map(({ name, color, points, ranks }) => ({
+        series={chartTeams.map(({ id, name, color, points, ranks }) => ({
+          id,
           name,
           color,
           values: (metric === 'rank' ? ranks : points).slice(0, episodeCount),
@@ -146,6 +152,7 @@ function SeasonChartExample({ metric, episodeCount }: { metric: 'points' | 'rank
 
 const teams: StandingsTableRow[] = [
   {
+    id: 1,
     rank: 1,
     ranksGained: 0,
     teamName: { name: 'Amie', color: 'var(--color-player-1)' },
@@ -155,6 +162,7 @@ const teams: StandingsTableRow[] = [
     href: '#Amie',
   },
   {
+    id: 3,
     rank: 2,
     ranksGained: 1,
     teamName: { name: 'Bea', color: 'var(--color-player-2)' },
@@ -164,6 +172,7 @@ const teams: StandingsTableRow[] = [
     href: '#Bea',
   },
   {
+    id: 4,
     rank: 3,
     ranksGained: -1,
     teamName: { name: 'Carlos', color: 'var(--color-player-3)' },
@@ -173,6 +182,7 @@ const teams: StandingsTableRow[] = [
     href: '#Carlos',
   },
   {
+    id: 2,
     rank: 4,
     ranksGained: 1,
     teamName: { name: 'Andrew', color: 'var(--color-player-4)' },
@@ -182,6 +192,7 @@ const teams: StandingsTableRow[] = [
     href: '#Andrew',
   },
   {
+    id: 5,
     rank: 5,
     ranksGained: -1,
     teamName: { name: 'Dana', color: 'var(--color-player-5)' },
@@ -198,6 +209,7 @@ const vatu = { name: 'Vatu', color: '#1f7a5a' };
 
 const castaways: CastawayStanding[] = [
   {
+    id: 101,
     name: 'Kai Moreno',
     note: '◆ Idol',
     tribe: lagi,
@@ -207,6 +219,7 @@ const castaways: CastawayStanding[] = [
     href: '#Kai',
   },
   {
+    id: 102,
     name: 'Priya Das',
     tribe: lagi,
     eliminated: false,
@@ -215,6 +228,7 @@ const castaways: CastawayStanding[] = [
     href: '#Priya',
   },
   {
+    id: 103,
     name: 'Sam Reyes',
     note: '◆ Extra vote',
     tribe: lagi,
@@ -224,6 +238,7 @@ const castaways: CastawayStanding[] = [
     href: '#Sam',
   },
   {
+    id: 105,
     name: 'Theo Park',
     note: '6th out',
     tribe: lagi,
@@ -233,6 +248,7 @@ const castaways: CastawayStanding[] = [
     href: '#Theo',
   },
   {
+    id: 107,
     name: 'Mara Bell',
     note: '4th out',
     tribe: vatu,
