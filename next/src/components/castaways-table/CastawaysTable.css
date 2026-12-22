@@ -1,0 +1,11 @@
+.castaway-eliminated {
+  color: var(--color-text-muted);
+}
+
+.castaway-eliminated-name {
+  font-weight: var(--weight-body);
+}
+
+.castaway-eliminated .team-name-dot {
+  opacity: 0.55;
+}

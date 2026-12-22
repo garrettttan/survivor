@@ -20,10 +20,23 @@ export interface TeamProgress {
   ranks: number[];
 }
 
+export interface Castaway {
+  name: string;
+  /** An advantage held or when they went out, e.g. "◆ Idol" or "6th out". */
+  note?: string;
+  /** `color` is "#rrggbb", from the season's buff. */
+  tribe: { name: string; color: string };
+  eliminated: boolean;
+  teamName: string;
+  points: number;
+}
+
 export interface HomeResponse {
   standings: TeamStanding[];
   episodes: Episode[];
   chart: TeamProgress[];
+  /** Highest points first. */
+  castaways: Castaway[];
 }
 
 const MOCK_TEAM_STANDINGS: TeamStanding[] = [
@@ -87,10 +100,24 @@ const MOCK_CHART_DATA = [
   },
 ];
 
+const LAGI = { name: 'Lagi', color: '#1f7a5a' };
+const VATU = { name: 'Vatu', color: '#b83a2d' };
+
+const MOCK_CASTAWAYS: Castaway[] = [
+  { name: 'Kai Moreno', note: '◆ Idol', tribe: LAGI, eliminated: false, teamName: 'Amie', points: 26 },
+  { name: 'Priya Das', tribe: LAGI, eliminated: false, teamName: 'Bea', points: 24 },
+  { name: 'Sam Reyes', note: '◆ Extra vote', tribe: LAGI, eliminated: false, teamName: 'Carlos', points: 19 },
+  { name: 'Iris Vance', tribe: LAGI, eliminated: false, teamName: 'Elliot', points: 17 },
+  { name: 'Theo Park', note: '7th out', tribe: LAGI, eliminated: true, teamName: 'Amie', points: 14 },
+  { name: 'Nina Cole', note: '10th out', tribe: LAGI, eliminated: true, teamName: 'Dana', points: 11 },
+  { name: 'Mara Bell', note: '5th out', tribe: VATU, eliminated: true, teamName: 'Amie', points: -9 },
+];
+
 const MOCK_RESPONSE: HomeResponse = {
   standings: MOCK_TEAM_STANDINGS,
   episodes: MOCK_EPISODES,
   chart: MOCK_CHART_DATA,
+  castaways: MOCK_CASTAWAYS,
 };
 
 // Mocked until there's a backend to call. Async already, so callers won't change when it becomes a real request.

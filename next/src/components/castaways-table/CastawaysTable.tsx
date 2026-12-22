@@ -1,6 +1,7 @@
 import { ExpandableCard, NumberCell, Table, TextCell, type Column } from '../ui';
 import { TeamName, type TeamNameProps } from '../team-name/TeamName';
 import { TribeBadge } from '../tribe-badge/TribeBadge';
+import './CastawaysTable.css';
 
 export interface CastawayStanding {
   name: string;
@@ -21,18 +22,37 @@ export interface CastawaysTableProps {
 }
 
 const columns: Column<CastawayStanding>[] = [
-  { header: 'Castaway', render: castaway => <TextCell text={castaway.name} subtext={castaway.note} /> },
+  {
+    header: 'Castaway',
+    render: ({ name, note, eliminated }) => (
+      <TextCell
+        text={eliminated ? <span className="castaway-eliminated castaway-eliminated-name">{name}</span> : name}
+        subtext={note}
+      />
+    ),
+  },
   {
     header: 'Tribe',
     render: castaway => <TribeBadge {...castaway.tribe} eliminated={castaway.eliminated} />,
+    align: 'end',
     width: '3.5rem',
   },
   {
     header: 'Team',
-    render: castaway => <TeamName {...castaway.teamName} />,
+    render: ({ teamName, eliminated }) => (
+      <span className={eliminated ? 'castaway-eliminated' : undefined}><TeamName {...teamName} /></span>
+    ),
+    align: 'end',
     width: '3.5rem',
   },
-  { header: 'Points', render: castaway => <NumberCell value={castaway.points} />, align: 'end', width: '3.5rem' },
+  {
+    header: 'Points',
+    render: ({ points, eliminated }) => (
+      <span className={eliminated ? 'castaway-eliminated' : undefined}><NumberCell value={points} /></span>
+    ),
+    align: 'end',
+    width: '3.5rem',
+  },
 ];
 
 export function CastawaysTable({ castaways, collapsedCount }: CastawaysTableProps) {
