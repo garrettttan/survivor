@@ -3,6 +3,7 @@ import { TeamName, type TeamNameProps } from '../team-name/TeamName';
 import './StandingsTable.css';
 
 export interface StandingsTableRow {
+  id: number;
   rank: number;
   /** Ranks moved since the last episode: positive is up, negative is down, 0 shows nothing. */
   ranksGained: number;
@@ -38,7 +39,7 @@ export function StandingsTable({ rows }: StandingsTableProps) {
       <Table
         columns={columns}
         rows={rows}
-        getRowKey={row => row.teamName.name}
+        getRowKey={row => row.id}
         getRowLink={row => ({ href: row.href, label: row.teamName.name })}
       />
     </Card>

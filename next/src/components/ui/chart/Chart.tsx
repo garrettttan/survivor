@@ -4,7 +4,8 @@ import { Icon } from '../icon/Icon';
 import './Chart.css';
 
 export interface ChartSeries {
-  /** Shown in the key. Must be unique within the chart. */
+  id: number;
+  /** Shown in the key. */
   name: string;
   /** Any CSS color, normally one of the --color-player tokens. */
   color: string;
@@ -36,7 +37,7 @@ const PLOT_BOTTOM = 95;
 
 // A line per series, with a key whose pills each highlight one line. Sits on the teal page ground.
 export function Chart({ scale, series, xLabels, keyLabel, 'aria-label': ariaLabel }: ChartProps) {
-  const [highlighted, setHighlighted] = useState<string | null>(null);
+  const [highlighted, setHighlighted] = useState<number | null>(null);
   const [hasMoreLeft, setHasMoreLeft] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   // Where the pointer and the plot were when a mouse drag began, or null when not dragging
@@ -65,9 +66,9 @@ export function Chart({ scale, series, xLabels, keyLabel, 'aria-label': ariaLabe
   const x = (index: number) => ((index + 0.5) / xLabels.length) * 100;
   const y = (value: number) => PLOT_TOP + ((top - value) / (top - bottom)) * (PLOT_BOTTOM - PLOT_TOP);
 
-  const seriesClass = (name: string) => {
+  const seriesClass = (id: number) => {
     if (highlighted === null) return 'chart-series';
-    return `chart-series ${name === highlighted ? 'chart-series-highlighted' : 'chart-series-dimmed'}`;
+    return `chart-series ${id === highlighted ? 'chart-series-highlighted' : 'chart-series-dimmed'}`;
   };
   // SVG paints in order, so this puts the first series on top
   const paintOrder = [...series].reverse();
@@ -97,20 +98,20 @@ export function Chart({ scale, series, xLabels, keyLabel, 'aria-label': ariaLabe
             ))}
             {/* polyline can't take percentages, so the lines get their own 100x100 space stretched to fit */}
             <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-              {paintOrder.map(({ name, color, values }) => (
+              {paintOrder.map(({ id, color, values }) => (
                 <polyline
-                  key={name}
-                  className={`chart-line ${seriesClass(name)}`}
+                  key={id}
+                  className={`chart-line ${seriesClass(id)}`}
                   style={{ stroke: color }}
                   points={values.map((value, i) => `${x(i)},${y(value)}`).join(' ')}
                 />
               ))}
             </svg>
             {/* Outside the stretched space, which would squash them into ovals */}
-            {paintOrder.map(({ name, color, values }) => values.length > 0 && (
+            {paintOrder.map(({ id, color, values }) => values.length > 0 && (
               <circle
-                key={name}
-                className={`chart-dot ${seriesClass(name)}`}
+                key={id}
+                className={`chart-dot ${seriesClass(id)}`}
                 style={{ fill: color }}
                 cx={`${x(values.length - 1)}%`}
                 cy={`${y(values[values.length - 1])}%`}
@@ -123,13 +124,13 @@ export function Chart({ scale, series, xLabels, keyLabel, 'aria-label': ariaLabe
         </div>
       </div>
       <div role="group" aria-label={keyLabel} className="chart-key">
-        {series.map(({ name, color }) => (
+        {series.map(({ id, name, color }) => (
           <button
-            key={name}
+            key={id}
             type="button"
-            aria-pressed={name === highlighted}
+            aria-pressed={id === highlighted}
             className="chart-key-pill"
-            onClick={() => setHighlighted(name === highlighted ? null : name)}
+            onClick={() => setHighlighted(id === highlighted ? null : id)}
           >
             <TeamName name={name} color={color} />
           </button>

@@ -4,6 +4,7 @@ import { TribeBadge } from '../tribe-badge/TribeBadge';
 import './CastawaysTable.css';
 
 export interface CastawayStanding {
+  id: number;
   name: string;
   /** Muted line under the name, such as an advantage held or "6th out". */
   note?: string;
@@ -59,7 +60,7 @@ export function CastawaysTable({ castaways, collapsedCount }: CastawaysTableProp
   const extra = castaways.slice(collapsedCount);
   const tableProps = {
     columns,
-    getRowKey: (castaway: CastawayStanding) => castaway.name,
+    getRowKey: (castaway: CastawayStanding) => castaway.id,
     getRowLink: (castaway: CastawayStanding) => ({ href: castaway.href, label: castaway.name }),
   };
 
