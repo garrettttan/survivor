@@ -8,6 +8,8 @@ export interface CastawayResponse {
   /** Every team in the season, because a team's color depends on the others. */
   allTeamIds: number[];
   points: number;
+  /** Advantages held now. */
+  advantages: { name: string; sinceEpisode: number }[];
 }
 
 const ALL_TEAM_IDS = [1, 2, 3, 4, 5, 6, 7];
@@ -21,6 +23,7 @@ const MOCK_CASTAWAYS: CastawayResponse[] = [
     teamName: 'Amie',
     allTeamIds: ALL_TEAM_IDS,
     points: 26,
+    advantages: [{ name: 'Idol', sinceEpisode: 3 }, { name: 'Extra vote', sinceEpisode: 5 }],
   },
   {
     id: 105,
@@ -30,6 +33,7 @@ const MOCK_CASTAWAYS: CastawayResponse[] = [
     teamName: 'Amie',
     allTeamIds: ALL_TEAM_IDS,
     points: 14,
+    advantages: [],
   },
 ];
 
