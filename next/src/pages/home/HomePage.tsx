@@ -55,13 +55,15 @@ export function HomePage() {
         <EpisodeList episodes={homeData.episodes} />
       </section>
       <section aria-labelledby="season-progress-heading" className="page-section">
-        <h2 id="season-progress-heading" className="page-section-heading">Season Progress</h2>
-        <Switcher
-          aria-label="Chart metric"
-          options={[{ value: 'points', label: 'Points' }, { value: 'rank', label: 'Rank' }]}
-          value={chartMetric}
-          onChange={setChartMetric}
-        />
+        <h2 id="season-progress-heading" className="page-section-heading">Season progress</h2>
+        <div className="page-controls">
+          <Switcher
+            aria-label="Chart metric"
+            options={[{ value: 'points', label: 'Points' }, { value: 'rank', label: 'Rank' }]}
+            value={chartMetric}
+            onChange={setChartMetric}
+          />
+        </div>
         <SeasonChart
           metric={chartMetric}
           series={homeData.chart.map(({ teamName, points, ranks }) => ({

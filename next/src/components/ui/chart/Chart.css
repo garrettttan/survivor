@@ -33,7 +33,11 @@
   font: var(--type-label-sm);
   letter-spacing: var(--tracking-label-sm);
   cursor: pointer;
-  transition: border-color var(--duration-state) var(--ease-state);
+  transition: border-color var(--duration-state) var(--ease-state), opacity var(--duration-state) var(--ease-state);
+}
+
+.chart-key:has([aria-pressed='true']) .chart-key-pill[aria-pressed='false'] {
+  opacity: 0.45;
 }
 
 .chart-key-pill:hover {
