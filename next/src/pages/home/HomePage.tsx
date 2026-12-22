@@ -42,7 +42,6 @@ export function HomePage() {
 
   useEffect(() => {
     fetchHome().then(setHomeData);
-    fetchScoring().then(setScoring);
   }, []);
 
   // The standings rows are links to #team-..., so the URL decides which team's sheet is open
@@ -51,6 +50,12 @@ export function HomePage() {
     window.addEventListener('hashchange', updateHash);
     return () => window.removeEventListener('hashchange', updateHash);
   }, []);
+
+  const openScoringSheet = () => {
+    setScoringOpen(true);
+    // Kept after the first open, because the rules don't change while the page is open
+    if (!scoring) fetchScoring().then(setScoring);
+  };
 
   const closeTeamSheet = () => {
     // Assigning an empty location.hash would scroll the page to the top. replaceState fires no hashchange.
@@ -136,7 +141,7 @@ export function HomePage() {
         />
       </section>
       <footer className="page-footer">
-        <Button variant="ground" label="Scoring rules" onClick={() => setScoringOpen(true)} />
+        <Button variant="ground" label="Scoring rules" onClick={openScoringSheet} />
         {/* Does nothing until the season picker is built */}
         <Button variant="ground" label={`Season ${homeData.seasonNumber}`} icon="chevron-down" />
       </footer>
