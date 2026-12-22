@@ -1,3 +1,4 @@
+import { ordinal } from '../../ordinal';
 import { BarChart, BottomSheet, ClickableCardRow } from '../ui';
 import { TeamName, type TeamNameProps } from '../team-name/TeamName';
 import '../castaways-table/CastawaysTable.css';   // for the castaway-eliminated classes
@@ -35,7 +36,7 @@ export function TeamSheet({ teamName, rank, points, roster, winnerPick, episodeP
         <header className="team-sheet-header">
           <div>
             <h2 className="team-sheet-title"><TeamName {...teamName} /></h2>
-            <div className="team-sheet-caption">{['1st', '2nd', '3rd'][rank - 1] ?? `${rank}th`} place</div>
+            <div className="team-sheet-caption">{ordinal(rank)} place</div>
           </div>
           <div className="team-sheet-total">
             <div className="team-sheet-points">{points}</div>
