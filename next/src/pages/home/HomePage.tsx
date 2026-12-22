@@ -44,8 +44,14 @@ export function HomePage() {
 
   const castaways = homeData.castaways.filter(({ eliminated }) => castawayFilter === 'everyone' || !eliminated);
 
+  // Written inline because Vite only bundles the logos if it can see the path pattern inside new URL()
+  const logoUrl = new URL(`../../../../logos/${homeData.seasonNumber}.png`, import.meta.url).href;
+
   return (
     <main className="page">
+      <header className="page-header">
+        <img src={logoUrl} alt={`Survivor ${homeData.seasonNumber}`} className="page-logo" />
+      </header>
       <section aria-labelledby="standings-heading" className="page-section">
         <h2 id="standings-heading" className="page-section-heading">Standings</h2>
         <StandingsTable rows={toStandingsTableRows(homeData.standings, teamColors)} />

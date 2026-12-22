@@ -8,6 +8,18 @@
   padding: var(--space-lg) var(--space-page);
 }
 
+.page-header {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-xs);
+  /* Pulls the standings closer than the gap between sections */
+  margin-bottom: calc(-1 * var(--space-sm));
+}
+
+.page-logo {
+  height: 7rem;
+}
+
 .page-section {
   display: flex;
   flex-direction: column;
