@@ -11,10 +11,11 @@ const COLLAPSED_CASTAWAY_COUNT = 5;
 const TEAM_COLOR_COUNT = 10;   // --color-player-1 to --color-player-10
 
 function toStandingsTableRows(standings: TeamStanding[], teamColors: Record<number, string>): StandingsTableRow[] {
-  return standings.map(({ name, ...rest }) => ({
+  return standings.map(({ id, name, ...rest }) => ({
     ...rest,
-    teamName: { name, color: teamColors[rest.id] },
-    href: `#team-${rest.id}`,
+    id,
+    teamName: { name, color: teamColors[id] },
+    href: `#team-${id}`,
   }));
 }
 
@@ -35,10 +36,10 @@ export function HomePage() {
     );
   }
 
-  // Colors go out in alphabetical order, not by rank, so a team keeps its color as the standings change
+  // Colors go out in ID order, not by rank, so a team keeps its color as the standings change
   const teamColors: Record<number, string> = {};
-  const teamsByName = [...homeData.standings].sort((a, b) => a.name.localeCompare(b.name));
-  teamsByName.forEach(({ id }, index) => {
+  const teamIds = homeData.standings.map(({ id }) => id).sort((a, b) => a - b);
+  teamIds.forEach((id, index) => {
     teamColors[id] = `var(--color-player-${(index % TEAM_COLOR_COUNT) + 1})`;
   });
 
