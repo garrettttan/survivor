@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { fetchHome, type HomeResponse, type TeamStanding } from '../../api/home';
+import { fetchScoring, type ScoringCategory } from '../../api/scoring';
 import { CastawaysTable } from '../../components/castaways-table/CastawaysTable';
 import { EpisodeList } from '../../components/episode-list/EpisodeList';
+import { ScoringSheet } from '../../components/scoring-sheet/ScoringSheet';
 import { SeasonChart } from '../../components/season-chart/SeasonChart';
 import { StandingsTable, type StandingsTableRow } from '../../components/standings-table/StandingsTable';
 import { TeamSheet } from '../../components/team-sheet/TeamSheet';
@@ -34,10 +36,13 @@ export function HomePage() {
   const [chartMetric, setChartMetric] = useState<'points' | 'rank'>('points');
   const [castawayFilter, setCastawayFilter] = useState<'everyone' | 'still-in'>('everyone');
   const [homeData, setHomeData] = useState<HomeResponse>();
+  const [scoring, setScoring] = useState<ScoringCategory[]>();
+  const [scoringOpen, setScoringOpen] = useState(false);
   const [hash, setHash] = useState(window.location.hash);
 
   useEffect(() => {
     fetchHome().then(setHomeData);
+    fetchScoring().then(setScoring);
   }, []);
 
   // The standings rows are links to #team-..., so the URL decides which team's sheet is open
@@ -131,10 +136,11 @@ export function HomePage() {
         />
       </section>
       <footer className="page-footer">
-        {/* Neither does anything until the rules page and season picker are built */}
-        <Button variant="ground" label="Scoring rules" />
+        <Button variant="ground" label="Scoring rules" onClick={() => setScoringOpen(true)} />
+        {/* Does nothing until the season picker is built */}
         <Button variant="ground" label={`Season ${homeData.seasonNumber}`} icon="chevron-down" />
       </footer>
+      {scoringOpen && scoring && <ScoringSheet categories={scoring} onClose={() => setScoringOpen(false)} />}
       {openTeam && (
         <TeamSheet
           key={openTeam.id}

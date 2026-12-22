@@ -1,0 +1,25 @@
+.scoring-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.scoring-sheet-title {
+  margin: 0;
+  font: var(--type-display);
+}
+
+.scoring-sheet-heading {
+  margin: 0 0 var(--space-xs);
+  font: var(--type-title);
+}
+
+.scoring-sheet-row {
+  border-top: 1px solid var(--color-border);
+}
+
+/* The sheet already pads its edges */
+.scoring-sheet-row .card-row,
+.scoring-sheet-row .card-row-details {
+  padding-inline: 0;
+}
