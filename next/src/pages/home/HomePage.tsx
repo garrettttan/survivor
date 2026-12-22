@@ -4,7 +4,7 @@ import { CastawaysTable } from '../../components/castaways-table/CastawaysTable'
 import { EpisodeList } from '../../components/episode-list/EpisodeList';
 import { SeasonChart } from '../../components/season-chart/SeasonChart';
 import { StandingsTable, type StandingsTableRow } from '../../components/standings-table/StandingsTable';
-import { Switcher } from '../../components/ui';
+import { Button, Switcher } from '../../components/ui';
 import './HomePage.css';
 
 const COLLAPSED_CASTAWAY_COUNT = 5;
@@ -81,6 +81,8 @@ export function HomePage() {
             value={castawayFilter}
             onChange={setCastawayFilter}
           />
+          {/* Does nothing until the sort options are built */}
+          <Button variant="ground" icon="sort" aria-label="Sort castaways" />
         </div>
         <CastawaysTable
           castaways={castaways.map(({ teamName, ...rest }) => ({
@@ -91,6 +93,11 @@ export function HomePage() {
           collapsedCount={COLLAPSED_CASTAWAY_COUNT}
         />
       </section>
+      <footer className="page-footer">
+        {/* Neither does anything until the rules page and season picker are built */}
+        <Button variant="ground" label="Scoring rules" />
+        <Button variant="ground" label={`Season ${homeData.seasonNumber}`} icon="chevron-down" />
+      </footer>
     </main>
   );
 }
