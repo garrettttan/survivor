@@ -20,6 +20,7 @@ function toStandingsTableRows(standings: TeamStanding[], teamColors: Record<stri
 
 export function HomePage() {
   const [chartMetric, setChartMetric] = useState<'points' | 'rank'>('points');
+  const [castawayFilter, setCastawayFilter] = useState<'everyone' | 'still-in'>('everyone');
   const [homeData, setHomeData] = useState<HomeResponse>();
 
   useEffect(() => {
@@ -40,6 +41,8 @@ export function HomePage() {
   teamNames.forEach((name, index) => {
     teamColors[name] = `var(--color-player-${(index % TEAM_COLOR_COUNT) + 1})`;
   });
+
+  const castaways = homeData.castaways.filter(({ eliminated }) => castawayFilter === 'everyone' || !eliminated);
 
   return (
     <main className="page">
@@ -71,8 +74,16 @@ export function HomePage() {
       </section>
       <section aria-labelledby="castaways-heading" className="page-section">
         <h2 id="castaways-heading" className="page-section-heading">Castaways</h2>
+        <div className="page-controls">
+          <Switcher
+            aria-label="Filter castaways"
+            options={[{ value: 'everyone', label: 'Everyone' }, { value: 'still-in', label: 'Still in' }]}
+            value={castawayFilter}
+            onChange={setCastawayFilter}
+          />
+        </div>
         <CastawaysTable
-          castaways={homeData.castaways.map(({ teamName, ...rest }) => ({
+          castaways={castaways.map(({ teamName, ...rest }) => ({
             ...rest,
             teamName: { name: teamName, color: teamColors[teamName] },
             href: `#castaway-${encodeURIComponent(rest.name)}`,

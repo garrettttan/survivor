@@ -18,3 +18,7 @@
   margin: 0;
   font: var(--type-title);
 }
+
+.page-controls {
+  display: flex;
+}
