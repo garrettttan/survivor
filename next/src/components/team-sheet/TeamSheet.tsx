@@ -4,6 +4,7 @@ import '../castaways-table/CastawaysTable.css';   // for the castaway-eliminated
 import './TeamSheet.css';
 
 export interface TeamSheetCastaway {
+  id: number;
   name: string;
   /** Muted line under the name, such as an advantage held or "6th out". */
   note?: string;
@@ -43,7 +44,7 @@ export function TeamSheet({ teamName, rank, points, roster, winnerPick, episodeP
         </header>
         <section aria-labelledby="team-roster-heading">
           <h3 id="team-roster-heading" className="team-sheet-heading">Roster</h3>
-          {sortedRoster.map(castaway => <CastawayRow key={castaway.name} castaway={castaway} showPoints />)}
+          {sortedRoster.map(castaway => <CastawayRow key={castaway.id} castaway={castaway} showPoints />)}
         </section>
         {winnerPick && (
           <section aria-labelledby="team-winner-pick-heading">
