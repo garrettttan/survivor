@@ -4,18 +4,28 @@ import { CastawaysTable } from '../../components/castaways-table/CastawaysTable'
 import { EpisodeList } from '../../components/episode-list/EpisodeList';
 import { SeasonChart } from '../../components/season-chart/SeasonChart';
 import { StandingsTable, type StandingsTableRow } from '../../components/standings-table/StandingsTable';
+import { TeamSheet } from '../../components/team-sheet/TeamSheet';
 import { Button, Switcher } from '../../components/ui';
 import './HomePage.css';
 
 const COLLAPSED_CASTAWAY_COUNT = 5;
 const TEAM_COLOR_COUNT = 10;   // --color-player-1 to --color-player-10
 
+function teamHref(teamId: number): string {
+  return `#team-${teamId}`;
+}
+
+// Running totals to the points added by each one
+function toEpisodePoints(totals: number[]): number[] {
+  return totals.map((total, i) => total - (totals[i - 1] ?? 0));
+}
+
 function toStandingsTableRows(standings: TeamStanding[], teamColors: Record<number, string>): StandingsTableRow[] {
   return standings.map(({ id, name, ...rest }) => ({
     ...rest,
     id,
     teamName: { name, color: teamColors[id] },
-    href: `#team-${id}`,
+    href: teamHref(id),
   }));
 }
 
@@ -23,10 +33,24 @@ export function HomePage() {
   const [chartMetric, setChartMetric] = useState<'points' | 'rank'>('points');
   const [castawayFilter, setCastawayFilter] = useState<'everyone' | 'still-in'>('everyone');
   const [homeData, setHomeData] = useState<HomeResponse>();
+  const [hash, setHash] = useState(window.location.hash);
 
   useEffect(() => {
     fetchHome().then(setHomeData);
   }, []);
+
+  // The standings rows are links to #team-..., so the URL decides which team's sheet is open
+  useEffect(() => {
+    const updateHash = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', updateHash);
+    return () => window.removeEventListener('hashchange', updateHash);
+  }, []);
+
+  const closeTeamSheet = () => {
+    // Assigning an empty location.hash would scroll the page to the top. replaceState fires no hashchange.
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    setHash('');
+  };
 
   if (!homeData) {
     return (
@@ -44,6 +68,8 @@ export function HomePage() {
   });
 
   const castaways = homeData.castaways.filter(({ eliminated }) => castawayFilter === 'everyone' || !eliminated);
+
+  const openTeam = homeData.standings.find(({ id }) => teamHref(id) === hash);
 
   // Written inline because Vite only bundles the logos if it can see the path pattern inside new URL()
   const logoUrl = new URL(`../../../../logos/${homeData.seasonNumber}.png`, import.meta.url).href;
@@ -108,6 +134,18 @@ export function HomePage() {
         <Button variant="ground" label="Scoring rules" />
         <Button variant="ground" label={`Season ${homeData.seasonNumber}`} icon="chevron-down" />
       </footer>
+      {openTeam && (
+        <TeamSheet
+          key={openTeam.id}
+          teamName={{ name: openTeam.name, color: teamColors[openTeam.id] }}
+          rank={openTeam.rank}
+          points={openTeam.points}
+          roster={homeData.castaways.filter(({ teamId }) => teamId === openTeam.id)}
+          winnerPick={homeData.castaways.find(({ id }) => id === openTeam.winnerPickId)}
+          episodePoints={toEpisodePoints(homeData.chart.find(({ teamId }) => teamId === openTeam.id)?.points ?? [])}
+          onClose={closeTeamSheet}
+        />
+      )}
     </main>
   );
 }

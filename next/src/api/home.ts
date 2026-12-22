@@ -7,6 +7,8 @@ export interface TeamStanding {
   activeCount: number;
   memberCount: number;
   points: number;
+  /** The castaway they picked to win. */
+  winnerPickId?: number;
 }
 
 export interface Episode {
@@ -46,13 +48,13 @@ export interface HomeResponse {
 }
 
 const MOCK_TEAM_STANDINGS: TeamStanding[] = [
-  { id: 1, name: 'Amie', rank: 1, ranksGained: 0, activeCount: 3, memberCount: 5, points: 79 },
-  { id: 3, name: 'Bea', rank: 2, ranksGained: 0, activeCount: 4, memberCount: 5, points: 75 },
-  { id: 6, name: 'Elliot', rank: 3, ranksGained: 1, activeCount: 3, memberCount: 5, points: 64 },
-  { id: 4, name: 'Carlos', rank: 4, ranksGained: -1, activeCount: 2, memberCount: 5, points: 62 },
-  { id: 2, name: 'Andrew', rank: 5, ranksGained: 1, activeCount: 2, memberCount: 5, points: 51 },
-  { id: 7, name: 'Fiona', rank: 6, ranksGained: -1, activeCount: 2, memberCount: 5, points: 48 },
-  { id: 5, name: 'Dana', rank: 7, ranksGained: 0, activeCount: 1, memberCount: 5, points: 38 },
+  { id: 1, name: 'Amie', rank: 1, ranksGained: 0, activeCount: 3, memberCount: 5, points: 79, winnerPickId: 102 },
+  { id: 3, name: 'Bea', rank: 2, ranksGained: 0, activeCount: 4, memberCount: 5, points: 75, winnerPickId: 101 },
+  { id: 6, name: 'Elliot', rank: 3, ranksGained: 1, activeCount: 3, memberCount: 5, points: 64, winnerPickId: 103 },
+  { id: 4, name: 'Carlos', rank: 4, ranksGained: -1, activeCount: 2, memberCount: 5, points: 62, winnerPickId: 104 },
+  { id: 2, name: 'Andrew', rank: 5, ranksGained: 1, activeCount: 2, memberCount: 5, points: 51, winnerPickId: 106 },
+  { id: 7, name: 'Fiona', rank: 6, ranksGained: -1, activeCount: 2, memberCount: 5, points: 48, winnerPickId: 102 },
+  { id: 5, name: 'Dana', rank: 7, ranksGained: 0, activeCount: 1, memberCount: 5, points: 38, winnerPickId: 101 },
 ];
 
 const MOCK_EPISODES: Episode[] = [
