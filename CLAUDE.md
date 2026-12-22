@@ -13,3 +13,6 @@ I review code more or less line by line, and I also ask you to review code I wro
 - Always use semantic variables from `next/src/styles/tokens.css` (never hardcode hex, px radii, or font families).
 - Reuse components from `next/src/components/ui` before creating new elements.
 - Never read files inside `.stitch-export/` unless explicitly asked for a specific filename.
+
+## TODOs
+- Add a loading state for the scoring sheet (`ScoringSheet`).
