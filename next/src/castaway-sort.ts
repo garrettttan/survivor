@@ -1,4 +1,4 @@
-import type { Castaway } from './api/home';
+import type { Castaway } from 'shared/home';
 
 export type CastawaySortField = 'points' | 'castaway' | 'tribe' | 'team';
 export type SortOrder = 'asc' | 'desc';
