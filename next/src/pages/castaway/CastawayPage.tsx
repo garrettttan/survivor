@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchCastaway, type CastawayResponse } from '../../api/castaway';
+import { fetchCastaway, type CastawayAdvantage, type CastawayResponse } from '../../api/castaway';
 import { TeamName } from '../../components/team-name/TeamName';
 import { Button, Card, CardRow, PointsHeader } from '../../components/ui';
 import { getTeamColors } from '../../team-colors';
@@ -38,20 +38,20 @@ export function CastawayPage({ castawayId }: CastawayPageProps) {
           <h2 id="advantages-heading" className="page-section-heading">Advantages</h2>
           <Card>
             {castaway.advantages.map((advantage, i) => (
-              <CardRow
-                key={i}   // a castaway can hold two of the same advantage
-                title={
-                  <span className="castaway-advantage">
-                    Holding <strong>◆ {advantage.name}</strong> since episode {advantage.sinceEpisode}
-                  </span>
-                }
-              />
+              <AdvantageRow key={i} {...advantage} />   // by index because they can have two of the same advantage
             ))}
           </Card>
         </section>
       )}
     </main>
   );
+}
+
+function AdvantageRow({ name, sinceEpisode, usedInEpisode }: CastawayAdvantage) {
+  const text = usedInEpisode === undefined
+    ? <>Holding <strong>◆ {name}</strong> since episode {sinceEpisode}</>
+    : <>Used ◆ {name} in episode {usedInEpisode}</>;
+  return <CardRow title={<span className="castaway-advantage">{text}</span>} />;
 }
 
 function CastawayHeader({ castaway }: { castaway: CastawayResponse }) {
