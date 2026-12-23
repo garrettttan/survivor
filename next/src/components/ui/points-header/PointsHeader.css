@@ -1,0 +1,30 @@
+.points-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.points-header-title,
+.points-header-points {
+  margin: 0;
+  font: var(--type-display);
+}
+
+.points-header-points {
+  font-variant-numeric: tabular-nums;
+}
+
+.points-header-total {
+  flex-shrink: 0;
+  text-align: end;
+}
+
+.points-header-caption {
+  color: var(--color-text-muted);
+  font: var(--type-body-sm);
+}
+
+.points-header-on-ground .points-header-caption {
+  color: var(--color-text-on-bg-muted);
+}
