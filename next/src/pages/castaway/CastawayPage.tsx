@@ -3,23 +3,21 @@ import {
   fetchCastaway,
   type CastawayAdvantage,
   type CastawayEvent,
-  type CastawayRef,
   type CastawayResponse,
   type TribeStint,
 } from '../../api/castaway';
+import { CastawayLink } from '../../components/castaway-link/CastawayLink';
 import { TeamName } from '../../components/team-name/TeamName';
 import { TribeBadge } from '../../components/tribe-badge/TribeBadge';
 import {
   Button,
   Card,
-  CardHeaderLink,
   CardRow,
   CardRowGroup,
   ExpandableCardHeader,
   TitleHeader,
 } from '../../components/ui';
 import { formatPoints } from '../../format-points';
-import { getCastawayHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
 import './CastawayPage.css';
 
@@ -121,13 +119,5 @@ function EventRow({ text, castaway, points }: CastawayEvent) {
       title={castaway ? <>{text} <CastawayLink {...castaway} /></> : text}
       rightText={points === 0 ? <span className="castaway-zero-points">0</span> : points && formatPoints(points)}
     />
-  );
-}
-
-function CastawayLink({ id, name, eliminated }: CastawayRef) {
-  return (
-    <CardHeaderLink muted={eliminated} onClick={() => { window.location.hash = getCastawayHref(id); }}>
-      {name}
-    </CardHeaderLink>
   );
 }
