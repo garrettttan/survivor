@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { fetchCastaway, type CastawayResponse } from '../../api/castaway';
+import { fetchCastaway, type CastawayAdvantage, type CastawayResponse } from '../../api/castaway';
 import { TeamName } from '../../components/team-name/TeamName';
-import { Button, PointsHeader } from '../../components/ui';
+import { Button, Card, CardRow, PointsHeader } from '../../components/ui';
 import { getTeamColors } from '../../team-colors';
 import './CastawayPage.css';
 
@@ -33,7 +33,30 @@ export function CastawayPage({ castawayId }: CastawayPageProps) {
         <Button variant="ground" icon="arrow-left" aria-label="Back" onClick={() => window.history.back()} />
         {castaway ? <CastawayHeader castaway={castaway} /> : <h1 className="castaway-not-found">Castaway not found</h1>}
       </header>
+      {castaway && castaway.advantages.length > 0 && (
+        <section aria-labelledby="advantages-heading" className="page-section">
+          <h2 id="advantages-heading" className="page-section-heading">Advantages</h2>
+          <Card>
+            {castaway.advantages.map((advantage, i) => (
+              <AdvantageRow key={i} {...advantage} />   // by index because they can have two of the same advantage
+            ))}
+          </Card>
+        </section>
+      )}
     </main>
+  );
+}
+
+function AdvantageRow({ textBefore, name, textAfter, held }: CastawayAdvantage) {
+  const nameWithIcon = `◆ ${name}`;
+  return (
+    <CardRow
+      title={
+        <span className="castaway-advantage">
+          {textBefore} {held ? <strong>{nameWithIcon}</strong> : nameWithIcon} {textAfter}
+        </span>
+      }
+    />
   );
 }
 

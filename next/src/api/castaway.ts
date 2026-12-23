@@ -1,3 +1,14 @@
+/** A sentence such as "Holding ◆ Idol since episode 3", split around the name so the name can be styled. */
+export interface CastawayAdvantage {
+  /** Such as "Holding" or "Used". */
+  textBefore: string;
+  name: string;
+  /** Such as "since episode 3". */
+  textAfter: string;
+  /** Whether they still have it. */
+  held: boolean;
+}
+
 export interface CastawayResponse {
   id: number;
   name: string;
@@ -8,6 +19,7 @@ export interface CastawayResponse {
   /** Every team in the season, because a team's color depends on the others. */
   allTeamIds: number[];
   points: number;
+  advantages: CastawayAdvantage[];
 }
 
 const ALL_TEAM_IDS = [1, 2, 3, 4, 5, 6, 7];
@@ -21,6 +33,10 @@ const MOCK_CASTAWAYS: CastawayResponse[] = [
     teamName: 'Amie',
     allTeamIds: ALL_TEAM_IDS,
     points: 26,
+    advantages: [
+      { textBefore: 'Holding', name: 'Idol', textAfter: 'since episode 3', held: true },
+      { textBefore: 'Used', name: 'Extra vote', textAfter: 'in episode 6', held: false },
+    ],
   },
   {
     id: 105,
@@ -30,6 +46,7 @@ const MOCK_CASTAWAYS: CastawayResponse[] = [
     teamName: 'Amie',
     allTeamIds: ALL_TEAM_IDS,
     points: 14,
+    advantages: [],
   },
 ];
 
