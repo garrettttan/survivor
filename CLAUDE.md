@@ -16,3 +16,8 @@ I review code more or less line by line, and I also ask you to review code I wro
 
 ## TODOs
 - Add a loading state for the scoring sheet (`ScoringSheet`).
+- Make the team sheet open on the castaway page
+
+
+
+
