@@ -18,6 +18,7 @@ import {
   ExpandableCardHeader,
   TitleHeader,
 } from '../../components/ui';
+import { formatPoints } from '../../format-points';
 import { getCastawayHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
 import './CastawayPage.css';
@@ -118,7 +119,7 @@ function EventRow({ text, castaway, points }: CastawayEvent) {
   return (
     <CardRow
       title={castaway ? <>{text} <CastawayLink {...castaway} /></> : text}
-      rightText={points === 0 ? <span className="castaway-zero-points">0</span> : formatPoints(points)}
+      rightText={points === 0 ? <span className="castaway-zero-points">0</span> : points && formatPoints(points)}
     />
   );
 }
@@ -129,9 +130,4 @@ function CastawayLink({ id, name, eliminated }: CastawayRef) {
       {name}
     </CardHeaderLink>
   );
-}
-
-function formatPoints(points?: number): string | undefined {
-  if (points === undefined) return undefined;
-  return points > 0 ? `+${points}` : `${points}`;
 }
