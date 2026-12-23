@@ -2,7 +2,7 @@
   "name": "survivor",
   "private": true,
   "type": "module",
-  "workspaces": ["server"],
+  "workspaces": ["server", "shared"],
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

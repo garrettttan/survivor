@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { fetchHome, type HomeResponse, type TeamStanding } from '../../api/home';
+import type { HomeResponse, TeamStanding } from 'shared/home';
+import { fetchHome } from '../../api/home';
 import { fetchScoring, type ScoringCategory } from '../../api/scoring';
 import { getDefaultSort, sortCastaways } from '../../castaway-sort';
 import { CastawaySortSheet } from '../../components/castaway-sort-sheet/CastawaySortSheet';
