@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { fetchHome, type HomeResponse, type TeamStanding } from '../../api/home';
 import { fetchScoring, type ScoringCategory } from '../../api/scoring';
+import { getDefaultSort, sortCastaways } from '../../castaway-sort';
+import { CastawaySortSheet } from '../../components/castaway-sort-sheet/CastawaySortSheet';
 import { CastawaysTable } from '../../components/castaways-table/CastawaysTable';
 import { EpisodeList } from '../../components/episode-list/EpisodeList';
 import { ScoringSheet } from '../../components/scoring-sheet/ScoringSheet';
@@ -32,6 +34,8 @@ function toStandingsTableRows(standings: TeamStanding[], teamColors: Record<numb
 export function HomePage() {
   const [chartMetric, setChartMetric] = useState<'points' | 'rank'>('points');
   const [castawayFilter, setCastawayFilter] = useState<'everyone' | 'still-in'>('everyone');
+  const [castawaySort, setCastawaySort] = useState(getDefaultSort('points'));
+  const [sortOpen, setSortOpen] = useState(false);
   const [homeData, setHomeData] = useState<HomeResponse>();
   const [scoring, setScoring] = useState<ScoringCategory[]>();
   const [scoringOpen, setScoringOpen] = useState(false);
@@ -70,7 +74,10 @@ export function HomePage() {
 
   const teamColors = getTeamColors(homeData.standings.map(({ id }) => id));
 
-  const castaways = homeData.castaways.filter(({ eliminated }) => castawayFilter === 'everyone' || !eliminated);
+  const castaways = sortCastaways(
+    homeData.castaways.filter(({ eliminated }) => castawayFilter === 'everyone' || !eliminated),
+    castawaySort,
+  );
 
   const openTeam = homeData.standings.find(({ id }) => getTeamHref(id) === hash);
 
@@ -120,8 +127,7 @@ export function HomePage() {
             value={castawayFilter}
             onChange={setCastawayFilter}
           />
-          {/* Does nothing until the sort options are built */}
-          <Button variant="ground" icon="sort" aria-label="Sort castaways" />
+          <Button variant="ground" icon="sort" aria-label="Sort castaways" onClick={() => setSortOpen(true)} />
         </div>
         <CastawaysTable
           castaways={castaways.map(({ teamName, ...rest }) => ({
@@ -137,6 +143,9 @@ export function HomePage() {
         {/* Does nothing until the season picker is built */}
         <Button variant="ground" label={`Season ${homeData.seasonNumber}`} icon="chevron-down" />
       </footer>
+      {sortOpen && (
+        <CastawaySortSheet sort={castawaySort} onChange={setCastawaySort} onClose={() => setSortOpen(false)} />
+      )}
       {scoringOpen && scoring && <ScoringSheet categories={scoring} onClose={() => setScoringOpen(false)} />}
       {openTeam && (
         <TeamSheet
