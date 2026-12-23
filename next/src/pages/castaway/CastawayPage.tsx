@@ -47,11 +47,17 @@ export function CastawayPage({ castawayId }: CastawayPageProps) {
   );
 }
 
-function AdvantageRow({ name, sinceEpisode, usedInEpisode }: CastawayAdvantage) {
-  const text = usedInEpisode === undefined
-    ? <>Holding <strong>◆ {name}</strong> since episode {sinceEpisode}</>
-    : <>Used ◆ {name} in episode {usedInEpisode}</>;
-  return <CardRow title={<span className="castaway-advantage">{text}</span>} />;
+function AdvantageRow({ textBefore, name, textAfter, held }: CastawayAdvantage) {
+  const nameWithIcon = `◆ ${name}`;
+  return (
+    <CardRow
+      title={
+        <span className="castaway-advantage">
+          {textBefore} {held ? <strong>{nameWithIcon}</strong> : nameWithIcon} {textAfter}
+        </span>
+      }
+    />
+  );
 }
 
 function CastawayHeader({ castaway }: { castaway: CastawayResponse }) {
