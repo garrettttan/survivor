@@ -1,0 +1,70 @@
+.castaway-sort-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.castaway-sort-title {
+  margin: 0;
+  font: var(--type-display);
+}
+
+.castaway-sort-heading {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-text-muted);
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+.castaway-sort-field {
+  position: relative;   /* keeps the hidden radio inside its row, so focusing it can't scroll the sheet */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-height: calc(var(--space-section) + var(--space-lg));   /* 52px */
+  padding: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+  font-weight: var(--weight-label);
+  cursor: pointer;
+  transition: background-color var(--duration-state) var(--ease-state);
+}
+
+.castaway-sort-field:last-child {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.castaway-sort-field:hover,
+.castaway-sort-field:has(:checked) {
+  background-color: var(--color-surface-sunken);
+}
+
+.castaway-sort-field:has(:focus-visible) {
+  outline: 2px solid var(--color-action);
+  outline-offset: -2px;
+}
+
+/* Not display: none, which would take the radio away from the keyboard and screen readers */
+.castaway-sort-field input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.castaway-sort-check {
+  width: var(--leading-label);
+  height: var(--leading-label);
+  color: var(--color-action);
+}
+
+.castaway-sort-orders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+}
+
+/* Fills its half of the row instead of being an icon-sized circle */
+.castaway-sort-orders .button {
+  width: 100%;
+  border-radius: var(--radius-card);
+}
