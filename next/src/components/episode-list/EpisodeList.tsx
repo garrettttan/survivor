@@ -7,6 +7,7 @@ export interface EpisodeListItem {
     number: number;
     title: string;
     events: string[];
+    href: string;
 }
 
 export interface EpisodeListProps {
@@ -20,7 +21,7 @@ export function EpisodeList({ episodes }: EpisodeListProps) {
             key={episode.id}
             title={`${episode.number}. ${episode.title}`}
             subtitle={episode.events.join(' · ')}
-            onClick={() => { }}   // nothing to open until the episode view is built
+            onClick={() => { window.location.hash = episode.href; }}
         />
     ));
     const hiddenRows = rows.slice(COLLAPSED_EPISODE_COUNT);

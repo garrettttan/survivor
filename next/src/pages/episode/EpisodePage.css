@@ -1,0 +1,27 @@
+.episode-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* Keeps the round Back button from stretching across the header */
+.episode-header .button {
+  align-self: flex-start;
+}
+
+.episode-not-found {
+  margin: 0;
+  font: var(--type-display);
+}
+
+.episode-date {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--space-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.episode-month-and-day {
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
