@@ -23,3 +23,7 @@
   color: var(--color-text);
   font-weight: var(--weight-label);
 }
+
+.castaway-zero-points {
+  color: var(--color-text-muted);
+}
