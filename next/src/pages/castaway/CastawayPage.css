@@ -1,0 +1,15 @@
+.castaway-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* Keeps the round Back button from stretching across the header */
+.castaway-header .button {
+  align-self: flex-start;
+}
+
+.castaway-not-found {
+  margin: 0;
+  font: var(--type-display);
+}

@@ -1,0 +1,49 @@
+import { useEffect, useState } from 'react';
+import { fetchCastaway, type CastawayResponse } from '../../api/castaway';
+import { TeamName } from '../../components/team-name/TeamName';
+import { Button, PointsHeader } from '../../components/ui';
+import { getTeamColors } from '../../team-colors';
+import './CastawayPage.css';
+
+export interface CastawayPageProps {
+  castawayId: number;
+}
+
+export function CastawayPage({ castawayId }: CastawayPageProps) {
+  // Undefined while loading, null when there is no such castaway
+  const [castaway, setCastaway] = useState<CastawayResponse | null>();
+
+  useEffect(() => {
+    // A hash change keeps the old scroll position, which would open this page partway down
+    window.scrollTo(0, 0);
+    fetchCastaway(castawayId).then(setCastaway);
+  }, [castawayId]);
+
+  if (castaway === undefined) {
+    return (
+      <main className="page">
+        <h1>Loading</h1>
+      </main>
+    );
+  }
+
+  return (
+    <main className="page">
+      <header className="castaway-header">
+        <Button variant="ground" icon="arrow-left" aria-label="Back" onClick={() => window.history.back()} />
+        {castaway ? <CastawayHeader castaway={castaway} /> : <h1 className="castaway-not-found">Castaway not found</h1>}
+      </header>
+    </main>
+  );
+}
+
+function CastawayHeader({ castaway }: { castaway: CastawayResponse }) {
+  const { name, placement, teamId, teamName, allTeamIds, points } = castaway;
+  const caption = (
+    <>
+      {placement && `${placement} · `}Drafted by{' '}
+      <TeamName name={teamName} color={getTeamColors(allTeamIds)[teamId]} />
+    </>
+  );
+  return <PointsHeader title={name} caption={caption} points={points} onGround />;
+}
