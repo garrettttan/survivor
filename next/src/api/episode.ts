@@ -25,6 +25,10 @@ export interface EpisodeResponse {
   teams: { id: number; name: string; points: number }[];
   /** In the order they happened. */
   eventGroups: EpisodeEventGroup[];
+  /** Left out for the first episode. */
+  previousEpisodeId?: number;
+  /** Left out for the latest episode. */
+  nextEpisodeId?: number;
 }
 
 // IDs match fetchCastaway's
@@ -80,5 +84,7 @@ export async function fetchEpisode(id: number): Promise<EpisodeResponse | null> 
     teams: chart
       .map(({ teamId, teamName, episodePoints }) => ({ id: teamId, name: teamName, points: episodePoints[number - 1] }))
       .sort((a, b) => b.points - a.points),
+    previousEpisodeId: episodes.find(e => e.number === number - 1)?.id,
+    nextEpisodeId: episodes.find(e => e.number === number + 1)?.id,
   };
 }
