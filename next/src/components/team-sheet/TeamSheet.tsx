@@ -1,5 +1,5 @@
 import { ordinal } from '../../ordinal';
-import { BarChart, BottomSheet, ClickableCardRow } from '../ui';
+import { BarChart, BottomSheet, ClickableCardRow, PointsHeader } from '../ui';
 import { TeamName, type TeamNameProps } from '../team-name/TeamName';
 import '../castaways-table/CastawaysTable.css';   // for the castaway-eliminated classes
 import './TeamSheet.css';
@@ -33,28 +33,19 @@ export function TeamSheet({ teamName, rank, points, roster, winnerPick, episodeP
   return (
     <BottomSheet aria-label={teamName.name} closeLabel="Close team sheet" onClose={onClose}>
       <div className="team-sheet">
-        <header className="team-sheet-header">
-          <div>
-            <h2 className="team-sheet-title"><TeamName {...teamName} /></h2>
-            <div className="team-sheet-caption">{ordinal(rank)} place</div>
-          </div>
-          <div className="team-sheet-total">
-            <div className="team-sheet-points">{points}</div>
-            <div className="team-sheet-caption">points</div>
-          </div>
-        </header>
+        <PointsHeader title={<TeamName {...teamName} />} caption={`${ordinal(rank)} place`} points={points} />
         <section aria-labelledby="team-roster-heading">
-          <h3 id="team-roster-heading" className="team-sheet-heading">Roster</h3>
+          <h2 id="team-roster-heading" className="team-sheet-heading">Roster</h2>
           {sortedRoster.map(castaway => <CastawayRow key={castaway.id} castaway={castaway} showPoints />)}
         </section>
         {winnerPick && (
           <section aria-labelledby="team-winner-pick-heading">
-            <h3 id="team-winner-pick-heading" className="team-sheet-heading">Winner pick</h3>
+            <h2 id="team-winner-pick-heading" className="team-sheet-heading">Winner pick</h2>
             <CastawayRow castaway={winnerPick} showPoints={false} />
           </section>
         )}
         <section aria-labelledby="team-episode-points-heading">
-          <h3 id="team-episode-points-heading" className="team-sheet-heading">Points each episode</h3>
+          <h2 id="team-episode-points-heading" className="team-sheet-heading">Points each episode</h2>
           <BarChart
             aria-label="Points each episode"
             color={teamName.color}

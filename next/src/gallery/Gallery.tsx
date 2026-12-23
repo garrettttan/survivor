@@ -12,6 +12,7 @@ import {
   ExpandableCard,
   ExpandableCardHeader,
   ExpandableCardRow,
+  PointsHeader,
   Switcher,
   type ButtonProps,
 } from '../components/ui';
@@ -357,6 +358,22 @@ export function Gallery() {
       </GallerySection>
       <GallerySection name="BottomSheet">
         <BottomSheetExample />
+      </GallerySection>
+      <GallerySection name="PointsHeader">
+        <div style={{ width: '100%', maxWidth: 390, padding: 'var(--space-md)', background: 'var(--color-surface)' }}>
+          <PointsHeader title="Amie" caption="1st place" points={79} />
+        </div>
+        <div
+          style={{
+            width: '100%',
+            maxWidth: 390,
+            padding: 'var(--space-md)',
+            background: 'var(--color-bg-primary)',
+            color: 'var(--color-text-on-bg)',
+          }}
+        >
+          <PointsHeader title="Theo Park" caption="7th out" points={14} onGround />
+        </div>
       </GallerySection>
       <GallerySection name="Switcher">
         <SwitcherExamples />
