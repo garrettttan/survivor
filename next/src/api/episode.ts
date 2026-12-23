@@ -1,0 +1,25 @@
+import { fetchHome } from './home';
+
+export interface EpisodeResponse {
+  id: number;
+  number: number;
+  title: string;
+  /** "YYYY-MM-DD" */
+  airDate: string;
+}
+
+// Mocked until there's a backend to call, like fetchHome. Built on its data so the two pages agree. Null when there
+// is no such episode.
+export async function fetchEpisode(id: number): Promise<EpisodeResponse | null> {
+  const { episodes } = await fetchHome();
+  const episode = episodes.find(e => e.id === id);
+  if (!episode) return null;
+
+  const { number, title } = episode;
+  return {
+    id,
+    number,
+    title,
+    airDate: new Date(Date.UTC(2026, 8, 25 + 7 * (number - 1))).toISOString().slice(0, 10),   // weekly from Sep 25
+  };
+}

@@ -1,0 +1,48 @@
+import { useEffect, useState } from 'react';
+import { fetchEpisode, type EpisodeResponse } from '../../api/episode';
+import { Button, TitleHeader } from '../../components/ui';
+import './EpisodePage.css';
+
+export interface EpisodePageProps {
+  episodeId: number;
+}
+
+export function EpisodePage({ episodeId }: EpisodePageProps) {
+  // Undefined while loading, null when there is no such episode
+  const [episode, setEpisode] = useState<EpisodeResponse | null>();
+
+  useEffect(() => {
+    // A hash change keeps the old scroll position, which would open this page partway down
+    window.scrollTo(0, 0);
+    fetchEpisode(episodeId).then(setEpisode);
+  }, [episodeId]);
+
+  if (episode === undefined) {
+    return (
+      <main className="page">
+        <h1>Loading</h1>
+      </main>
+    );
+  }
+
+  return (
+    <main className="page">
+      <header className="episode-header">
+        <Button variant="ground" icon="arrow-left" aria-label="Back" onClick={() => window.history.back()} />
+        {episode ? <EpisodeHeader {...episode} /> : <h1 className="episode-not-found">Episode not found</h1>}
+      </header>
+    </main>
+  );
+}
+
+function EpisodeHeader({ number, title, airDate }: EpisodeResponse) {
+  // A date-only string parses as midnight UTC, which is the day before in US time zones
+  const monthAndDay = new Date(airDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const date = (
+    <time dateTime={airDate} className="episode-date">
+      <span className="episode-month-and-day">{monthAndDay}</span>
+      {airDate.slice(0, 4)}
+    </time>
+  );
+  return <TitleHeader title={`Episode ${number}`} caption={title} rightCaption={date} onGround />;
+}

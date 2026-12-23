@@ -10,7 +10,7 @@ import { SeasonChart } from '../../components/season-chart/SeasonChart';
 import { StandingsTable, type StandingsTableRow } from '../../components/standings-table/StandingsTable';
 import { TeamSheet } from '../../components/team-sheet/TeamSheet';
 import { Button, Switcher } from '../../components/ui';
-import { getCastawayHref, getTeamHref } from '../../routes';
+import { getCastawayHref, getEpisodeHref, getTeamHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
 import './HomePage.css';
 
@@ -95,7 +95,7 @@ export function HomePage() {
       </section>
       <section aria-labelledby="episodes-heading" className="page-section">
         <h2 id="episodes-heading" className="page-section-heading">Episodes</h2>
-        <EpisodeList episodes={homeData.episodes} />
+        <EpisodeList episodes={homeData.episodes.map(episode => ({ ...episode, href: getEpisodeHref(episode.id) }))} />
       </section>
       <section aria-labelledby="season-progress-heading" className="page-section">
         <h2 id="season-progress-heading" className="page-section-heading">Season progress</h2>
