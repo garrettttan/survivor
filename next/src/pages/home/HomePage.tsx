@@ -8,14 +8,11 @@ import { SeasonChart } from '../../components/season-chart/SeasonChart';
 import { StandingsTable, type StandingsTableRow } from '../../components/standings-table/StandingsTable';
 import { TeamSheet } from '../../components/team-sheet/TeamSheet';
 import { Button, Switcher } from '../../components/ui';
+import { getCastawayHref, getTeamHref } from '../../routes';
+import { getTeamColors } from '../../team-colors';
 import './HomePage.css';
 
 const COLLAPSED_CASTAWAY_COUNT = 5;
-const TEAM_COLOR_COUNT = 10;   // --color-player-1 to --color-player-10
-
-function teamHref(teamId: number): string {
-  return `#team-${teamId}`;
-}
 
 // Points scored in each episode to the running total after each one
 function toRunningTotals(episodePoints: number[]): number[] {
@@ -28,7 +25,7 @@ function toStandingsTableRows(standings: TeamStanding[], teamColors: Record<numb
     ...rest,
     id,
     teamName: { name, color: teamColors[id] },
-    href: teamHref(id),
+    href: getTeamHref(id),
   }));
 }
 
@@ -71,16 +68,11 @@ export function HomePage() {
     );
   }
 
-  // Colors go out in ID order, not by rank, so a team keeps its color as the standings change
-  const teamColors: Record<number, string> = {};
-  const teamIds = homeData.standings.map(({ id }) => id).sort((a, b) => a - b);
-  teamIds.forEach((id, index) => {
-    teamColors[id] = `var(--color-player-${(index % TEAM_COLOR_COUNT) + 1})`;
-  });
+  const teamColors = getTeamColors(homeData.standings.map(({ id }) => id));
 
   const castaways = homeData.castaways.filter(({ eliminated }) => castawayFilter === 'everyone' || !eliminated);
 
-  const openTeam = homeData.standings.find(({ id }) => teamHref(id) === hash);
+  const openTeam = homeData.standings.find(({ id }) => getTeamHref(id) === hash);
 
   // Written inline because Vite only bundles the logos if it can see the path pattern inside new URL()
   const logoUrl = new URL(`../../../../logos/${homeData.seasonNumber}.png`, import.meta.url).href;
@@ -135,7 +127,7 @@ export function HomePage() {
           castaways={castaways.map(({ teamName, ...rest }) => ({
             ...rest,
             teamName: { name: teamName, color: teamColors[rest.teamId] },
-            href: `#castaway-${rest.id}`,
+            href: getCastawayHref(rest.id),
           }))}
           collapsedCount={COLLAPSED_CASTAWAY_COUNT}
         />
