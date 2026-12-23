@@ -4,7 +4,7 @@ import { CastawayLink } from '../../components/castaway-link/CastawayLink';
 import { TeamName } from '../../components/team-name/TeamName';
 import { Button, Card, CardHeader, CardRow, ClickableCardRow, TitleHeader } from '../../components/ui';
 import { formatPoints } from '../../format-points';
-import { getTeamHref } from '../../routes';
+import { getEpisodeHref, getTeamHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
 import './EpisodePage.css';
 
@@ -54,7 +54,7 @@ function EpisodeHeader({ number, title, airDate }: EpisodeResponse) {
 }
 
 function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
-  const { headlines, teams, eventGroups } = episode;
+  const { headlines, teams, eventGroups, previousEpisodeId, nextEpisodeId } = episode;
   const teamColors = getTeamColors(teams.map(({ id }) => id));
 
   return (
@@ -86,6 +86,10 @@ function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
           ))}
         </section>
       )}
+      <nav aria-label="Episode navigation" className="episode-nav">
+        <EpisodeNavButton label="Previous episode" icon="arrow-left" episodeId={previousEpisodeId} />
+        <EpisodeNavButton label="Next episode" icon="arrow-right" episodeId={nextEpisodeId} />
+      </nav>
     </>
   );
 }
@@ -108,6 +112,25 @@ function VotesRow({ target, voters, pointsEach }: Extract<EpisodeEvent, { type: 
         </span>
       }
       rightText={<>{formatPoints(pointsEach)} <span className="episode-points-each">ea</span></>}
+    />
+  );
+}
+
+interface EpisodeNavButtonProps {
+  label: string;
+  icon: 'arrow-left' | 'arrow-right';
+  /** Without one, the button is disabled. */
+  episodeId?: number;
+}
+
+function EpisodeNavButton({ label, icon, episodeId }: EpisodeNavButtonProps) {
+  return (
+    <Button
+      variant="ground"
+      label={label}
+      icon={icon}
+      disabled={episodeId === undefined}
+      onClick={() => { if (episodeId !== undefined) window.location.hash = getEpisodeHref(episodeId); }}
     />
   );
 }

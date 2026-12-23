@@ -48,3 +48,20 @@
   font: var(--type-label-sm);
   letter-spacing: var(--tracking-label-sm);
 }
+
+.episode-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+  padding-block: var(--space-sm) var(--space-md);
+}
+
+.episode-nav .button {
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+/* Puts the arrow after "Next episode" */
+.episode-nav .button:last-child {
+  flex-direction: row-reverse;
+}
