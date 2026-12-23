@@ -16,7 +16,7 @@ import {
   CardRow,
   CardRowGroup,
   ExpandableCardHeader,
-  PointsHeader,
+  TitleHeader,
 } from '../../components/ui';
 import { getCastawayHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
@@ -91,7 +91,7 @@ function CastawayHeader({ castaway }: { castaway: CastawayResponse }) {
       <TeamName name={teamName} color={getTeamColors(allTeamIds)[teamId]} />
     </>
   );
-  return <PointsHeader title={name} caption={caption} points={points} onGround />;
+  return <TitleHeader title={name} caption={caption} rightText={points} rightCaption="points" onGround />;
 }
 
 function TribeStintCard({ stint }: { stint: TribeStint }) {
