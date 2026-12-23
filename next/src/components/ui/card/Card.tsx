@@ -83,7 +83,7 @@ export function CardRowGroup({ eyebrow, children }: CardRowGroupProps) {
 
 export interface CardRowProps {
   title: ReactNode;
-  subtitle?: string;
+  subtitle?: ReactNode;
   rightText?: ReactNode;
 }
 

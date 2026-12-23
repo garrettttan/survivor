@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { fetchEpisode, type EpisodeResponse } from '../../api/episode';
+import { fetchEpisode, type EpisodeEvent, type EpisodeResponse } from '../../api/episode';
+import { CastawayLink } from '../../components/castaway-link/CastawayLink';
 import { TeamName } from '../../components/team-name/TeamName';
-import { Button, Card, CardRow, ClickableCardRow, TitleHeader } from '../../components/ui';
+import { Button, Card, CardHeader, CardRow, ClickableCardRow, TitleHeader } from '../../components/ui';
 import { formatPoints } from '../../format-points';
 import { getTeamHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
@@ -53,7 +54,7 @@ function EpisodeHeader({ number, title, airDate }: EpisodeResponse) {
 }
 
 function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
-  const { headlines, teams } = episode;
+  const { headlines, teams, eventGroups } = episode;
   const teamColors = getTeamColors(teams.map(({ id }) => id));
 
   return (
@@ -74,6 +75,39 @@ function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
           ))}
         </Card>
       </section>
+      {eventGroups.length > 0 && (
+        <section aria-labelledby="what-happened-heading" className="page-section">
+          <h2 id="what-happened-heading" className="page-section-heading">What happened</h2>
+          {eventGroups.map(({ label, events }, i) => (
+            <Card key={i}>
+              <CardHeader>{label}</CardHeader>
+              {events.map((event, j) => <EventRow key={j} event={event} />)}
+            </Card>
+          ))}
+        </section>
+      )}
     </>
+  );
+}
+
+function EventRow({ event }: { event: EpisodeEvent }) {
+  return <div className="episode-event">{event.type === 'votes' ? <VotesRow {...event} /> : <OutcomeRow {...event} />}</div>;
+}
+
+function OutcomeRow({ text, castaway, points }: Extract<EpisodeEvent, { type: 'outcome' }>) {
+  return <CardRow title={<>{text} · <CastawayLink {...castaway} /></>} rightText={formatPoints(points)} />;
+}
+
+function VotesRow({ target, voters, pointsEach }: Extract<EpisodeEvent, { type: 'votes' }>) {
+  return (
+    <CardRow
+      title={<>{voters.length} {voters.length === 1 ? 'vote' : 'votes'} for <CastawayLink {...target} /></>}
+      subtitle={
+        <span className="episode-voters">
+          {voters.map(voter => <CastawayLink key={voter.id} {...voter} />)}
+        </span>
+      }
+      rightText={<>{formatPoints(pointsEach)} <span className="episode-points-each">ea</span></>}
+    />
   );
 }
