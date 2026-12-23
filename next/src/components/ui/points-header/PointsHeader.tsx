@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import './PointsHeader.css';
+import { TitleHeader } from '../title-header/TitleHeader';
 
 export interface PointsHeaderProps {
   title: ReactNode;
@@ -11,17 +11,6 @@ export interface PointsHeaderProps {
 }
 
 // The top of a page or sheet about one team or castaway: who it is on the left, their point total on the right.
-export function PointsHeader({ title, caption, points, onGround = false }: PointsHeaderProps) {
-  return (
-    <div className={`points-header ${onGround ? 'points-header-on-ground' : ''}`}>
-      <div>
-        <h1 className="points-header-title">{title}</h1>
-        <div className="points-header-caption">{caption}</div>
-      </div>
-      <div className="points-header-total">
-        <div className="points-header-points">{points}</div>
-        <div className="points-header-caption">points</div>
-      </div>
-    </div>
-  );
+export function PointsHeader({ points, ...rest }: PointsHeaderProps) {
+  return <TitleHeader {...rest} rightText={points} rightCaption="points" />;
 }
