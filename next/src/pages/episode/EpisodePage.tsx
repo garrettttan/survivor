@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchEpisode, type EpisodeResponse } from '../../api/episode';
-import { Button, TitleHeader } from '../../components/ui';
+import { Button, Card, CardRow, TitleHeader } from '../../components/ui';
 import './EpisodePage.css';
 
 export interface EpisodePageProps {
@@ -31,6 +31,7 @@ export function EpisodePage({ episodeId }: EpisodePageProps) {
         <Button variant="ground" icon="arrow-left" aria-label="Back" onClick={() => window.history.back()} />
         {episode ? <EpisodeHeader {...episode} /> : <h1 className="episode-not-found">Episode not found</h1>}
       </header>
+      {episode && <EpisodeContent episode={episode} />}
     </main>
   );
 }
@@ -45,4 +46,12 @@ function EpisodeHeader({ number, title, airDate }: EpisodeResponse) {
     </time>
   );
   return <TitleHeader title={`Episode ${number}`} caption={title} rightCaption={date} onGround />;
+}
+
+function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
+  return (
+    <Card>
+      {episode.headlines.map(headline => <CardRow key={headline} title={headline} />)}
+    </Card>
+  );
 }
