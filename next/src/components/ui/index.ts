@@ -34,7 +34,5 @@ export { BarChart } from './bar-chart/BarChart';
 export type { BarChartBar, BarChartProps } from './bar-chart/BarChart';
 export { BottomSheet } from './bottom-sheet/BottomSheet';
 export type { BottomSheetProps } from './bottom-sheet/BottomSheet';
-export { PointsHeader } from './points-header/PointsHeader';
-export type { PointsHeaderProps } from './points-header/PointsHeader';
 export { TitleHeader } from './title-header/TitleHeader';
 export type { TitleHeaderProps } from './title-header/TitleHeader';

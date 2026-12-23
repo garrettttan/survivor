@@ -12,8 +12,8 @@ import {
   ExpandableCard,
   ExpandableCardHeader,
   ExpandableCardRow,
-  PointsHeader,
   Switcher,
+  TitleHeader,
   type ButtonProps,
 } from '../components/ui';
 import { CastawaysTable, type CastawayStanding } from '../components/castaways-table/CastawaysTable';
@@ -359,9 +359,9 @@ export function Gallery() {
       <GallerySection name="BottomSheet">
         <BottomSheetExample />
       </GallerySection>
-      <GallerySection name="PointsHeader">
+      <GallerySection name="TitleHeader">
         <div style={{ width: '100%', maxWidth: 390, padding: 'var(--space-md)', background: 'var(--color-surface)' }}>
-          <PointsHeader title="Amie" caption="1st place" points={79} />
+          <TitleHeader title="Amie" caption="1st place" rightText={79} rightCaption="points" />
         </div>
         <div
           style={{
@@ -372,7 +372,7 @@ export function Gallery() {
             color: 'var(--color-text-on-bg)',
           }}
         >
-          <PointsHeader title="Theo Park" caption="7th out" points={14} onGround />
+          <TitleHeader title="Theo Park" caption="7th out" rightText={14} rightCaption="points" onGround />
         </div>
       </GallerySection>
       <GallerySection name="Switcher">

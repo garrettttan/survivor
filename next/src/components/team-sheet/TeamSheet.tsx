@@ -1,5 +1,5 @@
 import { ordinal } from '../../ordinal';
-import { BarChart, BottomSheet, ClickableCardRow, PointsHeader } from '../ui';
+import { BarChart, BottomSheet, ClickableCardRow, TitleHeader } from '../ui';
 import { TeamName, type TeamNameProps } from '../team-name/TeamName';
 import '../castaways-table/CastawaysTable.css';   // for the castaway-eliminated classes
 import './TeamSheet.css';
@@ -33,7 +33,12 @@ export function TeamSheet({ teamName, rank, points, roster, winnerPick, episodeP
   return (
     <BottomSheet aria-label={teamName.name} closeLabel="Close team sheet" onClose={onClose}>
       <div className="team-sheet">
-        <PointsHeader title={<TeamName {...teamName} />} caption={`${ordinal(rank)} place`} points={points} />
+        <TitleHeader
+          title={<TeamName {...teamName} />}
+          caption={`${ordinal(rank)} place`}
+          rightText={points}
+          rightCaption="points"
+        />
         <section aria-labelledby="team-roster-heading">
           <h2 id="team-roster-heading" className="team-sheet-heading">Roster</h2>
           {sortedRoster.map(castaway => <CastawayRow key={castaway.id} castaway={castaway} showPoints />)}
