@@ -1,5 +1,5 @@
-export { Button } from './button/Button';
-export type { ButtonProps } from './button/Button';
+export { Button, ButtonLink } from './button/Button';
+export type { ButtonLinkProps, ButtonProps } from './button/Button';
 export { Icon } from './icon/Icon';
 export type { IconName } from './icon/Icon';
 export {

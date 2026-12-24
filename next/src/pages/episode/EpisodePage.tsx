@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
 import type { EpisodeEvent, EpisodeResponse } from 'shared/episode';
 import { fetchEpisode } from '../../api/episode';
 import { CastawayLink } from '../../components/castaway-link/CastawayLink';
 import { TeamName } from '../../components/team-name/TeamName';
-import { Button, Card, CardHeader, CardRow, ClickableCardRow, TitleHeader } from '../../components/ui';
+import { Button, ButtonLink, Card, CardHeader, CardRow, ClickableCardRow, TitleHeader } from '../../components/ui';
 import { formatPoints } from '../../format-points';
 import { getEpisodeHref, getTeamHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
@@ -56,7 +55,6 @@ function EpisodeHeader({ number, title, airDate }: EpisodeResponse) {
 }
 
 function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
-  const navigate = useNavigate();
   const { headlines, teams, eventGroups, previousEpisodeId, nextEpisodeId } = episode;
   const teamColors = getTeamColors(teams.map(({ id }) => id));
 
@@ -73,7 +71,7 @@ function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
               key={id}
               title={<TeamName name={name} color={teamColors[id]} />}
               rightText={formatPoints(points)}
-              onClick={() => navigate(getTeamHref(id))}
+              href={getTeamHref(id)}
             />
           ))}
         </Card>
@@ -127,14 +125,6 @@ interface EpisodeNavButtonProps {
 }
 
 function EpisodeNavButton({ label, icon, episodeId }: EpisodeNavButtonProps) {
-  const navigate = useNavigate();
-  return (
-    <Button
-      variant="ground"
-      label={label}
-      icon={icon}
-      disabled={episodeId === undefined}
-      onClick={() => { if (episodeId !== undefined) navigate(getEpisodeHref(episodeId)); }}
-    />
-  );
+  if (episodeId === undefined) return <Button variant="ground" label={label} icon={icon} disabled />;
+  return <ButtonLink variant="ground" label={label} icon={icon} href={getEpisodeHref(episodeId)} />;
 }

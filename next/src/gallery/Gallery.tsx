@@ -3,6 +3,7 @@ import {
   BarChart,
   BottomSheet,
   Button,
+  ButtonLink,
   Card,
   CardHeader,
   CardHeaderLink,
@@ -53,6 +54,7 @@ function ButtonExamples({ variant }: { variant: ButtonProps['variant'] }) {
       <Button variant={variant} icon="close" aria-label="Icon only" />
       <Button variant={variant} icon="chevron-down" label="Icon with text" />
       <Button variant={variant} disabled label="Disabled" />
+      <ButtonLink variant={variant} href="/" label="Link" />
     </div>
   );
 }
@@ -310,11 +312,11 @@ export function Gallery() {
             <CardHeader>Immunity &amp; reward challenge</CardHeader>
             <CardRow title="Won individual immunity" rightText="+4" />
             <CardRow title="Holding Idol" subtitle="Since episode 3" />
-            <ClickableCardRow title="Andrew" rightText="+7" onClick={() => { }} />
+            <ClickableCardRow title="Andrew" rightText="+7" href="/" />
             <ClickableCardRow
               title="7. Heavy Is the Head That Wears the Crown"
               subtitle="Theo Park voted out · Amie scored most"
-              onClick={() => { }}
+              href="/"
             />
             <ExpandableCardRow
               title="Won individual reward"
@@ -333,12 +335,12 @@ export function Gallery() {
               detailsLabel="6 tribemates"
               details={
                 <>
-                  <CardHeaderLink onClick={() => { }}>Priya Das</CardHeaderLink>
-                  <CardHeaderLink onClick={() => { }}>Sam Reyes</CardHeaderLink>
-                  <CardHeaderLink onClick={() => { }}>Rosa Lind</CardHeaderLink>
-                  <CardHeaderLink onClick={() => { }}>Ollie Grant</CardHeaderLink>
-                  <CardHeaderLink onClick={() => { }}>Jun Ito</CardHeaderLink>
-                  <CardHeaderLink onClick={() => { }} muted>Theo Park</CardHeaderLink>
+                  <CardHeaderLink href="/">Priya Das</CardHeaderLink>
+                  <CardHeaderLink href="/">Sam Reyes</CardHeaderLink>
+                  <CardHeaderLink href="/">Rosa Lind</CardHeaderLink>
+                  <CardHeaderLink href="/">Ollie Grant</CardHeaderLink>
+                  <CardHeaderLink href="/">Jun Ito</CardHeaderLink>
+                  <CardHeaderLink href="/" muted>Theo Park</CardHeaderLink>
                 </>
               }
             >
