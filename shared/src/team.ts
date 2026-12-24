@@ -1,11 +1,4 @@
-export interface TeamCastaway {
-  id: number;
-  name: string;
-  /** An advantage held or when they went out, e.g. "◆ Idol" or "6th out". */
-  note?: string;
-  eliminated: boolean;
-  points: number;
-}
+import type { Castaway } from 'shared/home';
 
 export interface TeamResponse {
   id: number;
@@ -15,9 +8,9 @@ export interface TeamResponse {
   rank: number;
   points: number;
   /** In any order. */
-  roster: TeamCastaway[];
+  roster: Castaway[];
   /** The castaway they picked to win, who can be on another team. */
-  winnerPick?: TeamCastaway;
+  winnerPick?: Castaway;
   /** Points scored in each episode, oldest first. Not running totals. */
   episodePoints: number[];
 }
