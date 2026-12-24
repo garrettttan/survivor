@@ -8,7 +8,7 @@ export class SeasonsController {
   constructor(private readonly seasonRepository: SeasonRepository) {}
 
   @Get()
-  getSeasons() {
+  getSeasons(): Promise<{ number: number }[]> {
     return this.seasonRepository.findAll();
   }
 
