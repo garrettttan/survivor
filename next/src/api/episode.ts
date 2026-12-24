@@ -65,7 +65,7 @@ const MOCK_DETAILS: Record<number, Pick<EpisodeResponse, 'headlines' | 'eventGro
   },
 };
 
-// Mocked until there's a backend to call, like fetchHome. Built on its data so the two pages agree. Null when there
+// Mocked until there's a backend to call. Built on fetchHome's data so the two pages agree. Null when there
 // is no such episode.
 export async function fetchEpisode(id: number): Promise<EpisodeResponse | null> {
   const { episodes, chart } = await fetchHome();

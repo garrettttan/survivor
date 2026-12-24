@@ -57,7 +57,7 @@ const MOCK_SCORING: ScoringCategory[] = [
   },
 ];
 
-// Mocked until there's a backend to call, like fetchHome
+// Mocked until there's a backend to call
 export async function fetchScoring(): Promise<ScoringCategory[]> {
   return MOCK_SCORING;
 }
