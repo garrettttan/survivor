@@ -9,6 +9,11 @@
   align-self: flex-start;
 }
 
+/* A link's underline doesn't reach inside an inline-flex child, so the team name needs its own */
+.castaway-header .team-name {
+  text-decoration: underline;
+}
+
 .castaway-not-found {
   margin: 0;
   font: var(--type-display);

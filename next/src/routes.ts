@@ -6,7 +6,13 @@ export function getEpisodeHref(episodeId: number): string {
   return `/episodes/${episodeId}`;
 }
 
-// The home page with the team's sheet open
-export function getTeamHref(teamId: number): string {
-  return `/#team-${teamId}`;
+// The team's sheet, open over the home page or the page at `pageHref`
+export function getTeamHref(teamId: number, pageHref = '/'): string {
+  return `${pageHref}?team=${teamId}`;
+}
+
+// Undefined when the URL has no team's sheet open
+export function getOpenTeamId(searchParams: URLSearchParams): number | undefined {
+  const teamId = searchParams.get('team');
+  return teamId === null ? undefined : Number(teamId);
 }
