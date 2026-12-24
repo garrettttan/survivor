@@ -6,12 +6,10 @@ import type {
   CastawayResponse,
   TribeStint,
 } from 'shared/castaway';
-import type { HomeResponse } from 'shared/home';
 import { fetchCastaway } from '../../api/castaway';
-import { fetchHome } from '../../api/home';
 import { CastawayLink } from '../../components/castaway-link/CastawayLink';
 import { TeamName } from '../../components/team-name/TeamName';
-import { HomeDataTeamSheet } from '../../components/team-sheet/HomeDataTeamSheet';
+import { TeamSheet } from '../../components/team-sheet/TeamSheet';
 import { TribeBadge } from '../../components/tribe-badge/TribeBadge';
 import {
   Button,
@@ -34,22 +32,15 @@ export interface CastawayPageProps {
 export function CastawayPage({ castawayId }: CastawayPageProps) {
   // Undefined while loading, null when there is no such castaway
   const [castaway, setCastaway] = useState<CastawayResponse | null>();
-  const [homeData, setHomeData] = useState<HomeResponse>();
   const { key, pathname } = useLocation();
   const navigate = useNavigate();
   const openTeamId = getOpenTeamId(useSearchParams()[0]);
-  const sheetNeedsData = openTeamId !== undefined && !homeData;
 
   useEffect(() => {
     // Navigating without a reload keeps the old scroll position, which would open this page partway down
     window.scrollTo(0, 0);
     fetchCastaway(castawayId).then(setCastaway);
   }, [castawayId]);
-
-  // The castaway endpoint doesn't have what the team sheet shows, so it comes from the home page's
-  useEffect(() => {
-    if (sheetNeedsData) fetchHome().then(setHomeData);
-  }, [sheetNeedsData]);
 
   const closeTeamSheet = () => {
     // 'default' means the app was opened at this URL, so going back would leave the site
@@ -88,9 +79,8 @@ export function CastawayPage({ castawayId }: CastawayPageProps) {
           {castaway.stints.map(stint => <TribeStintCard key={stint.firstEpisode} stint={stint} />)}
         </section>
       )}
-      {openTeamId !== undefined && homeData && (
-        <HomeDataTeamSheet homeData={homeData} teamId={openTeamId} onClose={closeTeamSheet} />
-      )}
+      {/* The key gives each team a fresh sheet, so one's data doesn't show while the next loads */}
+      {openTeamId !== undefined && <TeamSheet key={openTeamId} teamId={openTeamId} onClose={closeTeamSheet} />}
     </main>
   );
 }

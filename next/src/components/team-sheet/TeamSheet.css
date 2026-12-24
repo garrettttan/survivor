@@ -15,6 +15,11 @@
   height: var(--text-label-sm);
 }
 
+.team-sheet-status {
+  margin: 0;
+  font: var(--type-display);
+}
+
 .team-sheet-heading {
   margin: 0 0 var(--space-xs);
   font: var(--type-title);

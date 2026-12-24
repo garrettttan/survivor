@@ -11,7 +11,7 @@ import { EpisodeList } from '../../components/episode-list/EpisodeList';
 import { ScoringSheet } from '../../components/scoring-sheet/ScoringSheet';
 import { SeasonChart } from '../../components/season-chart/SeasonChart';
 import { StandingsTable, type StandingsTableRow } from '../../components/standings-table/StandingsTable';
-import { HomeDataTeamSheet } from '../../components/team-sheet/HomeDataTeamSheet';
+import { TeamSheet } from '../../components/team-sheet/TeamSheet';
 import { Button, Switcher } from '../../components/ui';
 import { getCastawayHref, getEpisodeHref, getOpenTeamId, getTeamHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
@@ -139,8 +139,8 @@ export function HomePage() {
       )}
       {scoringOpen && scoring && <ScoringSheet categories={scoring} onClose={() => setScoringOpen(false)} />}
       {openTeamId !== undefined && (
-        <HomeDataTeamSheet
-          homeData={homeData}
+        <TeamSheet
+          key={openTeamId}   // a fresh sheet for each team, so one's data doesn't show while the next loads
           teamId={openTeamId}
           onClose={() => navigate(pathname, { replace: true })}
         />
