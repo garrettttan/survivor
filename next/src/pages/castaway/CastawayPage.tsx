@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import {
-  fetchCastaway,
-  type CastawayAdvantage,
-  type CastawayEvent,
-  type CastawayResponse,
-  type TribeStint,
-} from '../../api/castaway';
+import type {
+  CastawayAdvantage,
+  CastawayEvent,
+  CastawayResponse,
+  TribeStint,
+} from 'shared/castaway';
+import { fetchCastaway } from '../../api/castaway';
 import { CastawayLink } from '../../components/castaway-link/CastawayLink';
 import { TeamName } from '../../components/team-name/TeamName';
 import { TribeBadge } from '../../components/tribe-badge/TribeBadge';
