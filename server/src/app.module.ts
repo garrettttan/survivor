@@ -1,10 +1,14 @@
 import { Module } from '@nestjs/common';
+import { DbModule } from './db/db.module.js';
 import { EpisodesController } from './episodes/episodes.controller.js';
 import { HealthController } from './health/health.controller.js';
+import { SeasonRepository } from './seasons/season.repository.js';
 import { SeasonsController } from './seasons/seasons.controller.js';
 import { CastawaysController } from './castaways/castaways.controller.js';
 
 @Module({
+  imports: [DbModule],
   controllers: [CastawaysController, EpisodesController, HealthController, SeasonsController],
+  providers: [SeasonRepository],
 })
 export class AppModule { }

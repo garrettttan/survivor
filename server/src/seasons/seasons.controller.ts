@@ -1,9 +1,18 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Inject } from '@nestjs/common';
 import type { Castaway, Episode, HomeResponse, TeamStanding } from 'shared/home';
 import type { ScoringCategory } from 'shared/scoring';
+import { SeasonRepository } from './season.repository.js';
 
 @Controller('seasons')
 export class SeasonsController {
+  // Named explicitly because `vercel dev` compiles without the type information Nest would use to find it
+  constructor(@Inject(SeasonRepository) private readonly seasonRepository: SeasonRepository) {}
+
+  @Get()
+  getSeasons(): Promise<{ number: number }[]> {
+    return this.seasonRepository.findAll();
+  }
+
   @Get('latest/home')
   getLatest(): HomeResponse {
     return MOCK_RESPONSE;
