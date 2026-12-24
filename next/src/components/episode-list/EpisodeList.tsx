@@ -1,4 +1,3 @@
-import { useNavigate } from 'react-router';
 import { ClickableCardRow, ExpandableCard } from '../ui';
 
 const COLLAPSED_EPISODE_COUNT = 3;
@@ -17,13 +16,12 @@ export interface EpisodeListProps {
 }
 
 export function EpisodeList({ episodes }: EpisodeListProps) {
-    const navigate = useNavigate();
     const rows = episodes.map(episode => (
         <ClickableCardRow
             key={episode.id}
             title={`${episode.number}. ${episode.title}`}
             subtitle={episode.events.join(' · ')}
-            onClick={() => navigate(episode.href)}
+            href={episode.href}
         />
     ));
     const hiddenRows = rows.slice(COLLAPSED_EPISODE_COUNT);

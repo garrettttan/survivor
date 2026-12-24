@@ -80,6 +80,7 @@
 }
 
 .card-header-link {
+  display: inline-block;   /* makes room for the vertical padding */
   padding: var(--space-xs) 0;
   border: none;
   background-color: transparent;
@@ -143,6 +144,7 @@
 }
 
 .card-row-interactive {
+  box-sizing: border-box;
   /* 44px, the smallest comfortable touch target */
   min-height: calc(var(--leading-label) + 2 * (var(--space-sm) + var(--space-xs)));
   width: 100%;
@@ -151,6 +153,7 @@
   color: inherit;
   font: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color var(--duration-state) var(--ease-state);
 }

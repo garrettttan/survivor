@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
 import { Icon } from '../icon/Icon';
 import './Card.css';
 
@@ -51,18 +52,18 @@ export function ExpandableCardHeader({ children, details, detailsLabel }: Expand
 }
 
 export interface CardHeaderLinkProps {
-  onClick: () => void;
+  href: string;
   /** Grays the link out, such as for a castaway who is out of the game. */
   muted?: boolean;
   children: ReactNode;
 }
 
 // For an ExpandableCardHeader's `details`, which lays its links out in wrapping lines
-export function CardHeaderLink({ onClick, muted = false, children }: CardHeaderLinkProps) {
+export function CardHeaderLink({ href, muted = false, children }: CardHeaderLinkProps) {
   return (
-    <button type="button" className={`card-header-link ${muted ? 'card-header-link-muted' : ''}`} onClick={onClick}>
+    <Link to={href} className={`card-header-link ${muted ? 'card-header-link-muted' : ''}`}>
       {children}
-    </button>
+    </Link>
   );
 }
 
@@ -92,16 +93,16 @@ export function CardRow(props: CardRowProps) {
 }
 
 export interface ClickableCardRowProps extends CardRowProps {
-  onClick: () => void;
+  href: string;
 }
 
-// The whole row is a button
-export function ClickableCardRow({ onClick, ...content }: ClickableCardRowProps) {
+// The whole row is a link
+export function ClickableCardRow({ href, ...content }: ClickableCardRowProps) {
   return (
-    <button type="button" className="card-row card-row-interactive" onClick={onClick}>
+    <Link to={href} className="card-row card-row-interactive">
       <CardRowContent {...content} />
       <Icon name="chevron-right" className="card-icon" />
-    </button>
+    </Link>
   );
 }
 

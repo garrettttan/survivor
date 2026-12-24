@@ -1,4 +1,5 @@
 import { ordinal } from '../../ordinal';
+import { getCastawayHref } from '../../routes';
 import { BarChart, BottomSheet, ClickableCardRow, TitleHeader } from '../ui';
 import { TeamName, type TeamNameProps } from '../team-name/TeamName';
 import '../castaways-table/CastawaysTable.css';   // for the castaway-eliminated classes
@@ -68,14 +69,14 @@ interface CastawayRowProps {
 }
 
 function CastawayRow({ castaway, showPoints }: CastawayRowProps) {
-  const { name, note, eliminated, points } = castaway;
+  const { id, name, note, eliminated, points } = castaway;
   return (
     <div className={`team-sheet-row ${eliminated ? 'castaway-eliminated' : ''}`}>
       <ClickableCardRow
         title={eliminated ? <span className="castaway-eliminated-name">{name}</span> : name}
         subtitle={note}
         rightText={showPoints ? String(points) : undefined}
-        onClick={() => { }}   // nothing to open until the castaway view is built
+        href={getCastawayHref(id)}
       />
     </div>
   );
