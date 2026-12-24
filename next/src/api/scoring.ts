@@ -1,13 +1,4 @@
-export interface ScoringRule {
-  name: string;
-  description: string;
-  points: number;
-}
-
-export interface ScoringCategory {
-  name: string;
-  rules: ScoringRule[];
-}
+import type { ScoringCategory } from 'shared/scoring';
 
 // In the order they are shown
 const MOCK_SCORING: ScoringCategory[] = [
