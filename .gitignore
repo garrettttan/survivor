@@ -4,3 +4,5 @@ supabase/.temp/
 node_modules/
 dist/
 .stitch-export/
+.vercel
+.env*

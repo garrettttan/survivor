@@ -1,9 +1,17 @@
 import { Controller, Get } from '@nestjs/common';
 import type { Castaway, Episode, HomeResponse, TeamStanding } from 'shared/home';
 import type { ScoringCategory } from 'shared/scoring';
+import { SeasonRepository } from './season.repository.js';
 
 @Controller('seasons')
 export class SeasonsController {
+  constructor(private readonly seasonRepository: SeasonRepository) {}
+
+  @Get()
+  findAll() {
+    return this.seasonRepository.findAll();
+  }
+
   @Get('latest/home')
   getLatest(): HomeResponse {
     return MOCK_RESPONSE;
