@@ -1,23 +1,29 @@
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import type {
   CastawayAdvantage,
   CastawayEvent,
   CastawayResponse,
   TribeStint,
 } from 'shared/castaway';
+import type { HomeResponse } from 'shared/home';
 import { fetchCastaway } from '../../api/castaway';
+import { fetchHome } from '../../api/home';
 import { CastawayLink } from '../../components/castaway-link/CastawayLink';
 import { TeamName } from '../../components/team-name/TeamName';
+import { HomeDataTeamSheet } from '../../components/team-sheet/HomeDataTeamSheet';
 import { TribeBadge } from '../../components/tribe-badge/TribeBadge';
 import {
   Button,
   Card,
+  CardHeaderLink,
   CardRow,
   CardRowGroup,
   ExpandableCardHeader,
   TitleHeader,
 } from '../../components/ui';
 import { formatPoints } from '../../format-points';
+import { getCastawayHref, getOpenTeamId, getTeamHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
 import './CastawayPage.css';
 
@@ -28,12 +34,29 @@ export interface CastawayPageProps {
 export function CastawayPage({ castawayId }: CastawayPageProps) {
   // Undefined while loading, null when there is no such castaway
   const [castaway, setCastaway] = useState<CastawayResponse | null>();
+  const [homeData, setHomeData] = useState<HomeResponse>();
+  const { key, pathname } = useLocation();
+  const navigate = useNavigate();
+  const openTeamId = getOpenTeamId(useSearchParams()[0]);
+  const sheetNeedsData = openTeamId !== undefined && !homeData;
 
   useEffect(() => {
     // Navigating without a reload keeps the old scroll position, which would open this page partway down
     window.scrollTo(0, 0);
     fetchCastaway(castawayId).then(setCastaway);
   }, [castawayId]);
+
+  // The castaway endpoint doesn't have what the team sheet shows, so it comes from the home page's
+  useEffect(() => {
+    if (sheetNeedsData) fetchHome().then(setHomeData);
+  }, [sheetNeedsData]);
+
+  const closeTeamSheet = () => {
+    // 'default' means the app was opened at this URL, so going back would leave the site
+    if (key === 'default') navigate(pathname, { replace: true });
+    // Replacing here would put this page in the history twice, and the Back button would seem to do nothing
+    else navigate(-1);
+  };
 
   if (castaway === undefined) {
     return (
@@ -65,6 +88,9 @@ export function CastawayPage({ castawayId }: CastawayPageProps) {
           {castaway.stints.map(stint => <TribeStintCard key={stint.firstEpisode} stint={stint} />)}
         </section>
       )}
+      {openTeamId !== undefined && homeData && (
+        <HomeDataTeamSheet homeData={homeData} teamId={openTeamId} onClose={closeTeamSheet} />
+      )}
     </main>
   );
 }
@@ -83,11 +109,13 @@ function AdvantageRow({ textBefore, name, textAfter, held }: CastawayAdvantage) 
 }
 
 function CastawayHeader({ castaway }: { castaway: CastawayResponse }) {
-  const { name, placement, teamId, teamName, allTeamIds, points } = castaway;
+  const { id, name, placement, teamId, teamName, allTeamIds, points } = castaway;
   const caption = (
     <>
       {placement && `${placement} · `}Drafted by{' '}
-      <TeamName name={teamName} color={getTeamColors(allTeamIds)[teamId]} />
+      <CardHeaderLink href={getTeamHref(teamId, getCastawayHref(id))}>
+        <TeamName name={teamName} color={getTeamColors(allTeamIds)[teamId]} />
+      </CardHeaderLink>
     </>
   );
   return <TitleHeader title={name} caption={caption} rightText={points} rightCaption="points" onGround />;

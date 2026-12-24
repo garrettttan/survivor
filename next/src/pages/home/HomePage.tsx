@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import type { HomeResponse, TeamStanding } from 'shared/home';
 import type { ScoringCategory } from 'shared/scoring';
 import { fetchHome } from '../../api/home';
@@ -11,9 +11,9 @@ import { EpisodeList } from '../../components/episode-list/EpisodeList';
 import { ScoringSheet } from '../../components/scoring-sheet/ScoringSheet';
 import { SeasonChart } from '../../components/season-chart/SeasonChart';
 import { StandingsTable, type StandingsTableRow } from '../../components/standings-table/StandingsTable';
-import { TeamSheet } from '../../components/team-sheet/TeamSheet';
+import { HomeDataTeamSheet } from '../../components/team-sheet/HomeDataTeamSheet';
 import { Button, Switcher } from '../../components/ui';
-import { getCastawayHref, getEpisodeHref, getTeamHref } from '../../routes';
+import { getCastawayHref, getEpisodeHref, getOpenTeamId, getTeamHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
 import './HomePage.css';
 
@@ -42,7 +42,9 @@ export function HomePage() {
   const [homeData, setHomeData] = useState<HomeResponse>();
   const [scoring, setScoring] = useState<ScoringCategory[]>();
   const [scoringOpen, setScoringOpen] = useState(false);
-  const { pathname, hash } = useLocation();
+  const { pathname } = useLocation();
+  // The standings rows are links to ?team=..., so the URL decides which team's sheet is open
+  const openTeamId = getOpenTeamId(useSearchParams()[0]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -69,9 +71,6 @@ export function HomePage() {
     homeData.castaways.filter(({ eliminated }) => castawayFilter === 'everyone' || !eliminated),
     castawaySort,
   );
-
-  // The standings rows are links to #team-..., so the URL decides which team's sheet is open
-  const openTeam = homeData.standings.find(({ id }) => getTeamHref(id) === pathname + hash);
 
   // Written inline because Vite only bundles the logos if it can see the path pattern inside new URL()
   const logoUrl = new URL(`../../../../logos/${homeData.seasonNumber}.png`, import.meta.url).href;
@@ -139,15 +138,10 @@ export function HomePage() {
         <CastawaySortSheet sort={castawaySort} onChange={setCastawaySort} onClose={() => setSortOpen(false)} />
       )}
       {scoringOpen && scoring && <ScoringSheet categories={scoring} onClose={() => setScoringOpen(false)} />}
-      {openTeam && (
-        <TeamSheet
-          key={openTeam.id}
-          teamName={{ name: openTeam.name, color: teamColors[openTeam.id] }}
-          rank={openTeam.rank}
-          points={openTeam.points}
-          roster={homeData.castaways.filter(({ teamId }) => teamId === openTeam.id)}
-          winnerPick={homeData.castaways.find(({ id }) => id === openTeam.winnerPickId)}
-          episodePoints={homeData.chart.find(({ teamId }) => teamId === openTeam.id)?.episodePoints ?? []}
+      {openTeamId !== undefined && (
+        <HomeDataTeamSheet
+          homeData={homeData}
+          teamId={openTeamId}
           onClose={() => navigate(pathname, { replace: true })}
         />
       )}
