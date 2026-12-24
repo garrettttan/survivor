@@ -12,7 +12,7 @@ export class EpisodesController {
   }
 }
 
-// IDs match fetchCastaway's in next/src/api/castaway.ts
+// IDs match the castaways endpoint's
 const KAI = { id: 101, name: 'Kai Moreno', eliminated: false };
 const PRIYA = { id: 102, name: 'Priya Das', eliminated: false };
 const SAM = { id: 103, name: 'Sam Reyes', eliminated: false };
