@@ -5,10 +5,11 @@ import { HealthController } from './health/health.controller.js';
 import { SeasonRepository } from './seasons/season.repository.js';
 import { SeasonsController } from './seasons/seasons.controller.js';
 import { CastawaysController } from './castaways/castaways.controller.js';
+import { TeamsController } from './teams/teams.controller.js';
 
 @Module({
   imports: [DbModule],
-  controllers: [CastawaysController, EpisodesController, HealthController, SeasonsController],
+  controllers: [CastawaysController, EpisodesController, HealthController, SeasonsController, TeamsController],
   providers: [SeasonRepository],
 })
 export class AppModule { }
