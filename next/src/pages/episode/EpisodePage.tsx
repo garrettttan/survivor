@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { fetchEpisode, type EpisodeEvent, type EpisodeResponse } from '../../api/episode';
+import type { EpisodeEvent, EpisodeResponse } from 'shared/episode';
+import { fetchEpisode } from '../../api/episode';
 import { CastawayLink } from '../../components/castaway-link/CastawayLink';
 import { TeamName } from '../../components/team-name/TeamName';
 import { Button, Card, CardHeader, CardRow, ClickableCardRow, TitleHeader } from '../../components/ui';
