@@ -1,4 +1,4 @@
-import type { CastawayRef } from './castaway';
+import type { CastawayRef } from 'shared/castaway';
 import { fetchHome } from './home';
 
 export type EpisodeEvent =
