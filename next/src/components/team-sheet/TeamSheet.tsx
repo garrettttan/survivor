@@ -13,17 +13,17 @@ import './TeamSheet.css';
 export interface TeamSheetProps {
   teamId: number;
   /** The team, if the page already has it. Without it, the sheet loads the team itself. */
-  initialTeam?: TeamResponse;
+  teamData?: TeamResponse;
   onClose: () => void;
 }
 
-export function TeamSheet({ teamId, initialTeam, onClose }: TeamSheetProps) {
+export function TeamSheet({ teamId, teamData, onClose }: TeamSheetProps) {
   // Undefined while loading, null when there is no such team
-  const [team, setTeam] = useState<TeamResponse | null | undefined>(initialTeam);
+  const [team, setTeam] = useState<TeamResponse | null | undefined>(teamData);
 
   useEffect(() => {
-    if (!initialTeam) fetchTeam(teamId).then(setTeam);
-    // Only on opening: the page makes a new initialTeam object each time it renders
+    if (!teamData) fetchTeam(teamId).then(setTeam);
+    // Only on opening: the page makes a new teamData object each time it renders
   }, [teamId]);
 
   return (

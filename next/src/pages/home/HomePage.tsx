@@ -162,7 +162,7 @@ export function HomePage() {
         <TeamSheet
           key={openTeamId}   // a fresh sheet for each team, so one's data doesn't show while the next loads
           teamId={openTeamId}
-          initialTeam={toTeam(homeData, openTeamId)}
+          teamData={toTeam(homeData, openTeamId)}
           onClose={() => navigate(pathname, { replace: true })}
         />
       )}
