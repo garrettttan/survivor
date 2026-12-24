@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import type { HomeResponse, TeamStanding } from 'shared/home';
 import type { ScoringCategory } from 'shared/scoring';
 import { fetchHome } from '../../api/home';
@@ -41,29 +42,17 @@ export function HomePage() {
   const [homeData, setHomeData] = useState<HomeResponse>();
   const [scoring, setScoring] = useState<ScoringCategory[]>();
   const [scoringOpen, setScoringOpen] = useState(false);
-  const [hash, setHash] = useState(window.location.hash);
+  const { pathname, hash } = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchHome().then(setHomeData);
-  }, []);
-
-  // The standings rows are links to #team-..., so the URL decides which team's sheet is open
-  useEffect(() => {
-    const updateHash = () => setHash(window.location.hash);
-    window.addEventListener('hashchange', updateHash);
-    return () => window.removeEventListener('hashchange', updateHash);
   }, []);
 
   const openScoringSheet = () => {
     setScoringOpen(true);
     // Kept after the first open, because the rules don't change while the page is open
     if (!scoring) fetchScoring().then(setScoring);
-  };
-
-  const closeTeamSheet = () => {
-    // Assigning an empty location.hash would scroll the page to the top. replaceState fires no hashchange.
-    window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    setHash('');
   };
 
   if (!homeData) {
@@ -81,7 +70,8 @@ export function HomePage() {
     castawaySort,
   );
 
-  const openTeam = homeData.standings.find(({ id }) => getTeamHref(id) === hash);
+  // The standings rows are links to #team-..., so the URL decides which team's sheet is open
+  const openTeam = homeData.standings.find(({ id }) => getTeamHref(id) === pathname + hash);
 
   // Written inline because Vite only bundles the logos if it can see the path pattern inside new URL()
   const logoUrl = new URL(`../../../../logos/${homeData.seasonNumber}.png`, import.meta.url).href;
@@ -158,7 +148,7 @@ export function HomePage() {
           roster={homeData.castaways.filter(({ teamId }) => teamId === openTeam.id)}
           winnerPick={homeData.castaways.find(({ id }) => id === openTeam.winnerPickId)}
           episodePoints={homeData.chart.find(({ teamId }) => teamId === openTeam.id)?.episodePoints ?? []}
-          onClose={closeTeamSheet}
+          onClose={() => navigate(pathname, { replace: true })}
         />
       )}
     </main>

@@ -1,25 +1,30 @@
-import { useEffect, useState } from 'react';
+import { BrowserRouter, Route, Routes, useParams } from 'react-router';
 import { CastawayPage } from './pages/castaway/CastawayPage';
 import { EpisodePage } from './pages/episode/EpisodePage';
 import { HomePage } from './pages/home/HomePage';
-import { getCastawayIdFromHash, getEpisodeIdFromHash } from './routes';
 import './styles/tokens.css';
 import './App.css';
 
 export function App() {
-  const [hash, setHash] = useState(window.location.hash);
+  return (
+    // Vite's base path, because the app isn't at the root of the domain on GitHub Pages or the dev server
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <Routes>
+        <Route path="/castaways/:id" element={<CastawayRoute />} />
+        <Route path="/episodes/:id" element={<EpisodeRoute />} />
+        <Route path="*" element={<HomePage />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
 
-  useEffect(() => {
-    const updateHash = () => setHash(window.location.hash);
-    window.addEventListener('hashchange', updateHash);
-    return () => window.removeEventListener('hashchange', updateHash);
-  }, []);
+// The key gives each castaway a fresh page, so one's data and open drawers don't carry over to the next
+function CastawayRoute() {
+  const castawayId = Number(useParams().id);
+  return <CastawayPage key={castawayId} castawayId={castawayId} />;
+}
 
-  const castawayId = getCastawayIdFromHash(hash);
-  // The key gives each castaway a fresh page, so one's data and open drawers don't carry over to the next
-  if (castawayId !== undefined) return <CastawayPage key={castawayId} castawayId={castawayId} />;
-
-  const episodeId = getEpisodeIdFromHash(hash);
-  if (episodeId !== undefined) return <EpisodePage key={episodeId} episodeId={episodeId} />;
-  return <HomePage />;
+function EpisodeRoute() {
+  const episodeId = Number(useParams().id);
+  return <EpisodePage key={episodeId} episodeId={episodeId} />;
 }

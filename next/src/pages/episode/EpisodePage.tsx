@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import type { EpisodeEvent, EpisodeResponse } from 'shared/episode';
 import { fetchEpisode } from '../../api/episode';
 import { CastawayLink } from '../../components/castaway-link/CastawayLink';
@@ -18,7 +19,7 @@ export function EpisodePage({ episodeId }: EpisodePageProps) {
   const [episode, setEpisode] = useState<EpisodeResponse | null>();
 
   useEffect(() => {
-    // A hash change keeps the old scroll position, which would open this page partway down
+    // Navigating without a reload keeps the old scroll position, which would open this page partway down
     window.scrollTo(0, 0);
     fetchEpisode(episodeId).then(setEpisode);
   }, [episodeId]);
@@ -55,6 +56,7 @@ function EpisodeHeader({ number, title, airDate }: EpisodeResponse) {
 }
 
 function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
+  const navigate = useNavigate();
   const { headlines, teams, eventGroups, previousEpisodeId, nextEpisodeId } = episode;
   const teamColors = getTeamColors(teams.map(({ id }) => id));
 
@@ -71,7 +73,7 @@ function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
               key={id}
               title={<TeamName name={name} color={teamColors[id]} />}
               rightText={formatPoints(points)}
-              onClick={() => { window.location.hash = getTeamHref(id); }}
+              onClick={() => navigate(getTeamHref(id))}
             />
           ))}
         </Card>
@@ -125,13 +127,14 @@ interface EpisodeNavButtonProps {
 }
 
 function EpisodeNavButton({ label, icon, episodeId }: EpisodeNavButtonProps) {
+  const navigate = useNavigate();
   return (
     <Button
       variant="ground"
       label={label}
       icon={icon}
       disabled={episodeId === undefined}
-      onClick={() => { if (episodeId !== undefined) window.location.hash = getEpisodeHref(episodeId); }}
+      onClick={() => { if (episodeId !== undefined) navigate(getEpisodeHref(episodeId)); }}
     />
   );
 }
