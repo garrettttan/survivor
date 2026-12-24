@@ -148,7 +148,7 @@ const MOCK_CASTAWAYS: CastawayResponse[] = [
   },
 ];
 
-// Mocked until there's a backend to call, like fetchHome. Null when there is no such castaway.
+// Mocked until there's a backend to call. Null when there is no such castaway.
 export async function fetchCastaway(id: number): Promise<CastawayResponse | null> {
   return MOCK_CASTAWAYS.find(castaway => castaway.id === id) ?? null;
 }
