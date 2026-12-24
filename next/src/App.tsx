@@ -1,28 +1,30 @@
-import { useEffect, useState } from 'react';
+import { BrowserRouter, Route, Routes, useParams } from 'react-router';
 import { CastawayPage } from './pages/castaway/CastawayPage';
 import { EpisodePage } from './pages/episode/EpisodePage';
 import { HomePage } from './pages/home/HomePage';
-import { getCastawayIdFromHash, getEpisodeIdFromPath } from './routes';
 import './styles/tokens.css';
 import './App.css';
 
 export function App() {
-  const [url, setUrl] = useState(window.location.href);
+  return (
+    // Vite's base path, because the app isn't at the root of the domain on GitHub Pages or the dev server
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <Routes>
+        <Route path="/castaways/:id" element={<CastawayRoute />} />
+        <Route path="/episodes/:id" element={<EpisodeRoute />} />
+        <Route path="*" element={<HomePage />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
 
-  useEffect(() => {
-    const updateUrl = () => setUrl(window.location.href);
-    // Fires for Back, Forward and clicks on hash links, and navigate() fires it too
-    window.addEventListener('popstate', updateUrl);
-    return () => window.removeEventListener('popstate', updateUrl);
-  }, []);
+// The key gives each castaway a fresh page, so one's data and open drawers don't carry over to the next
+function CastawayRoute() {
+  const castawayId = Number(useParams().id);
+  return <CastawayPage key={castawayId} castawayId={castawayId} />;
+}
 
-  const { pathname, hash } = new URL(url);
-
-  const castawayId = getCastawayIdFromHash(hash);
-  // The key gives each castaway a fresh page, so one's data and open drawers don't carry over to the next
-  if (castawayId !== undefined) return <CastawayPage key={castawayId} castawayId={castawayId} />;
-
-  const episodeId = getEpisodeIdFromPath(pathname);
-  if (episodeId !== undefined) return <EpisodePage key={episodeId} episodeId={episodeId} />;
-  return <HomePage />;
+function EpisodeRoute() {
+  const episodeId = Number(useParams().id);
+  return <EpisodePage key={episodeId} episodeId={episodeId} />;
 }

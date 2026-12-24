@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { Icon } from '../icon/Icon';
 import './Table.css';
 
@@ -44,7 +45,7 @@ export function Table<T>({ columns, rows, getRowKey, getRowLink, hideHeader = fa
               ))}
               {link && (
                 <td className="table-chevron">
-                  <a href={link.href} aria-label={link.label}><Icon name="chevron-right" /></a>
+                  <Link to={link.href} aria-label={link.label}><Icon name="chevron-right" /></Link>
                 </td>
               )}
             </tr>

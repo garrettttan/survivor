@@ -30,7 +30,7 @@ export function CastawayPage({ castawayId }: CastawayPageProps) {
   const [castaway, setCastaway] = useState<CastawayResponse | null>();
 
   useEffect(() => {
-    // A hash change keeps the old scroll position, which would open this page partway down
+    // Navigating without a reload keeps the old scroll position, which would open this page partway down
     window.scrollTo(0, 0);
     fetchCastaway(castawayId).then(setCastaway);
   }, [castawayId]);
