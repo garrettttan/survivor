@@ -1,4 +1,4 @@
-import { getCastawayHref } from '../../routes';
+import { getCastawayHref, navigate } from '../../routes';
 import { CardHeaderLink } from '../ui';
 
 export interface CastawayLinkProps {
@@ -9,7 +9,7 @@ export interface CastawayLinkProps {
 
 export function CastawayLink({ id, name, eliminated }: CastawayLinkProps) {
   return (
-    <CardHeaderLink muted={eliminated} onClick={() => { window.location.hash = getCastawayHref(id); }}>
+    <CardHeaderLink muted={eliminated} onClick={() => navigate(getCastawayHref(id))}>
       {name}
     </CardHeaderLink>
   );

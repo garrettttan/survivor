@@ -5,7 +5,7 @@ import { CastawayLink } from '../../components/castaway-link/CastawayLink';
 import { TeamName } from '../../components/team-name/TeamName';
 import { Button, Card, CardHeader, CardRow, ClickableCardRow, TitleHeader } from '../../components/ui';
 import { formatPoints } from '../../format-points';
-import { getEpisodeHref, getTeamHref } from '../../routes';
+import { getEpisodeHref, getTeamHref, navigate } from '../../routes';
 import { getTeamColors } from '../../team-colors';
 import './EpisodePage.css';
 
@@ -18,7 +18,7 @@ export function EpisodePage({ episodeId }: EpisodePageProps) {
   const [episode, setEpisode] = useState<EpisodeResponse | null>();
 
   useEffect(() => {
-    // A hash change keeps the old scroll position, which would open this page partway down
+    // Navigating without a reload keeps the old scroll position, which would open this page partway down
     window.scrollTo(0, 0);
     fetchEpisode(episodeId).then(setEpisode);
   }, [episodeId]);
@@ -71,7 +71,7 @@ function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
               key={id}
               title={<TeamName name={name} color={teamColors[id]} />}
               rightText={formatPoints(points)}
-              onClick={() => { window.location.hash = getTeamHref(id); }}
+              onClick={() => navigate(getTeamHref(id))}
             />
           ))}
         </Card>
@@ -131,7 +131,7 @@ function EpisodeNavButton({ label, icon, episodeId }: EpisodeNavButtonProps) {
       label={label}
       icon={icon}
       disabled={episodeId === undefined}
-      onClick={() => { if (episodeId !== undefined) window.location.hash = getEpisodeHref(episodeId); }}
+      onClick={() => { if (episodeId !== undefined) navigate(getEpisodeHref(episodeId)); }}
     />
   );
 }
