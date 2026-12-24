@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import type { HomeResponse, TeamStanding } from 'shared/home';
 import type { ScoringCategory } from 'shared/scoring';
+import type { TeamResponse } from 'shared/team';
 import { fetchHome } from '../../api/home';
 import { fetchScoring } from '../../api/scoring';
 import { getDefaultSort, sortCastaways } from '../../castaway-sort';
@@ -11,7 +12,7 @@ import { EpisodeList } from '../../components/episode-list/EpisodeList';
 import { ScoringSheet } from '../../components/scoring-sheet/ScoringSheet';
 import { SeasonChart } from '../../components/season-chart/SeasonChart';
 import { StandingsTable, type StandingsTableRow } from '../../components/standings-table/StandingsTable';
-import { HomeDataTeamSheet } from '../../components/team-sheet/HomeDataTeamSheet';
+import { TeamSheet } from '../../components/team-sheet/TeamSheet';
 import { Button, Switcher } from '../../components/ui';
 import { getCastawayHref, getEpisodeHref, getOpenTeamId, getTeamHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
@@ -32,6 +33,25 @@ function toStandingsTableRows(standings: TeamStanding[], teamColors: Record<numb
     teamName: { name, color: teamColors[id] },
     href: getTeamHref(id),
   }));
+}
+
+// What the team endpoint would return, so the sheet can open without loading. Undefined when the team isn't here.
+function toTeam({ standings, castaways, chart }: HomeResponse, teamId: number): TeamResponse | undefined {
+  const standing = standings.find(({ id }) => id === teamId);
+  const progress = chart.find(series => series.teamId === teamId);
+  if (!standing || !progress) return undefined;
+
+  const { id, name, rank, points, winnerPickId } = standing;
+  return {
+    id,
+    name,
+    allTeamIds: standings.map(team => team.id),
+    rank,
+    points,
+    roster: castaways.filter(castaway => castaway.teamId === teamId),
+    winnerPick: castaways.find(castaway => castaway.id === winnerPickId),
+    episodePoints: progress.episodePoints,
+  };
 }
 
 export function HomePage() {
@@ -139,9 +159,10 @@ export function HomePage() {
       )}
       {scoringOpen && scoring && <ScoringSheet categories={scoring} onClose={() => setScoringOpen(false)} />}
       {openTeamId !== undefined && (
-        <HomeDataTeamSheet
-          homeData={homeData}
+        <TeamSheet
+          key={openTeamId}   // a fresh sheet for each team, so one's data doesn't show while the next loads
           teamId={openTeamId}
+          teamData={toTeam(homeData, openTeamId)}
           onClose={() => navigate(pathname, { replace: true })}
         />
       )}
