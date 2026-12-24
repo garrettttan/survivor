@@ -25,7 +25,7 @@ export class SeasonsController {
 }
 
 // Mocked until there's a database to read from
-const MOCK_TEAM_STANDINGS: TeamStanding[] = [
+export const MOCK_TEAM_STANDINGS: TeamStanding[] = [
   { id: 1, name: 'Amie', rank: 1, ranksGained: 0, activeCount: 3, memberCount: 5, points: 79, winnerPickId: 102 },
   { id: 3, name: 'Bea', rank: 2, ranksGained: 0, activeCount: 4, memberCount: 5, points: 75, winnerPickId: 101 },
   { id: 6, name: 'Elliot', rank: 3, ranksGained: 1, activeCount: 3, memberCount: 5, points: 64, winnerPickId: 103 },
@@ -96,7 +96,7 @@ export const MOCK_CHART_DATA = [
 const LAGI = { name: 'Lagi', color: '#1f7a5a' };
 const VATU = { name: 'Vatu', color: '#b83a2d' };
 
-const MOCK_CASTAWAYS: Castaway[] = [
+export const MOCK_CASTAWAYS: Castaway[] = [
   { id: 101, name: 'Kai Moreno', note: '◆ Idol', tribe: LAGI, eliminated: false, teamId: 1, teamName: 'Amie', points: 26 },
   { id: 102, name: 'Priya Das', tribe: LAGI, eliminated: false, teamId: 3, teamName: 'Bea', points: 24 },
   { id: 103, name: 'Sam Reyes', note: '◆ Extra vote', tribe: LAGI, eliminated: false, teamId: 4, teamName: 'Carlos', points: 19 },
