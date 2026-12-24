@@ -20,7 +20,7 @@ const MOCK_TEAM_STANDINGS: TeamStanding[] = [
   { id: 5, name: 'Dana', rank: 7, ranksGained: 0, activeCount: 1, memberCount: 5, points: 38, winnerPickId: 101 },
 ];
 
-const MOCK_EPISODES: Episode[] = [
+export const MOCK_EPISODES: Episode[] = [
   { id: 210, number: 10, title: 'The Tide Turns', events: ['Nina Cole voted out', 'Bea scored most'] },
   { id: 209, number: 9, title: 'Blood in the Water', events: ['Caleb Stone voted out', 'Iris Vance won immunity'] },
   { id: 208, number: 8, title: 'No Good Deed', events: ['Ruth Abara voted out', 'Bea scored most'] },
@@ -33,7 +33,7 @@ const MOCK_EPISODES: Episode[] = [
   { id: 201, number: 1, title: 'Welcome to the Jungle', events: ['June Abbott voted out', 'Kalo won immunity'] },
 ];
 
-const MOCK_CHART_DATA = [
+export const MOCK_CHART_DATA = [
   {
     teamId: 1,
     teamName: 'Amie',
