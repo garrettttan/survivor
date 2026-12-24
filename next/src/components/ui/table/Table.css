@@ -57,6 +57,7 @@
 }
 
 .table-chevron {
+  position: relative;
   box-sizing: border-box;
   width: calc(var(--text-title-sm) + var(--table-cell-padding) + var(--space-md));   /* icon plus the cell's side padding */
 }
@@ -68,7 +69,6 @@
 }
 
 .table-row-link {
-  position: relative;
   transition: background-color var(--duration-state) var(--ease-state);
 }
 
@@ -76,18 +76,19 @@
   background-color: var(--color-surface-sunken);
 }
 
-/* A <tr> can't be wrapped in a link, so the chevron's link is stretched over the whole row */
+/* A <tr> can't be wrapped in a link, so the chevron's link is stretched over the whole row. It's positioned from its
+   cell because iOS browsers ignore `position: relative` on a <tr>, and the Card clips what extends past the row. */
 .table-chevron a::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 -100vw;
 }
 
 .table-chevron a:focus-visible {
   outline: none;   /* drawn around the whole row instead */
 }
 
-.table-chevron a:focus-visible::after {
+.table-row-link:has(a:focus-visible) {
   outline: 2px solid var(--color-action);
   outline-offset: -2px;
 }
