@@ -11,6 +11,7 @@ export class AdminEpisodesController {
   async get(@Param('id', ParseIntPipe) id: number): Promise<AdminEpisodeResponse> {
     const episode = await this.seasonRepository.findEpisode(id);
     if (!episode) throw new NotFoundException();
-    return episode;
+    // Empty until there's an events table to read from
+    return { ...episode, eventGroups: [] };
   }
 }

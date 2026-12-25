@@ -9,6 +9,7 @@ const paths = {
   'arrow-down': 'M12 4v16M5 13l7 7 7-7',
   'arrow-left': 'M20 12H4M11 5l-7 7 7 7',
   'arrow-right': 'M4 12h16M13 5l7 7-7 7',
+  'edit': 'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4',
   'sort': 'M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4',
 };
 

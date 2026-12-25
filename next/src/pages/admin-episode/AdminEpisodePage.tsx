@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import type { AdminEpisodeResponse } from 'shared/admin-episode';
 import { fetchAdminEpisode } from '../../api/admin-episode';
 import { EpisodeHeader } from '../../components/episode-header/EpisodeHeader';
+import { EventGroupCard } from '../../components/event-group-card/EventGroupCard';
 import { Button } from '../../components/ui';
 import './AdminEpisodePage.css';
 
@@ -32,17 +33,30 @@ export function AdminEpisodePage({ episodeId }: AdminEpisodePageProps) {
   return (
     <main className="page">
       <EpisodeHeader episode={episode} onBack={() => navigate('/admin')} />
-      {episode && <AdminEpisodeContent />}
+      {episode && <AdminEpisodeContent episode={episode} />}
     </main>
   );
 }
 
-function AdminEpisodeContent() {
+function AdminEpisodeContent({ episode: { eventGroups } }: { episode: AdminEpisodeResponse }) {
   return (
-    <div className="admin-episode-actions">
-      {/* Neither does anything until its form is built */}
-      <Button variant="secondary-ground" label="Edit details" />
-      <Button variant="primary-ground" label="Add event" />
-    </div>
+    <>
+      <div className="admin-episode-actions">
+        {/* Neither does anything until its form is built */}
+        <Button variant="secondary-ground" label="Edit details" />
+        <Button variant="primary-ground" label="Add event" />
+      </div>
+      <section aria-labelledby="events-heading" className="page-section">
+        <div className="admin-episode-events-header">
+          <h2 id="events-heading" className="page-section-heading">Events</h2>
+          {/* Does nothing until reordering is built */}
+          <Button variant="secondary-ground" label="Reorder" className="admin-episode-reorder" />
+        </div>
+        {eventGroups.map((group, i) => (
+          // Does nothing until the event forms are built
+          <EventGroupCard key={i} group={group} onEdit={() => {}} />
+        ))}
+      </section>
+    </>
   );
 }

@@ -1,17 +1,19 @@
 import type { EpisodeEvent, EpisodeEventGroup } from 'shared/episode';
 import { formatPoints } from '../../format-points';
 import { CastawayLink } from '../castaway-link/CastawayLink';
-import { Card, CardHeader, CardRow } from '../ui';
+import { Card, CardHeader, CardRow, EditableCardHeader } from '../ui';
 import './EventGroupCard.css';
 
 export interface EventGroupCardProps {
   group: EpisodeEventGroup;
+  /** Makes the header an edit button. */
+  onEdit?: () => void;
 }
 
-export function EventGroupCard({ group: { label, events } }: EventGroupCardProps) {
+export function EventGroupCard({ group: { label, events }, onEdit }: EventGroupCardProps) {
   return (
     <Card>
-      <CardHeader>{label}</CardHeader>
+      {onEdit ? <EditableCardHeader label={label} onEdit={onEdit} /> : <CardHeader>{label}</CardHeader>}
       {events.map((event, i) => <EventRow key={i} event={event} />)}
     </Card>
   );
