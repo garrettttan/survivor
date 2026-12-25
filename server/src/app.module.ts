@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AdminSeasonsController } from './admin/admin-seasons.controller.js';
 import { DbModule } from './db/db.module.js';
 import { EpisodesController } from './episodes/episodes.controller.js';
 import { HealthController } from './health/health.controller.js';
@@ -9,7 +10,7 @@ import { TeamsController } from './teams/teams.controller.js';
 
 @Module({
   imports: [DbModule],
-  controllers: [CastawaysController, EpisodesController, HealthController, SeasonsController, TeamsController],
+  controllers: [AdminSeasonsController, CastawaysController, EpisodesController, HealthController, SeasonsController, TeamsController],
   providers: [SeasonRepository],
 })
 export class AppModule { }

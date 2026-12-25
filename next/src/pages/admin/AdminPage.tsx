@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import type { HomeResponse } from 'shared/home';
-import { fetchHome } from '../../api/home';
+import type { AdminHomeResponse } from 'shared/admin-home';
+import { fetchAdminHome } from '../../api/admin-home';
 import { Button, Card, CardRow } from '../../components/ui';
 import './AdminPage.css';
 
 export function AdminPage() {
-  const [homeData, setHomeData] = useState<HomeResponse>();
+  const [homeData, setHomeData] = useState<AdminHomeResponse>();
 
   useEffect(() => {
-    fetchHome().then(setHomeData);
+    fetchAdminHome().then(setHomeData);
   }, []);
 
   if (!homeData) {
