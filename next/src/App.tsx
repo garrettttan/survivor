@@ -4,6 +4,7 @@ import { AdminEpisodePage } from './pages/admin-episode/AdminEpisodePage';
 import { CastawayPage } from './pages/castaway/CastawayPage';
 import { EpisodePage } from './pages/episode/EpisodePage';
 import { HomePage } from './pages/home/HomePage';
+import { TribeChangePage } from './pages/tribe-change/TribeChangePage';
 import './styles/tokens.css';
 import './App.css';
 
@@ -16,6 +17,7 @@ export function App() {
         <Route path="/episodes/:id" element={<EpisodeRoute />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/admin/episodes/:id" element={<AdminEpisodeRoute />} />
+        <Route path="/admin/episodes/:id/tribe-change/new" element={<NewTribeChangeRoute />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
     </BrowserRouter>
@@ -36,4 +38,9 @@ function EpisodeRoute() {
 function AdminEpisodeRoute() {
   const episodeId = Number(useParams().id);
   return <AdminEpisodePage key={episodeId} episodeId={episodeId} />;
+}
+
+function NewTribeChangeRoute() {
+  const episodeId = Number(useParams().id);
+  return <TribeChangePage key={episodeId} episodeId={episodeId} />;
 }
