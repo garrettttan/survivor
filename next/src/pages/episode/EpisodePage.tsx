@@ -4,6 +4,7 @@ import { fetchEpisode } from '../../api/episode';
 import { EpisodeHeader } from '../../components/episode-header/EpisodeHeader';
 import { EventGroupCard } from '../../components/event-group-card/EventGroupCard';
 import { TeamName } from '../../components/team-name/TeamName';
+import { UrlTeamSheet } from '../../components/team-sheet/UrlTeamSheet';
 import { Button, ButtonLink, Card, CardRow, ClickableCardRow } from '../../components/ui';
 import { formatPoints } from '../../format-points';
 import { getEpisodeHref, getTeamHref } from '../../routes';
@@ -36,12 +37,13 @@ export function EpisodePage({ episodeId }: EpisodePageProps) {
     <main className="page">
       <EpisodeHeader episode={episode} onBack={() => window.history.back()} />
       {episode && <EpisodeContent episode={episode} />}
+      <UrlTeamSheet />
     </main>
   );
 }
 
 function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
-  const { headlines, teams, eventGroups, previousEpisodeId, nextEpisodeId } = episode;
+  const { id: episodeId, headlines, teams, eventGroups, previousEpisodeId, nextEpisodeId } = episode;
   const teamColors = getTeamColors(teams.map(({ id }) => id));
 
   return (
@@ -57,7 +59,7 @@ function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
               key={id}
               title={<TeamName name={name} color={teamColors[id]} />}
               rightText={formatPoints(points)}
-              href={getTeamHref(id)}
+              href={getTeamHref(id, getEpisodeHref(episodeId))}
             />
           ))}
         </Card>
