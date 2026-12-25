@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import type { HomeResponse, TeamStanding } from 'shared/home';
 import type { ScoringCategory } from 'shared/scoring';
 import type { TeamResponse } from 'shared/team';
@@ -12,9 +11,9 @@ import { EpisodeList } from '../../components/episode-list/EpisodeList';
 import { ScoringSheet } from '../../components/scoring-sheet/ScoringSheet';
 import { SeasonChart } from '../../components/season-chart/SeasonChart';
 import { StandingsTable, type StandingsTableRow } from '../../components/standings-table/StandingsTable';
-import { TeamSheet } from '../../components/team-sheet/TeamSheet';
+import { UrlTeamSheet } from '../../components/team-sheet/UrlTeamSheet';
 import { Button, Switcher } from '../../components/ui';
-import { getCastawayHref, getEpisodeHref, getOpenTeamId, getTeamHref } from '../../routes';
+import { getCastawayHref, getEpisodeHref, getTeamHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
 import './HomePage.css';
 
@@ -62,10 +61,6 @@ export function HomePage() {
   const [homeData, setHomeData] = useState<HomeResponse>();
   const [scoring, setScoring] = useState<ScoringCategory[]>();
   const [scoringOpen, setScoringOpen] = useState(false);
-  const { pathname } = useLocation();
-  // The standings rows are links to ?team=..., so the URL decides which team's sheet is open
-  const openTeamId = getOpenTeamId(useSearchParams()[0]);
-  const navigate = useNavigate();
 
   useEffect(() => {
     fetchHome().then(setHomeData);
@@ -158,14 +153,7 @@ export function HomePage() {
         <CastawaySortSheet sort={castawaySort} onChange={setCastawaySort} onClose={() => setSortOpen(false)} />
       )}
       {scoringOpen && scoring && <ScoringSheet categories={scoring} onClose={() => setScoringOpen(false)} />}
-      {openTeamId !== undefined && (
-        <TeamSheet
-          key={openTeamId}   // a fresh sheet for each team, so one's data doesn't show while the next loads
-          teamId={openTeamId}
-          teamData={toTeam(homeData, openTeamId)}
-          onClose={() => navigate(pathname, { replace: true })}
-        />
-      )}
+      <UrlTeamSheet getTeamData={teamId => toTeam(homeData, teamId)} />
     </main>
   );
 }

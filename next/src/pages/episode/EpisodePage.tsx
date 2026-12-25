@@ -3,6 +3,7 @@ import type { EpisodeEvent, EpisodeResponse } from 'shared/episode';
 import { fetchEpisode } from '../../api/episode';
 import { CastawayLink } from '../../components/castaway-link/CastawayLink';
 import { TeamName } from '../../components/team-name/TeamName';
+import { UrlTeamSheet } from '../../components/team-sheet/UrlTeamSheet';
 import { Button, ButtonLink, Card, CardHeader, CardRow, ClickableCardRow, TitleHeader } from '../../components/ui';
 import { formatPoints } from '../../format-points';
 import { getEpisodeHref, getTeamHref } from '../../routes';
@@ -38,6 +39,7 @@ export function EpisodePage({ episodeId }: EpisodePageProps) {
         {episode ? <EpisodeHeader {...episode} /> : <h1 className="episode-not-found">Episode not found</h1>}
       </header>
       {episode && <EpisodeContent episode={episode} />}
+      <UrlTeamSheet />
     </main>
   );
 }
@@ -55,7 +57,7 @@ function EpisodeHeader({ number, title, airDate }: EpisodeResponse) {
 }
 
 function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
-  const { headlines, teams, eventGroups, previousEpisodeId, nextEpisodeId } = episode;
+  const { id: episodeId, headlines, teams, eventGroups, previousEpisodeId, nextEpisodeId } = episode;
   const teamColors = getTeamColors(teams.map(({ id }) => id));
 
   return (
@@ -71,7 +73,7 @@ function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
               key={id}
               title={<TeamName name={name} color={teamColors[id]} />}
               rightText={formatPoints(points)}
-              href={getTeamHref(id)}
+              href={getTeamHref(id, getEpisodeHref(episodeId))}
             />
           ))}
         </Card>

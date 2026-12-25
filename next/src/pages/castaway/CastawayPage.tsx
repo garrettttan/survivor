@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import type {
   CastawayAdvantage,
   CastawayEvent,
@@ -9,7 +8,7 @@ import type {
 import { fetchCastaway } from '../../api/castaway';
 import { CastawayLink } from '../../components/castaway-link/CastawayLink';
 import { TeamName } from '../../components/team-name/TeamName';
-import { TeamSheet } from '../../components/team-sheet/TeamSheet';
+import { UrlTeamSheet } from '../../components/team-sheet/UrlTeamSheet';
 import { TribeBadge } from '../../components/tribe-badge/TribeBadge';
 import {
   Button,
@@ -21,7 +20,7 @@ import {
   TitleHeader,
 } from '../../components/ui';
 import { formatPoints } from '../../format-points';
-import { getCastawayHref, getOpenTeamId, getTeamHref } from '../../routes';
+import { getCastawayHref, getTeamHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
 import './CastawayPage.css';
 
@@ -32,22 +31,12 @@ export interface CastawayPageProps {
 export function CastawayPage({ castawayId }: CastawayPageProps) {
   // Undefined while loading, null when there is no such castaway
   const [castaway, setCastaway] = useState<CastawayResponse | null>();
-  const { key, pathname } = useLocation();
-  const navigate = useNavigate();
-  const openTeamId = getOpenTeamId(useSearchParams()[0]);
 
   useEffect(() => {
     // Navigating without a reload keeps the old scroll position, which would open this page partway down
     window.scrollTo(0, 0);
     fetchCastaway(castawayId).then(setCastaway);
   }, [castawayId]);
-
-  const closeTeamSheet = () => {
-    // 'default' means the app was opened at this URL, so going back would leave the site
-    if (key === 'default') navigate(pathname, { replace: true });
-    // Replacing here would put this page in the history twice, and the Back button would seem to do nothing
-    else navigate(-1);
-  };
 
   if (castaway === undefined) {
     return (
@@ -79,8 +68,7 @@ export function CastawayPage({ castawayId }: CastawayPageProps) {
           {castaway.stints.map(stint => <TribeStintCard key={stint.firstEpisode} stint={stint} />)}
         </section>
       )}
-      {/* The key gives each team a fresh sheet, so one's data doesn't show while the next loads */}
-      {openTeamId !== undefined && <TeamSheet key={openTeamId} teamId={openTeamId} onClose={closeTeamSheet} />}
+      <UrlTeamSheet />
     </main>
   );
 }
