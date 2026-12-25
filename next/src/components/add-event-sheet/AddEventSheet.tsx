@@ -1,7 +1,7 @@
 import { BottomSheet, Card, CardRow, Icon } from '../ui';
 import './AddEventSheet.css';
 
-const EVENT_TYPES = ['Tribe change', 'Challenge', 'Tribal Council', 'Advantage', 'Camp moment'];
+const EVENT_TYPES = ['Tribe change'];
 
 export interface AddEventSheetProps {
   /** The episode's events so far, in order. The new one can go before or after any of them. */
@@ -16,13 +16,11 @@ export function AddEventSheet({ eventLabels, onClose }: AddEventSheetProps) {
         <div className="add-event-field">
           <label htmlFor="add-event-position" className="add-event-label">Position</label>
           <div className="add-event-position">
-            <select id="add-event-position">
-              <option value="end">At the end</option>
-              {eventLabels.map((label, i) => (
-                <option key={i} value={i + 1}>
-                  {i + 1} · {i === 0 ? `Before ${label}` : `After ${eventLabels[i - 1]}`}
-                </option>
-              ))}
+            <select id="add-event-position" defaultValue="last">
+              {eventLabels.length > 0 && <option value="first">First</option>}
+              {/* Skips the final event, because after it is the same as "Last" */}
+              {eventLabels.slice(0, -1).map((label, i) => <option key={i} value={i}>After {label}</option>)}
+              <option value="last">Last</option>
             </select>
             <Icon name="chevron-down" className="add-event-position-icon" />
           </div>
