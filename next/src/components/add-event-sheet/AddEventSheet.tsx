@@ -1,15 +1,15 @@
-import { BottomSheet, Card, CardRow, Icon } from '../ui';
+import { getNewTribeChangeHref } from '../../routes';
+import { BottomSheet, Card, ClickableCardRow, Icon } from '../ui';
 import './AddEventSheet.css';
 
-const EVENT_TYPES = ['Tribe change'];
-
 export interface AddEventSheetProps {
+  episodeId: number;
   /** The episode's events so far, in order. The new one can go before or after any of them. */
   eventLabels: string[];
   onClose: () => void;
 }
 
-export function AddEventSheet({ eventLabels, onClose }: AddEventSheetProps) {
+export function AddEventSheet({ episodeId, eventLabels, onClose }: AddEventSheetProps) {
   return (
     <BottomSheet aria-label="Add event" title="Add event" closeLabel="Close add event sheet" onClose={onClose}>
       <div className="add-event-sheet">
@@ -29,8 +29,8 @@ export function AddEventSheet({ eventLabels, onClose }: AddEventSheetProps) {
           <h3 className="add-event-label">Event type</h3>
           <div className="add-event-types">
             <Card>
-              {/* Not links until each type's form is built */}
-              {EVENT_TYPES.map(eventType => <CardRow key={eventType} title={eventType} />)}
+              {/* The other types come once their forms are built */}
+              <ClickableCardRow title="Tribe change" href={getNewTribeChangeHref(episodeId)} />
             </Card>
           </div>
         </section>
