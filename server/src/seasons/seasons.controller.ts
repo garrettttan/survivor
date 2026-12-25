@@ -1,4 +1,5 @@
 import { Controller, Get, Inject, NotFoundException } from '@nestjs/common';
+import type { AdminHomeResponse } from 'shared/admin-home';
 import type { Castaway, Episode, HomeResponse, TeamStanding } from 'shared/home';
 import type { ScoringCategory, ScoringRule } from 'shared/scoring';
 import { SeasonRepository } from './season.repository.js';
@@ -17,6 +18,22 @@ export class SeasonsController {
   @Get('latest/home')
   getLatest(): HomeResponse {
     return MOCK_RESPONSE;
+  }
+
+  @Get('latest/admin-home')
+  async getLatestAdminHome(): Promise<AdminHomeResponse> {
+    const [latestSeason] = await this.seasonRepository.findAll();
+    if (!latestSeason) throw new NotFoundException();
+
+    const episodes = await this.seasonRepository.findEpisodes(latestSeason.number);
+    return {
+      seasonNumber: latestSeason.number,
+      episodes: episodes.map(episode => ({
+        ...episode,
+        // Mocked until there's an events table to read from
+        events: MOCK_EPISODES.find(({ number }) => number === episode.number)?.events ?? [],
+      })),
+    };
   }
 
   @Get('latest/scoring')
