@@ -1,0 +1,59 @@
+.add-event-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.add-event-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.add-event-label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+.add-event-position {
+  position: relative;
+}
+
+.add-event-position select {
+  appearance: none;   /* the browser's own arrow ignores the padding and touches the edge */
+  width: 100%;
+  min-height: calc(var(--space-section) + var(--space-md));   /* 48px */
+  padding-inline: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text);
+  font: var(--type-body);
+  font-weight: var(--weight-label);
+}
+
+.add-event-position-icon {
+  position: absolute;
+  inset-block: 0;
+  right: var(--space-md);
+  margin-block: auto;
+  pointer-events: none;   /* lets taps through to the select */
+}
+
+.add-event-position select:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+
+/* The card is the same color as the sheet, so it needs an outline to show */
+.add-event-types {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.add-event-types .card-row {
+  min-height: calc(var(--space-section) + var(--space-lg));   /* 52px */
+  box-sizing: border-box;
+}
