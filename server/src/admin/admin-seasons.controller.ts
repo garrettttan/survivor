@@ -18,8 +18,8 @@ export class AdminSeasonsController {
       seasonNumber: latestSeason.number,
       episodes: episodes.map(episode => ({
         ...episode,
-        // Mocked until there's an events table to read from
-        events: MOCK_EPISODES.find(({ number }) => number === episode.number)?.events ?? [],
+        // Mocked until there's an events table to read from. Repeats because seasons run longer than the mock data.
+        events: MOCK_EPISODES[episode.number % MOCK_EPISODES.length].events,
       })),
     };
   }
