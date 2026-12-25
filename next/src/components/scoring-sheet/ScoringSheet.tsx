@@ -21,9 +21,8 @@ export interface ScoringSheetProps {
 
 export function ScoringSheet({ categories, onClose }: ScoringSheetProps) {
   return (
-    <BottomSheet aria-label="Scoring" closeLabel="Close scoring sheet" onClose={onClose}>
+    <BottomSheet aria-label="Scoring" title="Scoring" closeLabel="Close scoring sheet" onClose={onClose}>
       <div className="scoring-sheet">
-        <h2 className="scoring-sheet-title">Scoring</h2>
         {categories.map(({ name, rules }, i) => (
           <section key={name} aria-labelledby={`scoring-category-${i}`}>
             <h3 id={`scoring-category-${i}`} className="scoring-sheet-heading">{name}</h3>

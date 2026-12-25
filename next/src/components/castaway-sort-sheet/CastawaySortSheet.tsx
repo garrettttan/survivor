@@ -18,9 +18,8 @@ export interface CastawaySortSheetProps {
 
 export function CastawaySortSheet({ sort, onChange, onClose }: CastawaySortSheetProps) {
   return (
-    <BottomSheet aria-label="Sort castaways" closeLabel="Close sort options" onClose={onClose}>
+    <BottomSheet aria-label="Sort castaways" title="Sort by" closeLabel="Close sort options" onClose={onClose}>
       <div className="castaway-sort-sheet">
-        <h2 className="castaway-sort-title">Sort by</h2>
         <section>
           <h3 id="castaway-sort-field-heading" className="castaway-sort-heading">Field</h3>
           <div role="radiogroup" aria-labelledby="castaway-sort-field-heading">

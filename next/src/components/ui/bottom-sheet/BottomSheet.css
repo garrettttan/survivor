@@ -62,8 +62,26 @@ html:has(.bottom-sheet[open]) {
   padding: var(--space-md) var(--space-md) calc(var(--space-section) + env(safe-area-inset-bottom));
 }
 
+.bottom-sheet-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* Adds to the content's gap, since a title needs more room under it than the close button alone */
+.bottom-sheet-header-with-title {
+  margin-bottom: var(--space-sm);
+}
+
+.bottom-sheet-title {
+  margin: 0;
+  font: var(--type-display);
+}
+
+/* The auto margin keeps the button on the right when there is no title */
 .bottom-sheet-close {
-  align-self: flex-end;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
