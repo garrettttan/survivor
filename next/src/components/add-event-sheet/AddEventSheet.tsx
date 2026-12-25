@@ -11,9 +11,8 @@ export interface AddEventSheetProps {
 
 export function AddEventSheet({ eventLabels, onClose }: AddEventSheetProps) {
   return (
-    <BottomSheet aria-label="Add event" closeLabel="Close add event" onClose={onClose}>
+    <BottomSheet aria-label="Add event" title="Add event" closeLabel="Close add event sheet" onClose={onClose}>
       <div className="add-event-sheet">
-        <h2 className="add-event-title">Add event</h2>
         <div className="add-event-field">
           <label htmlFor="add-event-position" className="add-event-label">Position</label>
           <div className="add-event-position">

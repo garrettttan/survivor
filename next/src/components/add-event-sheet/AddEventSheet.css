@@ -4,11 +4,6 @@
   gap: var(--space-md);
 }
 
-.add-event-title {
-  margin: 0;
-  font: var(--type-display);
-}
-
 .add-event-field {
   display: flex;
   flex-direction: column;
