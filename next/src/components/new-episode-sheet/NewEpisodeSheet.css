@@ -34,6 +34,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* iOS Safari draws date inputs as a native control, with its own height and centered text */
+.new-episode-input[type="date"] {
+  appearance: none;
+}
+
+.new-episode-input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
 .new-episode-input::placeholder {
   color: var(--color-text-muted);
   opacity: 1;   /* Firefox fades placeholders */
