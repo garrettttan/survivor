@@ -15,6 +15,13 @@
       "when": 1798090897964,
       "tag": "0001_scoring_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798165943235,
+      "tag": "0002_castaways",
+      "breakpoints": true
     }
   ]
 }
