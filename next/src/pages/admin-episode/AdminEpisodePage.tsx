@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router';
 import type { AdminEpisodeResponse } from 'shared/admin-episode';
 import { fetchAdminEpisode } from '../../api/admin-episode';
 import { EpisodeHeader } from '../../components/episode-header/EpisodeHeader';
+import { Button } from '../../components/ui';
+import './AdminEpisodePage.css';
 
 export interface AdminEpisodePageProps {
   episodeId: number;
@@ -30,6 +32,17 @@ export function AdminEpisodePage({ episodeId }: AdminEpisodePageProps) {
   return (
     <main className="page">
       <EpisodeHeader episode={episode} onBack={() => navigate('/admin')} />
+      {episode && <AdminEpisodeContent />}
     </main>
+  );
+}
+
+function AdminEpisodeContent() {
+  return (
+    <div className="admin-episode-actions">
+      {/* Neither does anything until its form is built */}
+      <Button variant="secondary-ground" label="Edit details" />
+      <Button variant="primary-ground" label="Add event" />
+    </div>
   );
 }
