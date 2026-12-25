@@ -39,7 +39,7 @@ export function AdminEpisodePage({ episodeId }: AdminEpisodePageProps) {
   );
 }
 
-function AdminEpisodeContent({ episode: { eventGroups } }: { episode: AdminEpisodeResponse }) {
+function AdminEpisodeContent({ episode: { id, eventGroups } }: { episode: AdminEpisodeResponse }) {
   const [addingEvent, setAddingEvent] = useState(false);
 
   return (
@@ -61,7 +61,11 @@ function AdminEpisodeContent({ episode: { eventGroups } }: { episode: AdminEpiso
         ))}
       </section>
       {addingEvent && (
-        <AddEventSheet eventLabels={eventGroups.map(({ label }) => label)} onClose={() => setAddingEvent(false)} />
+        <AddEventSheet
+          episodeId={id}
+          eventLabels={eventGroups.map(({ label }) => label)}
+          onClose={() => setAddingEvent(false)}
+        />
       )}
     </>
   );
