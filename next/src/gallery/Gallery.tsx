@@ -47,7 +47,7 @@ function ButtonExamples({ variant }: { variant: ButtonProps['variant'] }) {
         gap: 'var(--space-md)',
         padding: 'var(--space-md)',
         borderRadius: 'var(--radius-card)',
-        background: variant === 'ground' || variant === 'primary-on-ground' ? 'var(--color-bg-primary)' : 'var(--color-surface)',
+        background: variant === 'secondary-ground' || variant === 'primary-ground' ? 'var(--color-bg-primary)' : 'var(--color-surface)',
       }}
     >
       <Button variant={variant} label="Text only" />
@@ -304,8 +304,8 @@ export function Gallery() {
       <GallerySection name="Button">
         <ButtonExamples variant="primary" />
         <ButtonExamples variant="secondary" />
-        <ButtonExamples variant="primary-on-ground" />
-        <ButtonExamples variant="ground" />
+        <ButtonExamples variant="primary-ground" />
+        <ButtonExamples variant="secondary-ground" />
       </GallerySection>
       <GallerySection name="Card">
         <div style={{ width: '100%', maxWidth: 390 }}>

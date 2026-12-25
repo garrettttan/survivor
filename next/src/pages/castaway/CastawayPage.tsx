@@ -60,7 +60,7 @@ export function CastawayPage({ castawayId }: CastawayPageProps) {
   return (
     <main className="page">
       <header className="castaway-header">
-        <Button variant="ground" icon="arrow-left" aria-label="Back" onClick={() => window.history.back()} />
+        <Button variant="secondary-ground" icon="arrow-left" aria-label="Back" onClick={() => window.history.back()} />
         {castaway ? <CastawayHeader castaway={castaway} /> : <h1 className="castaway-not-found">Castaway not found</h1>}
       </header>
       {castaway && castaway.advantages.length > 0 && (

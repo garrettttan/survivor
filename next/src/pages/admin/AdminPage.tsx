@@ -25,14 +25,14 @@ export function AdminPage() {
         <h1 className="admin-title">Admin</h1>
         {/* Does nothing until the season picker is built */}
         <Button
-          variant="ground"
+          variant="secondary-ground"
           label={`Season ${homeData.seasonNumber}`}
           icon="chevron-down"
           className="admin-season-button"
         />
       </header>
       {/* Does nothing until episode entry is built */}
-      <Button variant="primary-on-ground" label="Log new episode" />
+      <Button variant="primary-ground" label="Log new episode" />
       <section aria-labelledby="episodes-heading" className="page-section">
         <h2 id="episodes-heading" className="page-section-heading">Episodes</h2>
         <Card>

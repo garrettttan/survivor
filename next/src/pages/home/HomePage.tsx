@@ -138,7 +138,7 @@ export function HomePage() {
             value={castawayFilter}
             onChange={setCastawayFilter}
           />
-          <Button variant="ground" icon="sort" aria-label="Sort castaways" onClick={() => setSortOpen(true)} />
+          <Button variant="secondary-ground" icon="sort" aria-label="Sort castaways" onClick={() => setSortOpen(true)} />
         </div>
         <CastawaysTable
           castaways={castaways.map(({ teamName, ...rest }) => ({
@@ -150,9 +150,9 @@ export function HomePage() {
         />
       </section>
       <footer className="page-footer">
-        <Button variant="ground" label="Scoring rules" onClick={openScoringSheet} />
+        <Button variant="secondary-ground" label="Scoring rules" onClick={openScoringSheet} />
         {/* Does nothing until the season picker is built */}
-        <Button variant="ground" label={`Season ${homeData.seasonNumber}`} icon="chevron-down" />
+        <Button variant="secondary-ground" label={`Season ${homeData.seasonNumber}`} icon="chevron-down" />
       </footer>
       {sortOpen && (
         <CastawaySortSheet sort={castawaySort} onChange={setCastawaySort} onClose={() => setSortOpen(false)} />

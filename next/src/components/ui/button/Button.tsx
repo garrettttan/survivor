@@ -9,8 +9,8 @@ type ButtonContent =
   | { label?: never; icon: IconName; 'aria-label': string };
 
 type ButtonStyle = {
-  /** `primary` and `secondary` sit on parchment surfaces, `primary-on-ground` and `ground` on the teal page ground. */
-  variant?: 'primary' | 'secondary' | 'primary-on-ground' | 'ground';
+  /** `primary` and `secondary` sit on parchment surfaces, `primary-ground` and `secondary-ground` on the teal page ground. */
+  variant?: 'primary' | 'secondary' | 'primary-ground' | 'secondary-ground';
 };
 
 export type ButtonProps = Omit<ComponentProps<'button'>, 'children'> & ButtonStyle & ButtonContent;
