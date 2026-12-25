@@ -33,7 +33,7 @@ export function AdminPage() {
           className="admin-season-button"
         />
       </header>
-      <Button variant="primary-ground" label="Log new episode" onClick={() => setNewEpisodeOpen(true)} />
+      <Button variant="primary-ground" label="Add episode" onClick={() => setNewEpisodeOpen(true)} />
       <section aria-labelledby="episodes-heading" className="page-section">
         <h2 id="episodes-heading" className="page-section-heading">Episodes</h2>
         <Card>
