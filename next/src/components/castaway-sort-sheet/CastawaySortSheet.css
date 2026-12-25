@@ -4,11 +4,6 @@
   gap: var(--space-md);
 }
 
-.castaway-sort-title {
-  margin: 0;
-  font: var(--type-display);
-}
-
 .castaway-sort-heading {
   margin: 0 0 var(--space-xs);
   color: var(--color-text-muted);

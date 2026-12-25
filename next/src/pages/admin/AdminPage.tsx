@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { AdminHomeResponse } from 'shared/admin-home';
 import { fetchAdminHome } from '../../api/admin-home';
+import { NewEpisodeSheet } from '../../components/new-episode-sheet/NewEpisodeSheet';
 import { Button, Card, CardRow } from '../../components/ui';
 import './AdminPage.css';
 
 export function AdminPage() {
   const [homeData, setHomeData] = useState<AdminHomeResponse>();
+  const [newEpisodeOpen, setNewEpisodeOpen] = useState(false);
 
   useEffect(() => {
     fetchAdminHome().then(setHomeData);
@@ -31,8 +33,7 @@ export function AdminPage() {
           className="admin-season-button"
         />
       </header>
-      {/* Does nothing until episode entry is built */}
-      <Button variant="primary-ground" label="Log new episode" />
+      <Button variant="primary-ground" label="Add episode" onClick={() => setNewEpisodeOpen(true)} />
       <section aria-labelledby="episodes-heading" className="page-section">
         <h2 id="episodes-heading" className="page-section-heading">Episodes</h2>
         <Card>
@@ -42,6 +43,13 @@ export function AdminPage() {
           ))}
         </Card>
       </section>
+      {newEpisodeOpen && (
+        <NewEpisodeSheet
+          // Episodes come newest first. The first episode of a season has none before it.
+          nextNumber={(homeData.episodes[0]?.number ?? 0) + 1}
+          onClose={() => setNewEpisodeOpen(false)}
+        />
+      )}
     </main>
   );
 }
