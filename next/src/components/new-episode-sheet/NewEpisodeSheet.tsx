@@ -32,8 +32,11 @@ export function NewEpisodeSheet({ nextNumber, onClose }: NewEpisodeSheetProps) {
   );
 }
 
-// Today as YYYY-MM-DD, which date inputs need and en-CA happens to use. Not toISOString, because that is in UTC,
-// where it is already tomorrow on a US evening.
+// Today in the local timezone, as the YYYY-MM-DD that date inputs need. Not toISOString, because that is in UTC, where
+// it is already tomorrow on a US evening.
 function getToday(): string {
-  return new Date().toLocaleDateString('en-CA');
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, '0');   // getMonth counts from 0
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${today.getFullYear()}-${month}-${day}`;
 }
