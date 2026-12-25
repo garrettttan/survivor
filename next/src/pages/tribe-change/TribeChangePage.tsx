@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { saveEvent } from '../../api/admin-event';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
 import { Button, Icon } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
@@ -26,6 +27,8 @@ export function TribeChangePage({ episodeId }: TribeChangePageProps) {
   const [placements, setPlacements] = useState<Placements>(new Map());
   // The tribe that tapping a castaway puts them on
   const [selectedTribeId, setSelectedTribeId] = useState<number | null>(MOCK_TRIBES[0].id);
+  // From the server's response to the last save
+  const [errors, setErrors] = useState<string[]>([]);
 
   useEffect(() => {
     // Navigating without a reload keeps the old scroll position, which would open this page partway down
@@ -40,6 +43,7 @@ export function TribeChangePage({ episodeId }: TribeChangePageProps) {
       newPlacements.set(castawayId, selectedTribeId);
     }
     setPlacements(newPlacements);
+    setErrors([]);   // they were about the old placements
   };
 
   return (
@@ -72,6 +76,8 @@ export function TribeChangePage({ episodeId }: TribeChangePageProps) {
           ))}
         </div>
       </section>
+      {errors.length > 0 && <SaveErrors errors={errors} />}
+      <Button variant="primary-ground" label="Save" onClick={() => saveEvent().then(setErrors)} />
     </main>
   );
 }
@@ -89,6 +95,17 @@ function TypePicker() {
           </button>
         );
       })}
+    </div>
+  );
+}
+
+function SaveErrors({ errors }: { errors: string[] }) {
+  return (
+    <div role="alert" className="save-errors">
+      <h2 className="save-errors-title">Can't save yet</h2>
+      <ul className="save-errors-list">
+        {errors.map(error => <li key={error}>{error}</li>)}
+      </ul>
     </div>
   );
 }
