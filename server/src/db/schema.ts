@@ -1,4 +1,4 @@
-import { integer, numeric, pgTable, primaryKey, text, unique } from 'drizzle-orm/pg-core';
+import { foreignKey, integer, numeric, pgTable, primaryKey, text, unique } from 'drizzle-orm/pg-core';
 import type { ScoredOutcomeType } from '../domain/outcome-types.js';
 
 export const seasons = pgTable('seasons', {
@@ -28,4 +28,46 @@ export const castaways = pgTable(
     },
     // Lets other tables' foreign keys check that a castaway is from the same season
     table => [unique().on(table.seasonNumber, table.id)],
+);
+
+export const teams = pgTable(
+    'teams',
+    {
+        id: integer().primaryKey().generatedAlwaysAsIdentity(),
+        seasonNumber: integer('season_number').references(() => seasons.number).notNull(),
+        name: text().notNull(),
+        winnerPickId: integer('winner_pick_id'),
+    },
+    table => [
+        unique().on(table.seasonNumber, table.name),
+        // Lets rosters' foreign key check that a team is from the same season
+        unique().on(table.seasonNumber, table.id),
+        // Includes the season so a team can't pick a winner from another one
+        foreignKey({
+            // Drizzle's default name is one character over Postgres's 63-character limit
+            name: 'teams_winner_pick_fk',
+            columns: [table.seasonNumber, table.winnerPickId],
+            foreignColumns: [castaways.seasonNumber, castaways.id],
+        }),
+    ],
+);
+
+export const rosters = pgTable(
+    'rosters',
+    {
+        seasonNumber: integer('season_number').notNull(),
+        teamId: integer('team_id').notNull(),
+        castawayId: integer('castaway_id').notNull(),
+    },
+    table => [
+        primaryKey({ columns: [table.teamId, table.castawayId] }),
+        foreignKey({
+            columns: [table.seasonNumber, table.teamId],
+            foreignColumns: [teams.seasonNumber, teams.id],
+        }),
+        foreignKey({
+            columns: [table.seasonNumber, table.castawayId],
+            foreignColumns: [castaways.seasonNumber, castaways.id],
+        }),
+    ],
 );
