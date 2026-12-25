@@ -1,4 +1,4 @@
-import { foreignKey, integer, numeric, pgTable, primaryKey, text, unique } from 'drizzle-orm/pg-core';
+import { date, foreignKey, integer, numeric, pgTable, primaryKey, text, unique } from 'drizzle-orm/pg-core';
 import type { ScoredOutcomeType } from '../domain/outcome-types.js';
 
 export const seasons = pgTable('seasons', {
@@ -70,4 +70,27 @@ export const rosters = pgTable(
             foreignColumns: [castaways.seasonNumber, castaways.id],
         }),
     ],
+);
+
+export const tribes = pgTable(
+    'tribes',
+    {
+        id: integer().primaryKey().generatedAlwaysAsIdentity(),
+        seasonNumber: integer('season_number').references(() => seasons.number).notNull(),
+        name: text().notNull(),
+        color: text().notNull(),
+    },
+    table => [unique().on(table.seasonNumber, table.name)],
+);
+
+export const episodes = pgTable(
+    'episodes',
+    {
+        id: integer().primaryKey().generatedAlwaysAsIdentity(),
+        seasonNumber: integer('season_number').references(() => seasons.number).notNull(),
+        number: integer().notNull(),
+        title: text().notNull(),
+        airDate: date('air_date', { mode: 'string' }).notNull(),
+    },
+    table => [unique().on(table.seasonNumber, table.number)],
 );
