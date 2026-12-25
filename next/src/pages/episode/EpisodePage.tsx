@@ -34,7 +34,7 @@ export function EpisodePage({ episodeId }: EpisodePageProps) {
   return (
     <main className="page">
       <header className="episode-header">
-        <Button variant="ground" icon="arrow-left" aria-label="Back" onClick={() => window.history.back()} />
+        <Button variant="secondary-ground" icon="arrow-left" aria-label="Back" onClick={() => window.history.back()} />
         {episode ? <EpisodeHeader {...episode} /> : <h1 className="episode-not-found">Episode not found</h1>}
       </header>
       {episode && <EpisodeContent episode={episode} />}
@@ -125,6 +125,6 @@ interface EpisodeNavButtonProps {
 }
 
 function EpisodeNavButton({ label, icon, episodeId }: EpisodeNavButtonProps) {
-  if (episodeId === undefined) return <Button variant="ground" label={label} icon={icon} disabled />;
-  return <ButtonLink variant="ground" label={label} icon={icon} href={getEpisodeHref(episodeId)} />;
+  if (episodeId === undefined) return <Button variant="secondary-ground" label={label} icon={icon} disabled />;
+  return <ButtonLink variant="secondary-ground" label={label} icon={icon} href={getEpisodeHref(episodeId)} />;
 }
