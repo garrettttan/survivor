@@ -55,7 +55,7 @@ export const teams = pgTable(
 export const rosters = pgTable(
     'rosters',
     {
-        seasonNumber: integer('season_number').references(() => seasons.number).notNull(),
+        seasonNumber: integer('season_number').notNull(),
         teamId: integer('team_id').notNull(),
         castawayId: integer('castaway_id').notNull(),
     },

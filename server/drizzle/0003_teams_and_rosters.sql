@@ -14,7 +14,6 @@ CREATE TABLE "teams" (
 	CONSTRAINT "teams_season_number_id_unique" UNIQUE("season_number","id")
 );
 --> statement-breakpoint
-ALTER TABLE "rosters" ADD CONSTRAINT "rosters_season_number_seasons_number_fk" FOREIGN KEY ("season_number") REFERENCES "public"."seasons"("number") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "rosters" ADD CONSTRAINT "rosters_season_number_team_id_teams_season_number_id_fk" FOREIGN KEY ("season_number","team_id") REFERENCES "public"."teams"("season_number","id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "rosters" ADD CONSTRAINT "rosters_season_number_castaway_id_castaways_season_number_id_fk" FOREIGN KEY ("season_number","castaway_id") REFERENCES "public"."castaways"("season_number","id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "teams" ADD CONSTRAINT "teams_season_number_seasons_number_fk" FOREIGN KEY ("season_number") REFERENCES "public"."seasons"("number") ON DELETE no action ON UPDATE no action;--> statement-breakpoint

@@ -1,5 +1,5 @@
 {
-  "id": "587d90f0-cac4-42b4-a1f2-4a4088d7aa66",
+  "id": "78ed4e41-af50-4cc4-9d44-5f412566ec06",
   "prevId": "8feac522-8bfd-4185-b8a5-8db62df224ea",
   "version": "7",
   "dialect": "postgresql",
@@ -106,19 +106,6 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "rosters_season_number_seasons_number_fk": {
-          "name": "rosters_season_number_seasons_number_fk",
-          "tableFrom": "rosters",
-          "tableTo": "seasons",
-          "columnsFrom": [
-            "season_number"
-          ],
-          "columnsTo": [
-            "number"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
         "rosters_season_number_team_id_teams_season_number_id_fk": {
           "name": "rosters_season_number_team_id_teams_season_number_id_fk",
           "tableFrom": "rosters",
