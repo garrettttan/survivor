@@ -5,6 +5,8 @@ import './BottomSheet.css';
 export interface BottomSheetProps {
   /** Names the sheet for screen readers, e.g. "Amie". */
   'aria-label': string;
+  /** Shown as a heading beside the close button. Leave it out when the content has its own header. */
+  title?: string;
   /** Names the close button for screen readers, e.g. "Close team sheet". */
   closeLabel: string;
   /** Called once the sheet has slid closed. Stop rendering it in response. */
@@ -13,7 +15,7 @@ export interface BottomSheetProps {
 }
 
 // Slides up over the page. Open for as long as it is rendered.
-export function BottomSheet({ 'aria-label': ariaLabel, closeLabel, onClose, children }: BottomSheetProps) {
+export function BottomSheet({ 'aria-label': ariaLabel, title, closeLabel, onClose, children }: BottomSheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   // showModal, unlike the `open` attribute, traps focus and closes on Escape
@@ -43,13 +45,16 @@ export function BottomSheet({ 'aria-label': ariaLabel, closeLabel, onClose, chil
       onClick={event => { if (event.target === event.currentTarget) close(); }}
     >
       <div className="bottom-sheet-content">
-        <Button
-          variant="secondary"
-          icon="close"
-          aria-label={closeLabel}
-          className="bottom-sheet-close"
-          onClick={close}
-        />
+        <div className={title ? 'bottom-sheet-header bottom-sheet-header-with-title' : 'bottom-sheet-header'}>
+          {title && <h2 className="bottom-sheet-title">{title}</h2>}
+          <Button
+            variant="secondary"
+            icon="close"
+            aria-label={closeLabel}
+            className="bottom-sheet-close"
+            onClick={close}
+          />
+        </div>
         {children}
       </div>
     </dialog>
