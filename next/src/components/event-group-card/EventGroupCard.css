@@ -1,0 +1,22 @@
+/* Sets the castaway apart from the bold text before their name */
+.episode-event .card-row-title .card-header-link {
+  font-weight: var(--weight-body);
+}
+
+/* Keeps the points level with the first line when there are voters under it */
+.episode-event .card-row {
+  align-items: baseline;
+}
+
+.episode-voters {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(var(--space-sm) + var(--space-xs));
+  color: var(--color-text);
+}
+
+.episode-points-each {
+  color: var(--color-text-muted);
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}

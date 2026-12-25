@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import type { EpisodeEvent, EpisodeResponse } from 'shared/episode';
+import type { EpisodeResponse } from 'shared/episode';
 import { fetchEpisode } from '../../api/episode';
-import { CastawayLink } from '../../components/castaway-link/CastawayLink';
+import { EpisodeHeader } from '../../components/episode-header/EpisodeHeader';
+import { EventGroupCard } from '../../components/event-group-card/EventGroupCard';
 import { TeamName } from '../../components/team-name/TeamName';
 import { UrlTeamSheet } from '../../components/team-sheet/UrlTeamSheet';
-import { Button, ButtonLink, Card, CardHeader, CardRow, ClickableCardRow, TitleHeader } from '../../components/ui';
+import { Button, ButtonLink, Card, CardRow, ClickableCardRow } from '../../components/ui';
 import { formatPoints } from '../../format-points';
 import { getEpisodeHref, getTeamHref } from '../../routes';
 import { getTeamColors } from '../../team-colors';
@@ -34,26 +35,11 @@ export function EpisodePage({ episodeId }: EpisodePageProps) {
 
   return (
     <main className="page">
-      <header className="episode-header">
-        <Button variant="secondary-ground" icon="arrow-left" aria-label="Back" onClick={() => window.history.back()} />
-        {episode ? <EpisodeHeader {...episode} /> : <h1 className="episode-not-found">Episode not found</h1>}
-      </header>
+      <EpisodeHeader episode={episode} onBack={() => window.history.back()} />
       {episode && <EpisodeContent episode={episode} />}
       <UrlTeamSheet />
     </main>
   );
-}
-
-function EpisodeHeader({ number, title, airDate }: EpisodeResponse) {
-  // A date-only string parses as midnight UTC, which is the day before in US time zones
-  const monthAndDay = new Date(airDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  const date = (
-    <time dateTime={airDate} className="episode-date">
-      <span className="episode-month-and-day">{monthAndDay}</span>
-      {airDate.slice(0, 4)}
-    </time>
-  );
-  return <TitleHeader title={`Episode ${number}`} caption={title} rightCaption={date} onGround />;
 }
 
 function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
@@ -81,12 +67,7 @@ function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
       {eventGroups.length > 0 && (
         <section aria-labelledby="what-happened-heading" className="page-section">
           <h2 id="what-happened-heading" className="page-section-heading">What happened</h2>
-          {eventGroups.map(({ label, events }, i) => (
-            <Card key={i}>
-              <CardHeader>{label}</CardHeader>
-              {events.map((event, j) => <EventRow key={j} event={event} />)}
-            </Card>
-          ))}
+          {eventGroups.map((group, i) => <EventGroupCard key={i} group={group} />)}
         </section>
       )}
       <nav aria-label="Episode navigation" className="episode-nav">
@@ -94,28 +75,6 @@ function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
         <EpisodeNavButton label="Next episode" icon="arrow-right" episodeId={nextEpisodeId} />
       </nav>
     </>
-  );
-}
-
-function EventRow({ event }: { event: EpisodeEvent }) {
-  return <div className="episode-event">{event.type === 'votes' ? <VotesRow {...event} /> : <OutcomeRow {...event} />}</div>;
-}
-
-function OutcomeRow({ text, castaway, points }: Extract<EpisodeEvent, { type: 'outcome' }>) {
-  return <CardRow title={<>{text} · <CastawayLink {...castaway} /></>} rightText={formatPoints(points)} />;
-}
-
-function VotesRow({ target, voters, pointsEach }: Extract<EpisodeEvent, { type: 'votes' }>) {
-  return (
-    <CardRow
-      title={<>{voters.length} {voters.length === 1 ? 'vote' : 'votes'} for <CastawayLink {...target} /></>}
-      subtitle={
-        <span className="episode-voters">
-          {voters.map(voter => <CastawayLink key={voter.id} {...voter} />)}
-        </span>
-      }
-      rightText={<>{formatPoints(pointsEach)} <span className="episode-points-each">ea</span></>}
-    />
   );
 }
 
