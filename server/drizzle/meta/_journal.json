@@ -8,6 +8,13 @@
       "when": 1798082355701,
       "tag": "0000_huge_toad",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798090897964,
+      "tag": "0001_scoring_rules",
+      "breakpoints": true
     }
   ]
 }
