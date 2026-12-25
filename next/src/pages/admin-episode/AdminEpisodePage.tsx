@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { AdminEpisodeResponse } from 'shared/admin-episode';
 import { fetchAdminEpisode } from '../../api/admin-episode';
+import { AddEventSheet } from '../../components/add-event-sheet/AddEventSheet';
 import { EpisodeHeader } from '../../components/episode-header/EpisodeHeader';
 import { EventGroupCard } from '../../components/event-group-card/EventGroupCard';
 import { Button } from '../../components/ui';
@@ -39,12 +40,14 @@ export function AdminEpisodePage({ episodeId }: AdminEpisodePageProps) {
 }
 
 function AdminEpisodeContent({ episode: { eventGroups } }: { episode: AdminEpisodeResponse }) {
+  const [addingEvent, setAddingEvent] = useState(false);
+
   return (
     <>
       <div className="admin-episode-actions">
-        {/* Neither does anything until its form is built */}
+        {/* Does nothing until the details form is built */}
         <Button variant="secondary-ground" label="Edit details" />
-        <Button variant="primary-ground" label="Add event" />
+        <Button variant="primary-ground" label="Add event" onClick={() => setAddingEvent(true)} />
       </div>
       <section aria-labelledby="events-heading" className="page-section">
         <div className="admin-episode-events-header">
@@ -57,6 +60,9 @@ function AdminEpisodeContent({ episode: { eventGroups } }: { episode: AdminEpiso
           <EventGroupCard key={i} group={group} onEdit={() => {}} />
         ))}
       </section>
+      {addingEvent && (
+        <AddEventSheet eventLabels={eventGroups.map(({ label }) => label)} onClose={() => setAddingEvent(false)} />
+      )}
     </>
   );
 }
