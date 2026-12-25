@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes, useParams } from 'react-router';
 import { AdminPage } from './pages/admin/AdminPage';
+import { AdminEpisodePage } from './pages/admin-episode/AdminEpisodePage';
 import { CastawayPage } from './pages/castaway/CastawayPage';
 import { EpisodePage } from './pages/episode/EpisodePage';
 import { HomePage } from './pages/home/HomePage';
@@ -14,6 +15,7 @@ export function App() {
         <Route path="/castaways/:id" element={<CastawayRoute />} />
         <Route path="/episodes/:id" element={<EpisodeRoute />} />
         <Route path="/admin" element={<AdminPage />} />
+        <Route path="/admin/episodes/:id" element={<AdminEpisodeRoute />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
     </BrowserRouter>
@@ -29,4 +31,9 @@ function CastawayRoute() {
 function EpisodeRoute() {
   const episodeId = Number(useParams().id);
   return <EpisodePage key={episodeId} episodeId={episodeId} />;
+}
+
+function AdminEpisodeRoute() {
+  const episodeId = Number(useParams().id);
+  return <AdminEpisodePage key={episodeId} episodeId={episodeId} />;
 }

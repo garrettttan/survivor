@@ -6,6 +6,10 @@ export function getEpisodeHref(episodeId: number): string {
   return `/episodes/${episodeId}`;
 }
 
+export function getAdminEpisodeHref(episodeId: number): string {
+  return `/admin/episodes/${episodeId}`;
+}
+
 // The team's sheet, open over the home page or the page at `pageHref`
 export function getTeamHref(teamId: number, pageHref = '/'): string {
   return `${pageHref}?team=${teamId}`;

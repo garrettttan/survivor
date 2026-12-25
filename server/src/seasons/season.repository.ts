@@ -22,6 +22,14 @@ export class SeasonRepository {
       .orderBy(desc(episodes.number));
   }
 
+  async findEpisode(id: number): Promise<{ id: number, number: number, title: string, airDate: string } | undefined> {
+    const [episode] = await this.db
+      .select({ id: episodes.id, number: episodes.number, title: episodes.title, airDate: episodes.airDate })
+      .from(episodes)
+      .where(eq(episodes.id, id));
+    return episode;
+  }
+
   findScoringRules(seasonNumber: number): Promise<{ outcomeType: ScoredOutcomeType, points: number }[]> {
     return this.db
       .select({ outcomeType: scoringRules.outcomeType, points: scoringRules.points })

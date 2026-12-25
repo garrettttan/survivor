@@ -9,7 +9,8 @@
       "rewrites": [
         { "source": "/episodes/(.*)", "destination": "/index.html" },
         { "source": "/castaways/(.*)", "destination": "/index.html" },
-        { "source": "/admin", "destination": "/index.html" }
+        { "source": "/admin", "destination": "/index.html" },
+        { "source": "/admin/(.*)", "destination": "/index.html" }
       ]
     },
     "api": {
