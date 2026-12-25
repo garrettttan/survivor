@@ -2,7 +2,7 @@ import { Controller, Get, Inject, NotFoundException } from '@nestjs/common';
 import type { Castaway, Episode, HomeResponse, TeamStanding } from 'shared/home';
 import type { ScoringCategory, ScoringRule } from 'shared/scoring';
 import { SeasonRepository } from './season.repository.js';
-import { SCORED_OUTCOMES } from '../domain/outcome-types.js';
+import { SCORING_CATEGORIES } from '../domain/outcome-types.js';
 
 @Controller('seasons')
 export class SeasonsController {
@@ -25,29 +25,19 @@ export class SeasonsController {
     if (!latestSeason) throw new NotFoundException();
 
     const scoringRules = await this.seasonRepository.findScoringRules(latestSeason.number);
-    // The sheet shows rules in the order it gets them, and the query doesn't guarantee one
-    const displayOrder = Object.keys(SCORED_OUTCOMES);
-    scoringRules.sort((a, b) => displayOrder.indexOf(a.outcomeType) - displayOrder.indexOf(b.outcomeType));
+    const pointsByType = new Map(scoringRules.map(({ outcomeType, points }) => [outcomeType, points]));
 
-    const categories = new Map<string, ScoringCategory>();
-    scoringRules.forEach(({ outcomeType, points }) => {
-      const outcomeInfo = SCORED_OUTCOMES[outcomeType];
-      const rule: ScoringRule = {
-        name: outcomeInfo.name,
-        description: outcomeInfo.description,
-        points,
-      };
-      const category = categories.get(outcomeInfo.category);
-      if (category) {
-        category.rules.push(rule);
-      } else {
-        categories.set(outcomeInfo.category, {
-          name: outcomeInfo.category,
-          rules: [rule],
-        });
+    const categories: ScoringCategory[] = [];
+    for (const { name: categoryName, outcomes } of SCORING_CATEGORIES) {
+      const rules: ScoringRule[] = [];
+      for (const { outcomeType, name, description } of outcomes) {
+        const points = pointsByType.get(outcomeType);
+        // Not every outcome is scored every season, and 0 is a valid score
+        if (points !== undefined) rules.push({ name, description, points });
       }
-    });
-    return [...categories.values()];
+      if (rules.length > 0) categories.push({ name: categoryName, rules });
+    }
+    return categories;
   }
 }
 
