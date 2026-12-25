@@ -3,3 +3,15 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--space-sm);
 }
+
+.admin-episode-events-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Two classes, to win over .button whichever stylesheet loads last */
+.button.admin-episode-reorder {
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}

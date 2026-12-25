@@ -20,6 +20,21 @@ export function CardHeader({ children }: CardHeaderProps) {
   return <div className="card-header">{children}</div>;
 }
 
+export interface EditableCardHeaderProps {
+  label: string;
+  onEdit: () => void;
+}
+
+// Only the header is a button, not the whole card, because the rows under it can have links of their own
+export function EditableCardHeader({ label, onEdit }: EditableCardHeaderProps) {
+  return (
+    <button type="button" aria-label={`Edit ${label}`} className="card-header card-header-interactive" onClick={onEdit}>
+      {label}
+      <Icon name="edit" className="card-header-icon" />
+    </button>
+  );
+}
+
 export interface ExpandableCardHeaderProps extends CardHeaderProps {
   /** Shown under the header while it is open. */
   details: ReactNode;
