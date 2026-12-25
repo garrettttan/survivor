@@ -57,6 +57,15 @@
   background-color: var(--color-surface-strong);
 }
 
+.button-primary-on-ground {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.button-primary-on-ground:hover:not(:disabled) {
+  background-color: var(--color-surface-sunken);
+}
+
 .button-ground {
   border: 1px solid var(--color-border-on-bg);
   background-color: var(--color-action-strong);
@@ -73,6 +82,7 @@
 }
 
 /* The action color is the same teal as the page ground, so the ring would disappear there */
+.button-primary-on-ground:focus-visible,
 .button-ground:focus-visible {
   outline-color: var(--color-text-on-bg);
 }

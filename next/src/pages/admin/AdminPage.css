@@ -1,0 +1,17 @@
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-title {
+  margin: 0;
+  font: var(--type-display);
+}
+
+/* Two classes, to win over .button whichever stylesheet loads last */
+.button.admin-season-button {
+  flex-direction: row-reverse;   /* puts the chevron after the label */
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}

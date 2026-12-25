@@ -1,0 +1,47 @@
+import { useEffect, useState } from 'react';
+import type { HomeResponse } from 'shared/home';
+import { fetchHome } from '../../api/home';
+import { Button, Card, CardRow } from '../../components/ui';
+import './AdminPage.css';
+
+export function AdminPage() {
+  const [homeData, setHomeData] = useState<HomeResponse>();
+
+  useEffect(() => {
+    fetchHome().then(setHomeData);
+  }, []);
+
+  if (!homeData) {
+    return (
+      <main className="page">
+        <h1>Loading</h1>
+      </main>
+    );
+  }
+
+  return (
+    <main className="page">
+      <header className="admin-header">
+        <h1 className="admin-title">Admin</h1>
+        {/* Does nothing until the season picker is built */}
+        <Button
+          variant="ground"
+          label={`Season ${homeData.seasonNumber}`}
+          icon="chevron-down"
+          className="admin-season-button"
+        />
+      </header>
+      {/* Does nothing until episode entry is built */}
+      <Button variant="primary-on-ground" label="Log new episode" />
+      <section aria-labelledby="episodes-heading" className="page-section">
+        <h2 id="episodes-heading" className="page-section-heading">Episodes</h2>
+        <Card>
+          {/* Not links until episode editing is built */}
+          {homeData.episodes.map(({ id, number, title, events }) => (
+            <CardRow key={id} title={`${number}. ${title}`} subtitle={events.join(' · ')} />
+          ))}
+        </Card>
+      </section>
+    </main>
+  );
+}
