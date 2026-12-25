@@ -1,0 +1,45 @@
+.new-episode-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.new-episode-number-and-date {
+  display: grid;
+  grid-template-columns: 6.25rem 1fr;
+  gap: var(--space-sm);
+}
+
+.new-episode-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;   /* lets the date shrink to its column instead of widening it */
+  color: var(--color-text-muted);
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+.new-episode-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--space-section) + var(--space-md));   /* 48px */
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-default);
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text);
+  font: var(--type-body);
+  font-weight: var(--weight-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.new-episode-input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;   /* Firefox fades placeholders */
+}
+
+.new-episode-input:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: -1px;   /* covers the border */
+}
