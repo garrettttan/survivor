@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import type { AdminHomeResponse } from 'shared/admin-home';
 import { fetchAdminHome } from '../../api/admin-home';
 import { NewEpisodeSheet } from '../../components/new-episode-sheet/NewEpisodeSheet';
-import { Button, Card, CardRow } from '../../components/ui';
+import { Button, Card, ClickableCardRow } from '../../components/ui';
+import { getAdminEpisodeHref } from '../../routes';
 import './AdminPage.css';
 
 export function AdminPage() {
@@ -37,9 +38,13 @@ export function AdminPage() {
       <section aria-labelledby="episodes-heading" className="page-section">
         <h2 id="episodes-heading" className="page-section-heading">Episodes</h2>
         <Card>
-          {/* Not links until episode editing is built */}
           {homeData.episodes.map(({ id, number, title, events }) => (
-            <CardRow key={id} title={`${number}. ${title}`} subtitle={events.join(' · ')} />
+            <ClickableCardRow
+              key={id}
+              title={`${number}. ${title}`}
+              subtitle={events.join(' · ')}
+              href={getAdminEpisodeHref(id)}
+            />
           ))}
         </Card>
       </section>
