@@ -1,18 +1,17 @@
-import type { ReactNode } from 'react';
 import type { EpisodeResponse } from 'shared/episode';
-import { TitleHeader } from '../ui';
+import { Button, TitleHeader } from '../ui';
 import './EpisodeHeader.css';
 
 export interface EpisodeHeaderProps {
   /** Null when there is no such episode. */
   episode: Pick<EpisodeResponse, 'number' | 'title' | 'airDate'> | null;
-  backButton: ReactNode;
+  onBack: () => void;
 }
 
-export function EpisodeHeader({ episode, backButton }: EpisodeHeaderProps) {
+export function EpisodeHeader({ episode, onBack }: EpisodeHeaderProps) {
   return (
     <header className="episode-header">
-      {backButton}
+      <Button variant="secondary-ground" icon="arrow-left" aria-label="Back" onClick={onBack} />
       {episode ? (
         <TitleHeader
           title={`Episode ${episode.number}`}

@@ -34,12 +34,7 @@ export function EpisodePage({ episodeId }: EpisodePageProps) {
 
   return (
     <main className="page">
-      <EpisodeHeader
-        episode={episode}
-        backButton={
-          <Button variant="secondary-ground" icon="arrow-left" aria-label="Back" onClick={() => window.history.back()} />
-        }
-      />
+      <EpisodeHeader episode={episode} onBack={() => window.history.back()} />
       {episode && <EpisodeContent episode={episode} />}
     </main>
   );
