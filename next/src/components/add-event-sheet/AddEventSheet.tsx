@@ -1,4 +1,4 @@
-import { getNewTribeChangeHref } from '../../routes';
+import { getNewEventHref } from '../../routes';
 import { BottomSheet, Card, ClickableCardRow, Icon } from '../ui';
 import './AddEventSheet.css';
 
@@ -30,7 +30,7 @@ export function AddEventSheet({ episodeId, eventLabels, onClose }: AddEventSheet
           <div className="add-event-types">
             <Card>
               {/* The other types come once their forms are built */}
-              <ClickableCardRow title="Tribe change" href={getNewTribeChangeHref(episodeId)} />
+              <ClickableCardRow title="Tribe change" href={getNewEventHref(episodeId, 'tribeChange')} />
             </Card>
           </div>
         </section>
