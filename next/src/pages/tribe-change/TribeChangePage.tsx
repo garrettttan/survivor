@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import type { GameStateResponse } from 'shared/game-state';
+import { fetchGameState } from '../../api/game-state';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
 import { Button, Icon } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
@@ -7,25 +9,19 @@ import './TribeChangePage.css';
 
 const TRIBE_CHANGE_TYPES = ['Starting tribes', 'Swap', 'Move', 'Merge'];
 
-interface Tribe {
-  id: number;
-  name: string;
-  /** "#rrggbb" */
-  color: string;
-}
-
 export interface TribeChangePageProps {
   episodeId: number;
 }
 
 export function TribeChangePage({ episodeId }: TribeChangePageProps) {
   const navigate = useNavigate();
-  const [selectedTribeId, setSelectedTribeId] = useState<number | null>(MOCK_TRIBES[0].id);
+  const [gameState, setGameState] = useState<GameStateResponse>();
 
   useEffect(() => {
     // Navigating without a reload keeps the old scroll position, which would open this page partway down
     window.scrollTo(0, 0);
-  }, []);
+    fetchGameState(episodeId).then(setGameState);
+  }, [episodeId]);
 
   return (
     <main className="page">
@@ -39,10 +35,19 @@ export function TribeChangePage({ episodeId }: TribeChangePageProps) {
         <h1 className="tribe-change-title">Tribe change</h1>
       </header>
       <TypePicker />
-      <section aria-label="Placements" className="page-section">
-        <TribePicker selectedTribeId={selectedTribeId} onSelect={setSelectedTribeId} />
-      </section>
+      {gameState && <StartingTribesForm gameState={gameState} />}
     </main>
+  );
+}
+
+function StartingTribesForm({ gameState: { tribes } }: { gameState: GameStateResponse }) {
+  // Starts on "No tribe" if the season has no tribes yet
+  const [selectedTribeId, setSelectedTribeId] = useState<number | null>(tribes[0]?.id ?? null);
+
+  return (
+    <section aria-label="Placements" className="page-section">
+      <TribePicker tribes={tribes} selectedTribeId={selectedTribeId} onSelect={setSelectedTribeId} />
+    </section>
   );
 }
 
@@ -64,19 +69,20 @@ function TypePicker() {
 }
 
 interface TribePickerProps {
+  tribes: GameStateResponse['tribes'];
   /** Null when "No tribe" is selected. */
   selectedTribeId: number | null;
   onSelect: (tribeId: number | null) => void;
 }
 
-function TribePicker({ selectedTribeId, onSelect }: TribePickerProps) {
+function TribePicker({ tribes, selectedTribeId, onSelect }: TribePickerProps) {
   return (
     <div className="tribe-picker">
       <div className="tribe-picker-header">
         Tribe
       </div>
       <div className="tribe-picker-options">
-        {MOCK_TRIBES.map(({ id, name, color }) => {
+        {tribes.map(({ id, name, color }) => {
           const selected = id === selectedTribeId;
           return (
             <button
@@ -109,9 +115,3 @@ function TribePicker({ selectedTribeId, onSelect }: TribePickerProps) {
 function getTribeStyle(color: string) {
   return { backgroundColor: color, borderColor: color, color: getTextColor(color) };
 }
-
-// Mocked until there's an endpoint for a season's tribes
-const MOCK_TRIBES: Tribe[] = [
-  { id: 1, name: 'Savu', color: '#1f7a5a' },
-  { id: 2, name: 'Toka', color: '#c9931a' },
-];
