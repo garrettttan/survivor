@@ -1,9 +1,11 @@
-import { BrowserRouter, Route, Routes, useParams } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes, useParams, useSearchParams } from 'react-router';
 import { AdminPage } from './pages/admin/AdminPage';
 import { AdminEpisodePage } from './pages/admin-episode/AdminEpisodePage';
 import { CastawayPage } from './pages/castaway/CastawayPage';
 import { EpisodePage } from './pages/episode/EpisodePage';
 import { HomePage } from './pages/home/HomePage';
+import { TribeChangePage } from './pages/tribe-change/TribeChangePage';
+import { getAdminEpisodeHref } from './routes';
 import './styles/tokens.css';
 import './App.css';
 
@@ -16,6 +18,7 @@ export function App() {
         <Route path="/episodes/:id" element={<EpisodeRoute />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/admin/episodes/:id" element={<AdminEpisodeRoute />} />
+        <Route path="/admin/episodes/:id/events/new" element={<NewEventRoute />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
     </BrowserRouter>
@@ -36,4 +39,17 @@ function EpisodeRoute() {
 function AdminEpisodeRoute() {
   const episodeId = Number(useParams().id);
   return <AdminEpisodePage key={episodeId} episodeId={episodeId} />;
+}
+
+// The event has no ID until it's saved, so the URL says which type's form to show
+function NewEventRoute() {
+  const episodeId = Number(useParams().id);
+  const [searchParams] = useSearchParams();
+  switch (searchParams.get('type')) {
+    case 'tribeChange':
+      return <TribeChangePage key={episodeId} episodeId={episodeId} />;
+    default:
+      // `replace` keeps this URL out of the history, so Back doesn't land on it and redirect again
+      return <Navigate to={getAdminEpisodeHref(episodeId)} replace />;
+  }
 }

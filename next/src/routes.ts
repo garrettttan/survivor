@@ -1,3 +1,5 @@
+import type { GameEventPayload } from 'shared/game-event';
+
 export function getCastawayHref(castawayId: number): string {
   return `/castaways/${castawayId}`;
 }
@@ -8,6 +10,10 @@ export function getEpisodeHref(episodeId: number): string {
 
 export function getAdminEpisodeHref(episodeId: number): string {
   return `/admin/episodes/${episodeId}`;
+}
+
+export function getNewEventHref(episodeId: number, eventType: GameEventPayload['eventType']): string {
+  return `${getAdminEpisodeHref(episodeId)}/events/new?type=${eventType}`;
 }
 
 // The team's sheet, open over the home page or the page at `pageHref`
