@@ -1,19 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import type { GameStateResponse } from 'shared/game-state';
 import { saveEvent } from '../../api/admin-event';
+import { fetchGameState } from '../../api/game-state';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
 import { Button, Icon } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
 import './TribeChangePage.css';
 
 const TRIBE_CHANGE_TYPES = ['Starting tribes', 'Swap', 'Move', 'Merge'];
-
-interface Tribe {
-  id: number;
-  name: string;
-  /** "#rrggbb" */
-  color: string;
-}
 
 /** Tribe IDs by castaway ID. Null is "No tribe", and castaways who aren't placed yet are left out. */
 type Placements = ReadonlyMap<number, number | null>;
@@ -24,27 +19,13 @@ export interface TribeChangePageProps {
 
 export function TribeChangePage({ episodeId }: TribeChangePageProps) {
   const navigate = useNavigate();
-  const [placements, setPlacements] = useState<Placements>(new Map());
-  // The tribe that tapping a castaway puts them on
-  const [selectedTribeId, setSelectedTribeId] = useState<number | null>(MOCK_TRIBES[0].id);
-  // From the server's response to the last save
-  const [errors, setErrors] = useState<string[]>([]);
+  const [gameState, setGameState] = useState<GameStateResponse>();
 
   useEffect(() => {
     // Navigating without a reload keeps the old scroll position, which would open this page partway down
     window.scrollTo(0, 0);
-  }, []);
-
-  const togglePlacement = (castawayId: number) => {
-    const newPlacements = new Map(placements);
-    if (placements.get(castawayId) === selectedTribeId) {
-      newPlacements.delete(castawayId);
-    } else {
-      newPlacements.set(castawayId, selectedTribeId);
-    }
-    setPlacements(newPlacements);
-    setErrors([]);   // they were about the old placements
-  };
+    fetchGameState(episodeId).then(setGameState);
+  }, [episodeId]);
 
   return (
     <main className="page">
@@ -58,27 +39,57 @@ export function TribeChangePage({ episodeId }: TribeChangePageProps) {
         <h1 className="tribe-change-title">Tribe change</h1>
       </header>
       <TypePicker />
+      {gameState && <StartingTribesForm gameState={gameState} />}
+    </main>
+  );
+}
+
+function StartingTribesForm({ gameState: { tribes, castaways } }: { gameState: GameStateResponse }) {
+  const [placements, setPlacements] = useState<Placements>(new Map());
+  // The tribe that tapping a castaway puts them on. Starts on "No tribe" if the season has no tribes yet.
+  const [selectedTribeId, setSelectedTribeId] = useState<number | null>(tribes[0]?.id ?? null);
+  // From the server's response to the last save
+  const [errors, setErrors] = useState<string[]>([]);
+
+  const togglePlacement = (castawayId: number) => {
+    const newPlacements = new Map(placements);
+    if (placements.get(castawayId) === selectedTribeId) {
+      newPlacements.delete(castawayId);
+    } else {
+      newPlacements.set(castawayId, selectedTribeId);
+    }
+    setPlacements(newPlacements);
+    setErrors([]);   // they were about the old placements
+  };
+
+  return (
+    <>
       <section aria-label="Placements" className="page-section">
         <TribePicker
+          tribes={tribes}
           placements={placements}
-          unplacedCount={MOCK_CASTAWAYS.length - placements.size}
+          unplacedCount={castaways.length - placements.size}
           selectedTribeId={selectedTribeId}
           onSelect={setSelectedTribeId}
         />
         <div className="placement-grid">
-          {MOCK_CASTAWAYS.map(({ id, name }) => (
-            <CastawayTile
-              key={id}
-              name={name}
-              tribeId={placements.get(id)}
-              onClick={() => togglePlacement(id)}
-            />
-          ))}
+          {castaways.map(({ id, name }) => {
+            const tribeId = placements.get(id);
+            return (
+              <CastawayTile
+                key={id}
+                name={name}
+                tribeId={tribeId}
+                tribe={tribes.find(tribe => tribe.id === tribeId)}
+                onClick={() => togglePlacement(id)}
+              />
+            );
+          })}
         </div>
       </section>
       {errors.length > 0 && <SaveErrors errors={errors} />}
       <Button variant="primary-ground" label="Save" onClick={() => saveEvent().then(setErrors)} />
-    </main>
+    </>
   );
 }
 
@@ -111,6 +122,7 @@ function SaveErrors({ errors }: { errors: string[] }) {
 }
 
 interface TribePickerProps {
+  tribes: GameStateResponse['tribes'];
   placements: Placements;
   unplacedCount: number;
   /** Null when "No tribe" is selected. */
@@ -118,7 +130,7 @@ interface TribePickerProps {
   onSelect: (tribeId: number | null) => void;
 }
 
-function TribePicker({ placements, unplacedCount, selectedTribeId, onSelect }: TribePickerProps) {
+function TribePicker({ tribes, placements, unplacedCount, selectedTribeId, onSelect }: TribePickerProps) {
   const placedTribeIds = [...placements.values()];
   const countPlaced = (tribeId: number | null) => placedTribeIds.filter(id => id === tribeId).length;
 
@@ -131,7 +143,7 @@ function TribePicker({ placements, unplacedCount, selectedTribeId, onSelect }: T
         </span>
       </div>
       <div className="tribe-picker-options">
-        {MOCK_TRIBES.map(({ id, name, color }) => {
+        {tribes.map(({ id, name, color }) => {
           const selected = id === selectedTribeId;
           return (
             <button
@@ -165,12 +177,12 @@ interface CastawayTileProps {
   name: string;
   /** Null for "No tribe", undefined when they aren't placed yet. */
   tribeId: number | null | undefined;
+  /** The tribe that `tribeId` belongs to. */
+  tribe: GameStateResponse['tribes'][number] | undefined;
   onClick: () => void;
 }
 
-function CastawayTile({ name, tribeId, onClick }: CastawayTileProps) {
-  const tribe = MOCK_TRIBES.find(({ id }) => id === tribeId);
-
+function CastawayTile({ name, tribeId, tribe, onClick }: CastawayTileProps) {
   let stateClass = '';
   if (tribeId === null) stateClass = 'castaway-tile-no-tribe';
   if (tribeId === undefined) stateClass = 'castaway-tile-unplaced';
@@ -195,15 +207,3 @@ function CastawayTile({ name, tribeId, onClick }: CastawayTileProps) {
 function getTribeStyle(color: string) {
   return { backgroundColor: color, borderColor: color, color: getTextColor(color) };
 }
-
-// Mocked until there's an endpoint for a season's tribes and castaways
-const MOCK_TRIBES: Tribe[] = [
-  { id: 1, name: 'Savu', color: '#1f7a5a' },
-  { id: 2, name: 'Toka', color: '#c9931a' },
-];
-
-const MOCK_CASTAWAYS = [
-  'Kai Moreno', 'Priya Das', 'Lewis Tan', 'Sam Reyes', 'Rosa Lind', 'Jun Ito', 'Theo Park', 'Mara Bell', 'Ollie Grant',
-  'Ben Ortiz', 'Tessa Kim', 'Nina Patel', 'Cole Vance', 'Maya Lin', 'Eli Brooks', 'Zoe Hart', 'Owen Shaw', 'Iris Chen',
-  'Jude Fox', 'Ada Cruz', 'Noah Reid',
-].map((name, i) => ({ id: i + 1, name }));
