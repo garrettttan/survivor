@@ -18,7 +18,7 @@ export function TribeBadge({ name, color, eliminated = false }: TribeBadgeProps)
 }
 
 // Dark text on light tribe colors, light text on dark ones
-function getTextColor(background: string): string {
+export function getTextColor(background: string): string {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(background.slice(i, i + 2), 16));
   // Weighted because the eye sees green as brighter than red, and red as brighter than blue
   const brightness = 0.299 * r + 0.587 * g + 0.114 * b;   // 0 to 255

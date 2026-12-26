@@ -11,6 +11,7 @@ const paths = {
   'arrow-right': 'M4 12h16M13 5l7 7-7 7',
   'edit': 'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4',
   'sort': 'M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4',
+  'circle-minus': 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M8 12h8',
 };
 
 export type IconName = keyof typeof paths;
