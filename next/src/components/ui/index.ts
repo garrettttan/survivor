@@ -37,6 +37,6 @@ export type { BarChartBar, BarChartProps } from './bar-chart/BarChart';
 export { BottomSheet } from './bottom-sheet/BottomSheet';
 export type { BottomSheetProps } from './bottom-sheet/BottomSheet';
 export { TileButton } from './tile-button/TileButton';
-export type { TileButtonProps } from './tile-button/TileButton';
+export type { TileButtonProps, TileColors } from './tile-button/TileButton';
 export { TitleHeader } from './title-header/TitleHeader';
 export type { TitleHeaderProps } from './title-header/TitleHeader';
