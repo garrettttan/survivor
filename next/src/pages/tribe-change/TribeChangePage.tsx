@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import type { GameStateResponse } from 'shared/game-state';
 import type { Tribe } from 'shared/tribe';
 import { fetchGameState } from '../../api/game-state';
+import { getShortNames } from '../../castaway-short-names';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
 import { Button, Icon, TileButton, type TileColors } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
@@ -73,6 +74,8 @@ function StartingTribesForm({ gameState: { tribes, castaways } }: { gameState: G
   // The tribe that tapping a castaway puts them on. Starts on "No tribe" if the season has no tribes yet.
   const [selectedTribeId, setSelectedTribeId] = useState<number | null>(tribes[0]?.id ?? null);
 
+  const shortNames = getShortNames(castaways);
+
   const togglePlacement = (castawayId: number) => {
     const newPlacements = new Map(placements);
     if (placements.get(castawayId) === selectedTribeId) {
@@ -93,12 +96,12 @@ function StartingTribesForm({ gameState: { tribes, castaways } }: { gameState: G
         onSelect={setSelectedTribeId}
       />
       <div className="placement-grid">
-        {castaways.map(({ id, firstName, lastName }) => {
+        {castaways.map(({ id }) => {
           const tribeId = placements.get(id);
           return (
             <CastawayTile
               key={id}
-              name={`${firstName} ${lastName}`}
+              name={shortNames.get(id)!}
               tribeId={tribeId}
               tribe={tribes.find(tribe => tribe.id === tribeId)}
               onClick={() => togglePlacement(id)}
