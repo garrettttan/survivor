@@ -69,12 +69,12 @@ function StartingTribesForm({ gameState: { tribes, castaways } }: { gameState: G
         onSelect={setSelectedTribeId}
       />
       <div className="placement-grid">
-        {castaways.map(({ id, name }) => {
+        {castaways.map(({ id, firstName, lastName }) => {
           const tribeId = placements.get(id);
           return (
             <CastawayTile
               key={id}
-              name={name}
+              name={`${firstName} ${lastName}`}
               tribeId={tribeId}
               tribe={tribes.find(tribe => tribe.id === tribeId)}
               onClick={() => togglePlacement(id)}
@@ -160,7 +160,7 @@ interface CastawayTileProps {
   /** Null for "No tribe", undefined when they aren't placed yet. */
   tribeId: number | null | undefined;
   /** The tribe that `tribeId` belongs to. */
-  tribe: GameStateResponse['tribes'][number] | undefined;
+  tribe: Tribe | undefined;
   onClick: () => void;
 }
 
