@@ -1,7 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { desc, eq } from 'drizzle-orm';
+import { desc, eq, max } from 'drizzle-orm';
+import type { CastawaySimple } from 'shared/castaway';
+import type { Tribe } from 'shared/tribe';
 import { DB, type Db } from '../db/db.module.js';
-import { episodes, scoringRules, seasons } from '../db/schema.js';
+import { castaways, episodes, scoringRules, seasons, tribes } from '../db/schema.js';
 import type { ScoredOutcomeType } from '../domain/outcome-types.js';
 
 @Injectable()
@@ -9,8 +11,13 @@ export class SeasonRepository {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   /** Newest first. */
-  findAll(): Promise<{ number: number }[]> {
+  findAllSeasons(): Promise<{ number: number }[]> {
     return this.db.select({ number: seasons.number }).from(seasons).orderBy(desc(seasons.number));
+  }
+
+  async findLatestSeason(): Promise<number | null> {
+    const [{ latest }] = await this.db.select({ latest: max(seasons.number) }).from(seasons);
+    return latest;
   }
 
   /** Newest first. */
@@ -35,5 +42,24 @@ export class SeasonRepository {
       .select({ outcomeType: scoringRules.outcomeType, points: scoringRules.points })
       .from(scoringRules)
       .where(eq(scoringRules.seasonNumber, seasonNumber));
+  }
+
+  findTribes(seasonNumber: number): Promise<Tribe[]> {
+    return this.db
+      .select({ id: tribes.id, name: tribes.name, color: tribes.color })
+      .from(tribes)
+      .where(eq(tribes.seasonNumber, seasonNumber));
+  }
+
+  findCastaways(seasonNumber: number): Promise<CastawaySimple[]> {
+    return this.db
+      .select({
+        id: castaways.id,
+        firstName: castaways.firstName,
+        lastName: castaways.lastName,
+        nickname: castaways.nickname,
+      })
+      .from(castaways)
+      .where(eq(castaways.seasonNumber, seasonNumber));
   }
 }
