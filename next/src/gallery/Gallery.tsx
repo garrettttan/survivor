@@ -14,6 +14,7 @@ import {
   ExpandableCardHeader,
   ExpandableCardRow,
   Switcher,
+  TileButton,
   TitleHeader,
   type ButtonProps,
 } from '../components/ui';
@@ -361,6 +362,10 @@ export function Gallery() {
       </GallerySection>
       <GallerySection name="BottomSheet">
         <BottomSheetExample />
+      </GallerySection>
+      <GallerySection name="TileButton">
+        <TileButton label="Label only" />
+        <TileButton label="With a detail" detail="Savu" />
       </GallerySection>
       <GallerySection name="TitleHeader">
         <div style={{ width: '100%', maxWidth: 390, padding: 'var(--space-md)', background: 'var(--color-surface)' }}>

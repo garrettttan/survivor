@@ -5,7 +5,7 @@ import type { Tribe } from 'shared/tribe';
 import { saveEvent } from '../../api/admin-event';
 import { fetchGameState } from '../../api/game-state';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
-import { Button, Icon } from '../../components/ui';
+import { Button, Icon, TileButton } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
 import './TribeChangePage.css';
 
@@ -101,10 +101,14 @@ function TypePicker() {
         // The other types do nothing until their forms are built
         const selected = type === 'Starting tribes';
         return (
-          <button key={type} type="button" role="radio" aria-checked={selected} className="tribe-change-type">
-            {type}
-            {selected && <Icon name="check" />}
-          </button>
+          <TileButton
+            key={type}
+            label={type}
+            detail={selected && <Icon name="check" className="tribe-change-type-check" />}
+            role="radio"
+            aria-checked={selected}
+            className="tribe-change-type"
+          />
         );
       })}
     </div>
@@ -189,19 +193,19 @@ function CastawayTile({ name, tribeId, tribe, onClick }: CastawayTileProps) {
   if (tribeId === undefined) stateClass = 'castaway-tile-unplaced';
 
   return (
-    <button
-      type="button"
+    <TileButton
+      label={name}
+      detail={
+        <>
+          {tribe?.name}
+          {tribeId === null && <><Icon name="circle-minus" /> None</>}
+          {tribeId === undefined && 'Unplaced'}
+        </>
+      }
       className={`castaway-tile ${stateClass}`}
       style={tribe && getTribeStyle(tribe.color)}
       onClick={onClick}
-    >
-      <span className="castaway-tile-name">{name}</span>
-      <span className="castaway-tile-tribe">
-        {tribe?.name}
-        {tribeId === null && <><Icon name="circle-minus" /> None</>}
-        {tribeId === undefined && 'Unplaced'}
-      </span>
-    </button>
+    />
   );
 }
 

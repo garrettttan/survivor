@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { desc, eq, max } from 'drizzle-orm';
-import type { CastawaySimple } from 'shared/castaway';
+import type { CastawayName } from 'shared/castaway';
 import type { Tribe } from 'shared/tribe';
 import { DB, type Db } from '../db/db.module.js';
 import { castaways, episodes, scoringRules, seasons, tribes } from '../db/schema.js';
@@ -51,7 +51,7 @@ export class SeasonRepository {
       .where(eq(tribes.seasonNumber, seasonNumber));
   }
 
-  findCastaways(seasonNumber: number): Promise<CastawaySimple[]> {
+  findCastaways(seasonNumber: number): Promise<CastawayName[]> {
     return this.db
       .select({
         id: castaways.id,
