@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { GameStateResponse } from 'shared/game-state';
+import type { Tribe } from 'shared/tribe';
 import { fetchGameState } from '../../api/game-state';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
 import { Button, Icon } from '../../components/ui';
@@ -69,7 +70,7 @@ function TypePicker() {
 }
 
 interface TribePickerProps {
-  tribes: GameStateResponse['tribes'];
+  tribes: Tribe[];
   /** Null when "No tribe" is selected. */
   selectedTribeId: number | null;
   onSelect: (tribeId: number | null) => void;

@@ -11,7 +11,7 @@ export class SeasonsController {
 
   @Get()
   getSeasons(): Promise<{ number: number }[]> {
-    return this.seasonRepository.findAll();
+    return this.seasonRepository.findAllSeasons();
   }
 
   @Get('latest/home')
@@ -21,7 +21,7 @@ export class SeasonsController {
 
   @Get('latest/scoring')
   async getLatestScoring(): Promise<ScoringCategory[]> {
-    const [latestSeason] = await this.seasonRepository.findAll();
+    const [latestSeason] = await this.seasonRepository.findAllSeasons();
     if (!latestSeason) throw new NotFoundException();
 
     const scoringRules = await this.seasonRepository.findScoringRules(latestSeason.number);
