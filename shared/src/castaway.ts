@@ -15,7 +15,7 @@ export interface CastawayRef {
   eliminated: boolean;
 }
 
-export interface CastawaySimple {
+export interface CastawayName {
   id: number;
   firstName: string;
   lastName: string;
