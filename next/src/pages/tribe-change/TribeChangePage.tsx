@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { GameStateResponse } from 'shared/game-state';
+import type { Tribe } from 'shared/tribe';
 import { saveEvent } from '../../api/admin-event';
 import { fetchGameState } from '../../api/game-state';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
@@ -73,12 +74,12 @@ function StartingTribesForm({ gameState: { tribes, castaways } }: { gameState: G
           onSelect={setSelectedTribeId}
         />
         <div className="placement-grid">
-          {castaways.map(({ id, name }) => {
+          {castaways.map(({ id, firstName, lastName }) => {
             const tribeId = placements.get(id);
             return (
               <CastawayTile
                 key={id}
-                name={name}
+                name={`${firstName} ${lastName}`}
                 tribeId={tribeId}
                 tribe={tribes.find(tribe => tribe.id === tribeId)}
                 onClick={() => togglePlacement(id)}
@@ -122,7 +123,7 @@ function SaveErrors({ errors }: { errors: string[] }) {
 }
 
 interface TribePickerProps {
-  tribes: GameStateResponse['tribes'];
+  tribes: Tribe[];
   placements: Placements;
   unplacedCount: number;
   /** Null when "No tribe" is selected. */
@@ -178,7 +179,7 @@ interface CastawayTileProps {
   /** Null for "No tribe", undefined when they aren't placed yet. */
   tribeId: number | null | undefined;
   /** The tribe that `tribeId` belongs to. */
-  tribe: GameStateResponse['tribes'][number] | undefined;
+  tribe: Tribe | undefined;
   onClick: () => void;
 }
 

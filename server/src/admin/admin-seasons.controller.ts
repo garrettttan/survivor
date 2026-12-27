@@ -10,7 +10,7 @@ export class AdminSeasonsController {
 
   @Get('latest/home')
   async getLatestHome(): Promise<AdminHomeResponse> {
-    const [latestSeason] = await this.seasonRepository.findAll();
+    const [latestSeason] = await this.seasonRepository.findAllSeasons();
     if (!latestSeason) throw new NotFoundException();
 
     const episodes = await this.seasonRepository.findEpisodes(latestSeason.number);
