@@ -5,9 +5,7 @@
   gap: var(--space-xs);
   min-height: calc(var(--space-section) + var(--space-md));   /* 48px */
   padding: var(--space-sm);
-  /* Not the `border` shorthand, which would reset a border color set through className */
-  border-width: 1px;
-  border-style: solid;
+  border: 1px solid;
   border-radius: var(--radius-card);
   text-align: left;
   cursor: pointer;

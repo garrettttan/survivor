@@ -5,11 +5,35 @@ import type { Tribe } from 'shared/tribe';
 import { saveEvent } from '../../api/admin-event';
 import { fetchGameState } from '../../api/game-state';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
-import { Button, Icon, TileButton } from '../../components/ui';
+import { Button, Icon, TileButton, type TileColors } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
 import './TribeChangePage.css';
 
 const TRIBE_CHANGE_TYPES = ['Starting tribes', 'Swap', 'Move', 'Merge'];
+
+const TYPE_COLORS: TileColors = {
+  background: 'var(--color-action-strong)',
+  border: 'var(--color-border-on-bg)',
+  text: 'var(--color-text-on-bg)',
+};
+
+const SELECTED_TYPE_COLORS: TileColors = {
+  background: 'var(--color-surface)',
+  border: 'var(--color-surface)',
+  text: 'var(--color-text)',
+};
+
+const NO_TRIBE_COLORS: TileColors = {
+  background: 'var(--color-surface-strong)',
+  border: 'var(--color-border)',
+  text: 'var(--color-text)',
+};
+
+const UNPLACED_COLORS: TileColors = {
+  background: 'var(--color-surface)',
+  border: 'var(--color-error)',
+  text: 'var(--color-text)',
+};
 
 /** Tribe IDs by castaway ID. Null is "No tribe", and castaways who aren't placed yet are left out. */
 type Placements = ReadonlyMap<number, number | null>;
@@ -104,6 +128,7 @@ function TypePicker() {
           <TileButton
             key={type}
             label={type}
+            colors={selected ? SELECTED_TYPE_COLORS : TYPE_COLORS}
             detail={selected && <Icon name="check" className="tribe-change-type-check" />}
             role="radio"
             aria-checked={selected}
@@ -188,25 +213,26 @@ interface CastawayTileProps {
 }
 
 function CastawayTile({ name, tribeId, tribe, onClick }: CastawayTileProps) {
-  let stateClass = '';
-  if (tribeId === null) stateClass = 'castaway-tile-no-tribe';
-  if (tribeId === undefined) stateClass = 'castaway-tile-unplaced';
-
   return (
     <TileButton
       label={name}
+      colors={getTileColors(tribeId, tribe)}
       detail={
         <>
           {tribe?.name}
           {tribeId === null && <><Icon name="circle-minus" /> None</>}
-          {tribeId === undefined && 'Unplaced'}
+          {tribeId === undefined && <span className="castaway-tile-unplaced-label">Unplaced</span>}
         </>
       }
-      className={`castaway-tile ${stateClass}`}
-      style={tribe && getTribeStyle(tribe.color)}
+      className="castaway-tile"
       onClick={onClick}
     />
   );
+}
+
+function getTileColors(tribeId: number | null | undefined, tribe: Tribe | undefined): TileColors {
+  if (tribe) return { background: tribe.color, border: tribe.color, text: getTextColor(tribe.color) };
+  return tribeId === null ? NO_TRIBE_COLORS : UNPLACED_COLORS;
 }
 
 function getTribeStyle(color: string) {
