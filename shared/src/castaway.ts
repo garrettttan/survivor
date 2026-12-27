@@ -15,6 +15,13 @@ export interface CastawayRef {
   eliminated: boolean;
 }
 
+export interface CastawayName {
+  id: number;
+  firstName: string;
+  lastName: string;
+  nickname: string | null;
+}
+
 export interface CastawayEvent {
   /** Such as "Won team immunity", or "Voted out" when `castaway` completes it. */
   text: string;
