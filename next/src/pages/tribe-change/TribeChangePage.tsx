@@ -4,11 +4,38 @@ import type { GameStateResponse } from 'shared/game-state';
 import type { Tribe } from 'shared/tribe';
 import { fetchGameState } from '../../api/game-state';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
-import { Button, Icon } from '../../components/ui';
+import { Button, Icon, TileButton, type TileColors } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
 import './TribeChangePage.css';
 
 const TRIBE_CHANGE_TYPES = ['Starting tribes', 'Swap', 'Move', 'Merge'];
+
+const TYPE_COLORS: TileColors = {
+  background: 'var(--color-action-strong)',
+  border: 'var(--color-border-on-bg)',
+  text: 'var(--color-text-on-bg)',
+};
+
+const SELECTED_TYPE_COLORS: TileColors = {
+  background: 'var(--color-surface)',
+  border: 'var(--color-surface)',
+  text: 'var(--color-text)',
+};
+
+const NO_TRIBE_COLORS: TileColors = {
+  background: 'var(--color-surface-strong)',
+  border: 'var(--color-border)',
+  text: 'var(--color-text)',
+};
+
+const UNPLACED_COLORS: TileColors = {
+  background: 'var(--color-surface)',
+  border: 'var(--color-error)',
+  text: 'var(--color-text)',
+};
+
+/** Tribe IDs by castaway ID. Null is "No tribe", and castaways who aren't placed yet are left out. */
+type Placements = ReadonlyMap<number, number | null>;
 
 export interface TribeChangePageProps {
   episodeId: number;
@@ -41,13 +68,44 @@ export function TribeChangePage({ episodeId }: TribeChangePageProps) {
   );
 }
 
-function StartingTribesForm({ gameState: { tribes } }: { gameState: GameStateResponse }) {
-  // Starts on "No tribe" if the season has no tribes yet
+function StartingTribesForm({ gameState: { tribes, castaways } }: { gameState: GameStateResponse }) {
+  const [placements, setPlacements] = useState<Placements>(new Map());
+  // The tribe that tapping a castaway puts them on. Starts on "No tribe" if the season has no tribes yet.
   const [selectedTribeId, setSelectedTribeId] = useState<number | null>(tribes[0]?.id ?? null);
+
+  const togglePlacement = (castawayId: number) => {
+    const newPlacements = new Map(placements);
+    if (placements.get(castawayId) === selectedTribeId) {
+      newPlacements.delete(castawayId);
+    } else {
+      newPlacements.set(castawayId, selectedTribeId);
+    }
+    setPlacements(newPlacements);
+  };
 
   return (
     <section aria-label="Placements" className="page-section">
-      <TribePicker tribes={tribes} selectedTribeId={selectedTribeId} onSelect={setSelectedTribeId} />
+      <TribePicker
+        tribes={tribes}
+        placements={placements}
+        unplacedCount={castaways.length - placements.size}
+        selectedTribeId={selectedTribeId}
+        onSelect={setSelectedTribeId}
+      />
+      <div className="placement-grid">
+        {castaways.map(({ id, firstName, lastName }) => {
+          const tribeId = placements.get(id);
+          return (
+            <CastawayTile
+              key={id}
+              name={`${firstName} ${lastName}`}
+              tribeId={tribeId}
+              tribe={tribes.find(tribe => tribe.id === tribeId)}
+              onClick={() => togglePlacement(id)}
+            />
+          );
+        })}
+      </div>
     </section>
   );
 }
@@ -59,10 +117,15 @@ function TypePicker() {
         // The other types do nothing until their forms are built
         const selected = type === 'Starting tribes';
         return (
-          <button key={type} type="button" role="radio" aria-checked={selected} className="tribe-change-type">
-            {type}
-            {selected && <Icon name="check" />}
-          </button>
+          <TileButton
+            key={type}
+            label={type}
+            colors={selected ? SELECTED_TYPE_COLORS : TYPE_COLORS}
+            detail={selected && <Icon name="check" className="tribe-change-type-check" />}
+            role="radio"
+            aria-checked={selected}
+            className="tribe-change-type"
+          />
         );
       })}
     </div>
@@ -71,16 +134,24 @@ function TypePicker() {
 
 interface TribePickerProps {
   tribes: Tribe[];
+  placements: Placements;
+  unplacedCount: number;
   /** Null when "No tribe" is selected. */
   selectedTribeId: number | null;
   onSelect: (tribeId: number | null) => void;
 }
 
-function TribePicker({ tribes, selectedTribeId, onSelect }: TribePickerProps) {
+function TribePicker({ tribes, placements, unplacedCount, selectedTribeId, onSelect }: TribePickerProps) {
+  const placedTribeIds = [...placements.values()];
+  const countPlaced = (tribeId: number | null) => placedTribeIds.filter(id => id === tribeId).length;
+
   return (
     <div className="tribe-picker">
       <div className="tribe-picker-header">
         Tribe
+        <span className={`tribe-picker-status ${unplacedCount > 0 ? 'tribe-picker-status-unplaced' : ''}`}>
+          {unplacedCount > 0 ? `${unplacedCount} left to place` : 'All placed'}
+        </span>
       </div>
       <div className="tribe-picker-options">
         {tribes.map(({ id, name, color }) => {
@@ -95,7 +166,7 @@ function TribePicker({ tribes, selectedTribeId, onSelect }: TribePickerProps) {
               onClick={() => onSelect(id)}
             >
               <span className="tribe-picker-dot" style={{ backgroundColor: selected ? 'currentColor' : color }} />
-              {name}
+              {name} <span>{countPlaced(id)}</span>
             </button>
           );
         })}
@@ -106,11 +177,43 @@ function TribePicker({ tribes, selectedTribeId, onSelect }: TribePickerProps) {
           onClick={() => onSelect(null)}
         >
           <Icon name="circle-minus" />
-          No tribe
+          No tribe <span>{countPlaced(null)}</span>
         </button>
       </div>
     </div>
   );
+}
+
+interface CastawayTileProps {
+  name: string;
+  /** Null for "No tribe", undefined when they aren't placed yet. */
+  tribeId: number | null | undefined;
+  /** The tribe that `tribeId` belongs to. */
+  tribe: Tribe | undefined;
+  onClick: () => void;
+}
+
+function CastawayTile({ name, tribeId, tribe, onClick }: CastawayTileProps) {
+  return (
+    <TileButton
+      label={name}
+      colors={getTileColors(tribeId, tribe)}
+      detail={
+        <>
+          {tribe?.name}
+          {tribeId === null && <><Icon name="circle-minus" /> None</>}
+          {tribeId === undefined && <span className="castaway-tile-unplaced-label">Unplaced</span>}
+        </>
+      }
+      className="castaway-tile"
+      onClick={onClick}
+    />
+  );
+}
+
+function getTileColors(tribeId: number | null | undefined, tribe: Tribe | undefined): TileColors {
+  if (tribe) return { background: tribe.color, border: tribe.color, text: getTextColor(tribe.color) };
+  return tribeId === null ? NO_TRIBE_COLORS : UNPLACED_COLORS;
 }
 
 function getTribeStyle(color: string) {

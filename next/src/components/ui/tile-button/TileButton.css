@@ -1,0 +1,29 @@
+.tile-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  min-height: calc(var(--space-section) + var(--space-md));   /* 48px */
+  padding: var(--space-sm);
+  border: 1px solid;
+  border-radius: var(--radius-card);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tile-button-label {
+  overflow: hidden;
+  font: var(--type-body-sm);
+  font-weight: var(--weight-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile-button-detail {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}

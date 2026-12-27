@@ -14,6 +14,8 @@ import {
   ExpandableCardHeader,
   ExpandableCardRow,
   Switcher,
+  TileButton,
+  type TileColors,
   TitleHeader,
   type ButtonProps,
 } from '../components/ui';
@@ -26,6 +28,12 @@ import '../styles/tokens.css';
 
 // Dev-only page for checking each component against the design system's previews. Not part of the build:
 // vite.config.ts only builds index.html, and the dev server serves this page at /survivor/next/gallery.html.
+
+const TILE_COLORS: TileColors = {
+  background: 'var(--color-surface)',
+  border: 'var(--color-border)',
+  text: 'var(--color-text)',
+};
 
 // One component's block: its name, then its states side by side
 export function GallerySection({ name, children }: { name: string; children: ReactNode }) {
@@ -361,6 +369,10 @@ export function Gallery() {
       </GallerySection>
       <GallerySection name="BottomSheet">
         <BottomSheetExample />
+      </GallerySection>
+      <GallerySection name="TileButton">
+        <TileButton label="Label only" colors={TILE_COLORS} />
+        <TileButton label="With a detail" detail="Savu" colors={TILE_COLORS} />
       </GallerySection>
       <GallerySection name="TitleHeader">
         <div style={{ width: '100%', maxWidth: 390, padding: 'var(--space-md)', background: 'var(--color-surface)' }}>

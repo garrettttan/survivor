@@ -24,6 +24,10 @@
   --color-border:       #d5cbb4;   /* dividers on parchment */
   --color-border-on-bg: #2b4d52;
 
+  /* ── Color: errors ── */
+  --color-error:    #b83a2d;
+  --color-on-error: #ffffff;
+
   /* ── Color: tribes (active tribe colors are per-season data, from each buff, so only the shared neutral is here) ── */
   --color-tribe-eliminated:    #ddd3bc;
   --color-on-tribe-eliminated: #525e5f;
