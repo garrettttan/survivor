@@ -179,7 +179,6 @@ function TribePicker({ tribes, placements, unplacedCount, selectedTribeId, onSel
           className="tribe-picker-option tribe-picker-option-none"
           onClick={() => onSelect(null)}
         >
-          <Icon name="circle-minus" />
           No tribe <span>{countPlaced(null)}</span>
         </button>
       </div>
@@ -204,7 +203,7 @@ function CastawayTile({ name, tribeId, tribe, onClick }: CastawayTileProps) {
       detail={
         <>
           {tribe?.name}
-          {tribeId === null && <><Icon name="circle-minus" /> None</>}
+          {tribeId === null && 'None'}
           {tribeId === undefined && <span className="castaway-tile-unplaced-label">Unplaced</span>}
         </>
       }
