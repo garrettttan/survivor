@@ -11,6 +11,4 @@ export type NewEventRequest = z.infer<typeof newEventSchema>;
 export interface ValidateEventResponse {
     /** Empty when the event can be added. */
     errors: string[];
-    /** The saved event that adding this one would break. Null when there are no errors or they're about the new event. */
-    brokenEvent: { id: number; episodeNumber: number } | null;
 }

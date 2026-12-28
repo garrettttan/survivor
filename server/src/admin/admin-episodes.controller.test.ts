@@ -25,7 +25,7 @@ test('validating an event responds with 200', async () => {
   const event = { eventType: 'tribeChange', tribeChangeType: 'merge', tribeId: 1 };
   const response = await validateEvent({ position: 0, event });
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ errors: [], brokenEvent: null });
+  expect(await response.json()).toEqual({ errors: [] });
 });
 
 test('validating a malformed event responds with 400', async () => {

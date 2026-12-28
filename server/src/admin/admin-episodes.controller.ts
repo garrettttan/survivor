@@ -39,6 +39,6 @@ export class AdminEpisodesController {
     @Body({ schema: newEventSchema }) newEvent: NewEventRequest,
   ): ValidateEventResponse {
     // Mocked until there are saved events to check the new one against
-    return { errors: [], brokenEvent: null };
+    return { errors: [] };
   }
 }
