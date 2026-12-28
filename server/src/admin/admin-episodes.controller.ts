@@ -1,5 +1,6 @@
-import { Controller, Get, Inject, NotFoundException, Param, ParseIntPipe } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, NotFoundException, Param, ParseIntPipe, Post } from '@nestjs/common';
 import type { AdminEpisodeResponse } from 'shared/admin-episode';
+import { newEventSchema, type NewEventRequest, type ValidateEventResponse } from 'shared/admin-event';
 import type { GameStateResponse } from 'shared/game-state';
 import { SeasonRepository } from '../seasons/season.repository.js';
 
@@ -28,5 +29,16 @@ export class AdminEpisodesController {
       this.seasonRepository.findTribes(latestSeason),
     ]);
     return { tribes, castaways };
+  }
+
+  /** Saves nothing. Breaking a game rule is still a 200, because the check itself worked. */
+  @Post(':id/events/validate')
+  @HttpCode(200)
+  validateEvent(
+    @Param('id', ParseIntPipe) id: number,
+    @Body({ schema: newEventSchema }) newEvent: NewEventRequest,
+  ): ValidateEventResponse {
+    // Mocked until there are saved events to check the new one against
+    return { errors: [] };
   }
 }
