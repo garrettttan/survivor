@@ -1,4 +1,5 @@
-import { date, foreignKey, integer, numeric, pgTable, primaryKey, text, unique } from 'drizzle-orm/pg-core';
+import { date, foreignKey, integer, jsonb, numeric, pgTable, primaryKey, text, unique } from 'drizzle-orm/pg-core';
+import type { GameEventPayload } from 'shared/game-event';
 import type { ScoredOutcomeType } from '../domain/outcome-types.js';
 
 export const seasons = pgTable('seasons', {
@@ -93,4 +94,17 @@ export const episodes = pgTable(
         airDate: date('air_date', { mode: 'string' }).notNull(),
     },
     table => [unique().on(table.seasonNumber, table.number)],
+);
+
+export const gameEvents = pgTable(
+    'game_events',
+    {
+        id: integer().primaryKey().generatedAlwaysAsIdentity(),
+        episodeId: integer('episode_id').references(() => episodes.id, { onDelete: 'cascade' }).notNull(),
+        // Order within the episode: 0 is first
+        position: integer().notNull(),
+        // Postgres can't check the IDs in here, so replaying the season has to
+        payload: jsonb().$type<GameEventPayload>().notNull(),
+    },
+    table => [unique().on(table.episodeId, table.position)],
 );
