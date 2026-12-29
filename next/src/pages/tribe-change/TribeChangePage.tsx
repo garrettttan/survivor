@@ -85,6 +85,7 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
   // Both are the server's errors for the current placements
   const [serverValidationErrors, setServerValidationErrors] = useState<string[]>([]);
   const [saveErrors, setSaveErrors] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
   const unplacedCount = castaways.length - placements.size;
   const validationErrors = unplacedCount > 0 ? ['All castaways must be placed'] : serverValidationErrors;
 
@@ -118,13 +119,19 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
   };
 
   const save = async () => {
-    const errors = await saveEvent(episodeId, toNewEvent(placements));
-    if (errors.length > 0) {
-      setSaveErrors(errors);
-      return;
+    setSaving(true);
+    try {
+      const errors = await saveEvent(episodeId, toNewEvent(placements));
+      if (errors.length > 0) {
+        setSaveErrors(errors);
+        return;
+      }
+      // `replace` keeps the form out of the history, so Back doesn't reopen it after saving
+      navigate(getAdminEpisodeHref(episodeId), { replace: true });
+    } finally {
+      // Also runs if the request throws, so Save can be retried
+      setSaving(false);
     }
-    // `replace` keeps the form out of the history, so Back doesn't reopen it after saving
-    navigate(getAdminEpisodeHref(episodeId), { replace: true });
   };
 
   return (
@@ -157,7 +164,8 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
       <Button
         variant="primary-ground"
         label="Save"
-        disabled={validationErrors.length > 0}
+        // A second tap while saving would add the event twice
+        disabled={saving || validationErrors.length > 0}
         onClick={save}
       />
     </>
