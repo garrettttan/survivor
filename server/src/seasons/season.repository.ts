@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { desc, eq, max } from 'drizzle-orm';
+import { and, desc, eq, gte, lt, max, sql } from 'drizzle-orm';
 import type { CastawayName } from 'shared/castaway';
 import { gameEventSchema, type GameEventPayload } from 'shared/game-event';
 import type { Tribe } from 'shared/tribe';
@@ -9,7 +9,7 @@ import type { ScoredOutcomeType } from '../domain/outcome-types.js';
 
 @Injectable()
 export class SeasonRepository {
-  constructor(@Inject(DB) private readonly db: Db) {}
+  constructor(@Inject(DB) private readonly db: Db) { }
 
   /** Newest first. */
   findAllSeasons(): Promise<{ number: number }[]> {
@@ -87,6 +87,23 @@ export class SeasonRepository {
         throw new Error(`Game event ${row.id} has an invalid payload`, { cause: result.error });
       }
       return { ...row, payload: result.data };
+    });
+  }
+
+  /** Events at or after `position` move down one. */
+  async insertGameEvent(episodeId: number, position: number, payload: GameEventPayload): Promise<void> {
+    await this.db.transaction(async tx => {
+      // Postgres checks uniqueness row by row, so moving straight to the new positions could collide partway.
+      // Going through negative ones avoids that: 0 -> -1 -> 1, 1 -> -2 -> 2.
+      await tx
+        .update(gameEvents)
+        .set({ position: sql`-${gameEvents.position} - 1` })
+        .where(and(eq(gameEvents.episodeId, episodeId), gte(gameEvents.position, position)));
+      await tx
+        .update(gameEvents)
+        .set({ position: sql`-${gameEvents.position}` })
+        .where(and(eq(gameEvents.episodeId, episodeId), lt(gameEvents.position, 0)));
+      await tx.insert(gameEvents).values({ episodeId, position, payload });
     });
   }
 }

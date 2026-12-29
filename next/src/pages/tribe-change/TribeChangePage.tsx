@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import type { NewEventRequest } from 'shared/admin-event';
 import type { GameStateResponse } from 'shared/game-state';
 import type { Tribe } from 'shared/tribe';
 import { saveEvent } from '../../api/admin-event';
@@ -92,15 +93,7 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
 
     // Responses can arrive out of order, so only the latest placements' errors are kept
     let outdated = false;
-    validateEvent(episodeId, {
-      // Always first for now, because the add event sheet doesn't pass on the chosen position yet
-      position: 0,
-      event: {
-        eventType: 'tribeChange',
-        tribeChangeType: 'start',
-        placements: Array.from(placements, ([castawayId, tribeId]) => ({ castawayId, tribeId })),
-      },
-    }).then(response => {
+    validateEvent(episodeId, toNewEvent(placements)).then(response => {
       if (!outdated) setServerValidationErrors(response.errors);
     });
     return () => {
@@ -154,10 +147,22 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
         variant="primary-ground"
         label="Save"
         disabled={validationErrors.length > 0}
-        onClick={() => saveEvent().then(setSaveErrors)}
+        onClick={() => saveEvent(episodeId, toNewEvent(placements)).then(setSaveErrors)}
       />
     </>
   );
+}
+
+function toNewEvent(placements: Placements): NewEventRequest {
+  return {
+    // Always first for now, because the add event sheet doesn't pass on the chosen position yet
+    position: 0,
+    event: {
+      eventType: 'tribeChange',
+      tribeChangeType: 'start',
+      placements: Array.from(placements, ([castawayId, tribeId]) => ({ castawayId, tribeId })),
+    },
+  };
 }
 
 function TypePicker() {
