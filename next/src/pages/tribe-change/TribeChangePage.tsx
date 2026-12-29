@@ -78,6 +78,7 @@ interface StartingTribesFormProps {
 }
 
 function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: StartingTribesFormProps) {
+  const navigate = useNavigate();
   const [placements, setPlacements] = useState<Placements>(new Map());
   // The tribe that tapping a castaway puts them on. Starts on "No tribe" if the season has no tribes yet.
   const [selectedTribeId, setSelectedTribeId] = useState<number | null>(tribes[0]?.id ?? null);
@@ -116,6 +117,16 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
     setSaveErrors([]);
   };
 
+  const save = async () => {
+    const errors = await saveEvent(episodeId, toNewEvent(placements));
+    if (errors.length > 0) {
+      setSaveErrors(errors);
+      return;
+    }
+    // `replace` keeps the form out of the history, so Back doesn't reopen it after saving
+    navigate(getAdminEpisodeHref(episodeId), { replace: true });
+  };
+
   return (
     <>
       <section aria-label="Placements" className="page-section">
@@ -147,7 +158,7 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
         variant="primary-ground"
         label="Save"
         disabled={validationErrors.length > 0}
-        onClick={() => saveEvent(episodeId, toNewEvent(placements)).then(setSaveErrors)}
+        onClick={save}
       />
     </>
   );
