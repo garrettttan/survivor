@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router';
 import type { GameStateResponse } from 'shared/game-state';
 import type { Tribe } from 'shared/tribe';
 import { fetchGameState } from '../../api/game-state';
+import { validateEvent } from '../../api/validate-event';
 import { getShortNames } from '../../castaway-short-names';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
-import { Button, Icon, TileButton, type TileColors } from '../../components/ui';
+import { Button, Card, CardRow, Icon, TileButton, type TileColors } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
 import './TribeChangePage.css';
 
@@ -64,15 +65,47 @@ export function TribeChangePage({ episodeId }: TribeChangePageProps) {
         <h1 className="tribe-change-title">Tribe change</h1>
       </header>
       <TypePicker />
-      {gameState && <StartingTribesForm gameState={gameState} />}
+      {gameState && <StartingTribesForm episodeId={episodeId} gameState={gameState} />}
     </main>
   );
 }
 
-function StartingTribesForm({ gameState: { tribes, castaways } }: { gameState: GameStateResponse }) {
+interface StartingTribesFormProps {
+  episodeId: number;
+  gameState: GameStateResponse;
+}
+
+function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: StartingTribesFormProps) {
   const [placements, setPlacements] = useState<Placements>(new Map());
   // The tribe that tapping a castaway puts them on. Starts on "No tribe" if the season has no tribes yet.
   const [selectedTribeId, setSelectedTribeId] = useState<number | null>(tribes[0]?.id ?? null);
+  const [errors, setErrors] = useState<string[]>([]);
+  const unplacedCount = castaways.length - placements.size;
+
+  useEffect(() => {
+    // The picker already shows how many are left, so the server's error for each unplaced castaway would only repeat it
+    if (unplacedCount > 0) {
+      setErrors([]);
+      return;
+    }
+
+    // Responses can arrive out of order, so only the latest placements' errors are kept
+    let outdated = false;
+    validateEvent(episodeId, {
+      // Always first for now, because the add event sheet doesn't pass on the chosen position yet
+      position: 0,
+      event: {
+        eventType: 'tribeChange',
+        tribeChangeType: 'start',
+        placements: Array.from(placements, ([castawayId, tribeId]) => ({ castawayId, tribeId })),
+      },
+    }).then(response => {
+      if (!outdated) setErrors(response.errors);
+    });
+    return () => {
+      outdated = true;
+    };
+  }, [episodeId, placements, unplacedCount]);
 
   const shortNames = getShortNames(castaways);
 
@@ -91,7 +124,7 @@ function StartingTribesForm({ gameState: { tribes, castaways } }: { gameState: G
       <TribePicker
         tribes={tribes}
         placements={placements}
-        unplacedCount={castaways.length - placements.size}
+        unplacedCount={unplacedCount}
         selectedTribeId={selectedTribeId}
         onSelect={setSelectedTribeId}
       />
@@ -109,6 +142,13 @@ function StartingTribesForm({ gameState: { tribes, castaways } }: { gameState: G
           );
         })}
       </div>
+      {errors.length > 0 && (
+        <div role="alert">
+          <Card>
+            {errors.map(error => <CardRow key={error} title={error} />)}
+          </Card>
+        </div>
+      )}
     </section>
   );
 }
