@@ -73,8 +73,9 @@ function StartingTribesForm({ gameState: { tribes, castaways } }: { gameState: G
   const [placements, setPlacements] = useState<Placements>(new Map());
   // The tribe that tapping a castaway puts them on. Starts on "No tribe" if the season has no tribes yet.
   const [selectedTribeId, setSelectedTribeId] = useState<number | null>(tribes[0]?.id ?? null);
-  // From the server's response to the last save
+  // Why the last save didn't go through
   const [errors, setErrors] = useState<string[]>([]);
+  const unplacedCount = castaways.length - placements.size;
 
   const togglePlacement = (castawayId: number) => {
     const newPlacements = new Map(placements);
@@ -87,13 +88,22 @@ function StartingTribesForm({ gameState: { tribes, castaways } }: { gameState: G
     setErrors([]);   // they were about the old placements
   };
 
+  const save = () => {
+    // Checked here because the server would return a separate error for each unplaced castaway
+    if (unplacedCount > 0) {
+      setErrors(['All castaways must be placed']);
+      return;
+    }
+    saveEvent().then(setErrors);
+  };
+
   return (
     <>
       <section aria-label="Placements" className="page-section">
         <TribePicker
           tribes={tribes}
           placements={placements}
-          unplacedCount={castaways.length - placements.size}
+          unplacedCount={unplacedCount}
           selectedTribeId={selectedTribeId}
           onSelect={setSelectedTribeId}
         />
@@ -113,7 +123,7 @@ function StartingTribesForm({ gameState: { tribes, castaways } }: { gameState: G
         </div>
       </section>
       {errors.length > 0 && <SaveErrors errors={errors} />}
-      <Button variant="primary-ground" label="Save" onClick={() => saveEvent().then(setErrors)} />
+      <Button variant="primary-ground" label="Save" onClick={save} />
     </>
   );
 }
