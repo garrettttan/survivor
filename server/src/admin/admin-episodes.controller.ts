@@ -56,6 +56,8 @@ export class AdminEpisodesController {
     if (errors.length > 0) {
       throw new UnprocessableEntityException({ errors });
     }
+    // Two saves at once can both pass the check above and then break a rule together, because it runs before the insert's
+    // transaction. Unlikely with one admin. Fixing it means locking the season, then checking and inserting in one transaction.
     await this.seasonRepository.insertGameEvent(id, newEvent.position, newEvent.event);
   }
 
