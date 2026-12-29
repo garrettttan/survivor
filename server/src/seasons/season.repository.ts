@@ -1,9 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { desc, eq, max } from 'drizzle-orm';
 import type { CastawayName } from 'shared/castaway';
+import { gameEventSchema, type GameEventPayload } from 'shared/game-event';
 import type { Tribe } from 'shared/tribe';
 import { DB, type Db } from '../db/db.module.js';
-import { castaways, episodes, scoringRules, seasons, tribes } from '../db/schema.js';
+import { castaways, episodes, gameEvents, scoringRules, seasons, tribes } from '../db/schema.js';
 import type { ScoredOutcomeType } from '../domain/outcome-types.js';
 
 @Injectable()
@@ -61,5 +62,31 @@ export class SeasonRepository {
       })
       .from(castaways)
       .where(eq(castaways.seasonNumber, seasonNumber));
+  }
+
+  /** In replay order. */
+  async findGameEvents(
+    seasonNumber: number,
+  ): Promise<{ id: number, episodeId: number, episodeNumber: number, payload: GameEventPayload }[]> {
+    const rows = await this.db
+      .select({
+        id: gameEvents.id,
+        episodeId: gameEvents.episodeId,
+        episodeNumber: episodes.number,
+        payload: gameEvents.payload,
+      })
+      .from(gameEvents)
+      .innerJoin(episodes, eq(episodes.id, gameEvents.episodeId))
+      .where(eq(episodes.seasonNumber, seasonNumber))
+      .orderBy(episodes.number, gameEvents.position);
+
+    return rows.map(row => {
+      // The column's type is only a compile-time claim: SQL edits and older rows may not match the schema
+      const result = gameEventSchema.safeParse(row.payload);
+      if (!result.success) {
+        throw new Error(`Game event ${row.id} has an invalid payload`, { cause: result.error });
+      }
+      return { ...row, payload: result.data };
+    });
   }
 }
