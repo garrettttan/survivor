@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { GameStateResponse } from 'shared/game-state';
 import type { Tribe } from 'shared/tribe';
+import { saveEvent } from '../../api/admin-event';
 import { fetchGameState } from '../../api/game-state';
 import { validateEvent } from '../../api/validate-event';
 import { getShortNames } from '../../castaway-short-names';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
-import { Button, Card, CardRow, Icon, TileButton, type TileColors } from '../../components/ui';
+import { Button, Icon, TileButton, type TileColors } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
 import './TribeChangePage.css';
 
@@ -84,10 +85,7 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
 
   useEffect(() => {
     // The picker already shows how many are left, so the server's error for each unplaced castaway would only repeat it
-    if (unplacedCount > 0) {
-      setErrors([]);
-      return;
-    }
+    if (unplacedCount > 0) return;
 
     // Responses can arrive out of order, so only the latest placements' errors are kept
     let outdated = false;
@@ -117,39 +115,46 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
       newPlacements.set(castawayId, selectedTribeId);
     }
     setPlacements(newPlacements);
+    setErrors([]);   // they were about the old placements
+  };
+
+  const save = () => {
+    // Checked here because the server would return a separate error for each unplaced castaway
+    if (unplacedCount > 0) {
+      setErrors(['All castaways must be placed']);
+      return;
+    }
+    saveEvent().then(setErrors);
   };
 
   return (
-    <section aria-label="Placements" className="page-section">
-      <TribePicker
-        tribes={tribes}
-        placements={placements}
-        unplacedCount={unplacedCount}
-        selectedTribeId={selectedTribeId}
-        onSelect={setSelectedTribeId}
-      />
-      <div className="placement-grid">
-        {castaways.map(({ id }) => {
-          const tribeId = placements.get(id);
-          return (
-            <CastawayTile
-              key={id}
-              name={shortNames.get(id)!}
-              tribeId={tribeId}
-              tribe={tribes.find(tribe => tribe.id === tribeId)}
-              onClick={() => togglePlacement(id)}
-            />
-          );
-        })}
-      </div>
-      {errors.length > 0 && (
-        <div role="alert">
-          <Card>
-            {errors.map(error => <CardRow key={error} title={error} />)}
-          </Card>
+    <>
+      <section aria-label="Placements" className="page-section">
+        <TribePicker
+          tribes={tribes}
+          placements={placements}
+          unplacedCount={unplacedCount}
+          selectedTribeId={selectedTribeId}
+          onSelect={setSelectedTribeId}
+        />
+        <div className="placement-grid">
+          {castaways.map(({ id }) => {
+            const tribeId = placements.get(id);
+            return (
+              <CastawayTile
+                key={id}
+                name={shortNames.get(id)!}
+                tribeId={tribeId}
+                tribe={tribes.find(tribe => tribe.id === tribeId)}
+                onClick={() => togglePlacement(id)}
+              />
+            );
+          })}
         </div>
-      )}
-    </section>
+      </section>
+      {errors.length > 0 && <SaveErrors errors={errors} />}
+      <Button variant="primary-ground" label="Save" onClick={save} />
+    </>
   );
 }
 
@@ -171,6 +176,17 @@ function TypePicker() {
           />
         );
       })}
+    </div>
+  );
+}
+
+function SaveErrors({ errors }: { errors: string[] }) {
+  return (
+    <div role="alert" className="save-errors">
+      <h2 className="save-errors-title">Can't save yet</h2>
+      <ul className="save-errors-list">
+        {errors.map(error => <li key={error}>{error}</li>)}
+      </ul>
     </div>
   );
 }
