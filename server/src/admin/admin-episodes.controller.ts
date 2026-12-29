@@ -1,7 +1,10 @@
-import { Body, Controller, Get, HttpCode, Inject, NotFoundException, Param, ParseIntPipe, Post } from '@nestjs/common';
+import {
+  BadRequestException, Body, Controller, Get, HttpCode, Inject, NotFoundException, Param, ParseIntPipe, Post,
+} from '@nestjs/common';
 import type { AdminEpisodeResponse } from 'shared/admin-episode';
 import { newEventSchema, type NewEventRequest, type ValidateEventResponse } from 'shared/admin-event';
 import type { GameStateResponse } from 'shared/game-state';
+import { Season } from '../domain/season.js';
 import { SeasonRepository } from '../seasons/season.repository.js';
 
 @Controller('admin/episodes')
@@ -34,11 +37,30 @@ export class AdminEpisodesController {
   /** Saves nothing. Breaking a game rule is still a 200, because the check itself worked. */
   @Post(':id/events/validate')
   @HttpCode(200)
-  validateEvent(
+  async validateEvent(
     @Param('id', ParseIntPipe) id: number,
     @Body({ schema: newEventSchema }) newEvent: NewEventRequest,
-  ): ValidateEventResponse {
-    // Mocked until there are saved events to check the new one against
-    return { errors: [] };
+  ): Promise<ValidateEventResponse> {
+    const latestSeason = await this.seasonRepository.findLatestSeason();
+    if (!latestSeason) throw new NotFoundException();
+    const [episode, castaways, tribes, gameEvents] = await Promise.all([
+      this.seasonRepository.findEpisode(id),
+      this.seasonRepository.findCastaways(latestSeason),
+      this.seasonRepository.findTribes(latestSeason),
+      this.seasonRepository.findGameEvents(latestSeason),
+    ]);
+    if (!episode) throw new NotFoundException();
+
+    // Any further and the event would land in a later episode
+    const episodeEventsCount = gameEvents.filter(e => e.episodeId === id).length;
+    if (newEvent.position > episodeEventsCount) throw new BadRequestException();
+
+    // Every saved event is replayed, because the new one can break those after it
+    const earlierCount = gameEvents.filter(e => e.episodeNumber < episode.number).length;
+    const payloads = gameEvents.map(e => e.payload);
+    payloads.splice(earlierCount + newEvent.position, 0, newEvent.event);
+
+    const season = new Season(castaways.map(c => c.id), tribes.map(t => t.id));
+    return { errors: season.replay(payloads).errors };
   }
 }
