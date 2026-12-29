@@ -80,11 +80,14 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
   const [placements, setPlacements] = useState<Placements>(new Map());
   // The tribe that tapping a castaway puts them on. Starts on "No tribe" if the season has no tribes yet.
   const [selectedTribeId, setSelectedTribeId] = useState<number | null>(tribes[0]?.id ?? null);
-  const [errors, setErrors] = useState<string[]>([]);
+  // Both are the server's errors for the current placements
+  const [serverValidationErrors, setServerValidationErrors] = useState<string[]>([]);
+  const [saveErrors, setSaveErrors] = useState<string[]>([]);
   const unplacedCount = castaways.length - placements.size;
+  const validationErrors = unplacedCount > 0 ? ['All castaways must be placed'] : serverValidationErrors;
 
   useEffect(() => {
-    // The picker already shows how many are left, so the server's error for each unplaced castaway would only repeat it
+    // The server would return a separate error for each unplaced castaway, so the page shows its own single error instead
     if (unplacedCount > 0) return;
 
     // Responses can arrive out of order, so only the latest placements' errors are kept
@@ -98,7 +101,7 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
         placements: Array.from(placements, ([castawayId, tribeId]) => ({ castawayId, tribeId })),
       },
     }).then(response => {
-      if (!outdated) setErrors(response.errors);
+      if (!outdated) setServerValidationErrors(response.errors);
     });
     return () => {
       outdated = true;
@@ -115,16 +118,9 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
       newPlacements.set(castawayId, selectedTribeId);
     }
     setPlacements(newPlacements);
-    setErrors([]);   // they were about the old placements
-  };
-
-  const save = () => {
-    // Checked here because the server would return a separate error for each unplaced castaway
-    if (unplacedCount > 0) {
-      setErrors(['All castaways must be placed']);
-      return;
-    }
-    saveEvent().then(setErrors);
+    // They were about the old placements
+    setServerValidationErrors([]);
+    setSaveErrors([]);
   };
 
   return (
@@ -133,7 +129,6 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
         <TribePicker
           tribes={tribes}
           placements={placements}
-          unplacedCount={unplacedCount}
           selectedTribeId={selectedTribeId}
           onSelect={setSelectedTribeId}
         />
@@ -152,8 +147,15 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
           })}
         </div>
       </section>
-      {errors.length > 0 && <SaveErrors errors={errors} />}
-      <Button variant="primary-ground" label="Save" onClick={save} />
+      {validationErrors.length > 0
+        ? <ErrorBanner title="Can't save yet" errors={validationErrors} />
+        : saveErrors.length > 0 && <ErrorBanner title="Saving failed" errors={saveErrors} />}
+      <Button
+        variant="primary-ground"
+        label="Save"
+        disabled={validationErrors.length > 0}
+        onClick={() => saveEvent().then(setSaveErrors)}
+      />
     </>
   );
 }
@@ -180,11 +182,11 @@ function TypePicker() {
   );
 }
 
-function SaveErrors({ errors }: { errors: string[] }) {
+function ErrorBanner({ title, errors }: { title: string; errors: string[] }) {
   return (
-    <div role="alert" className="save-errors">
-      <h2 className="save-errors-title">Can't save yet</h2>
-      <ul className="save-errors-list">
+    <div role="alert" className="error-banner">
+      <h2 className="error-banner-title">{title}</h2>
+      <ul className="error-banner-list">
         {errors.map(error => <li key={error}>{error}</li>)}
       </ul>
     </div>
@@ -194,24 +196,18 @@ function SaveErrors({ errors }: { errors: string[] }) {
 interface TribePickerProps {
   tribes: Tribe[];
   placements: Placements;
-  unplacedCount: number;
   /** Null when "No tribe" is selected. */
   selectedTribeId: number | null;
   onSelect: (tribeId: number | null) => void;
 }
 
-function TribePicker({ tribes, placements, unplacedCount, selectedTribeId, onSelect }: TribePickerProps) {
+function TribePicker({ tribes, placements, selectedTribeId, onSelect }: TribePickerProps) {
   const placedTribeIds = [...placements.values()];
   const countPlaced = (tribeId: number | null) => placedTribeIds.filter(id => id === tribeId).length;
 
   return (
     <div className="tribe-picker">
-      <div className="tribe-picker-header">
-        Tribe
-        <span className={`tribe-picker-status ${unplacedCount > 0 ? 'tribe-picker-status-unplaced' : ''}`}>
-          {unplacedCount > 0 ? `${unplacedCount} left to place` : 'All placed'}
-        </span>
-      </div>
+      <div className="tribe-picker-header">Tribe</div>
       <div className="tribe-picker-options">
         {tribes.map(({ id, name, color }) => {
           const selected = id === selectedTribeId;
