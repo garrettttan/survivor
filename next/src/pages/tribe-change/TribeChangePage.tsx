@@ -4,6 +4,8 @@ import type { GameStateResponse } from 'shared/game-state';
 import type { Tribe } from 'shared/tribe';
 import { saveEvent } from '../../api/admin-event';
 import { fetchGameState } from '../../api/game-state';
+import { validateEvent } from '../../api/validate-event';
+import { getShortNames } from '../../castaway-short-names';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
 import { Button, Icon, TileButton, type TileColors } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
@@ -64,18 +66,46 @@ export function TribeChangePage({ episodeId }: TribeChangePageProps) {
         <h1 className="tribe-change-title">Tribe change</h1>
       </header>
       <TypePicker />
-      {gameState && <StartingTribesForm gameState={gameState} />}
+      {gameState && <StartingTribesForm episodeId={episodeId} gameState={gameState} />}
     </main>
   );
 }
 
-function StartingTribesForm({ gameState: { tribes, castaways } }: { gameState: GameStateResponse }) {
+interface StartingTribesFormProps {
+  episodeId: number;
+  gameState: GameStateResponse;
+}
+
+function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: StartingTribesFormProps) {
   const [placements, setPlacements] = useState<Placements>(new Map());
   // The tribe that tapping a castaway puts them on. Starts on "No tribe" if the season has no tribes yet.
   const [selectedTribeId, setSelectedTribeId] = useState<number | null>(tribes[0]?.id ?? null);
-  // Why the last save didn't go through
   const [errors, setErrors] = useState<string[]>([]);
   const unplacedCount = castaways.length - placements.size;
+
+  useEffect(() => {
+    // The picker already shows how many are left, so the server's error for each unplaced castaway would only repeat it
+    if (unplacedCount > 0) return;
+
+    // Responses can arrive out of order, so only the latest placements' errors are kept
+    let outdated = false;
+    validateEvent(episodeId, {
+      // Always first for now, because the add event sheet doesn't pass on the chosen position yet
+      position: 0,
+      event: {
+        eventType: 'tribeChange',
+        tribeChangeType: 'start',
+        placements: Array.from(placements, ([castawayId, tribeId]) => ({ castawayId, tribeId })),
+      },
+    }).then(response => {
+      if (!outdated) setErrors(response.errors);
+    });
+    return () => {
+      outdated = true;
+    };
+  }, [episodeId, placements, unplacedCount]);
+
+  const shortNames = getShortNames(castaways);
 
   const togglePlacement = (castawayId: number) => {
     const newPlacements = new Map(placements);
@@ -108,12 +138,12 @@ function StartingTribesForm({ gameState: { tribes, castaways } }: { gameState: G
           onSelect={setSelectedTribeId}
         />
         <div className="placement-grid">
-          {castaways.map(({ id, firstName, lastName }) => {
+          {castaways.map(({ id }) => {
             const tribeId = placements.get(id);
             return (
               <CastawayTile
                 key={id}
-                name={`${firstName} ${lastName}`}
+                name={shortNames.get(id)!}
                 tribeId={tribeId}
                 tribe={tribes.find(tribe => tribe.id === tribeId)}
                 onClick={() => togglePlacement(id)}
@@ -205,7 +235,6 @@ function TribePicker({ tribes, placements, unplacedCount, selectedTribeId, onSel
           className="tribe-picker-option tribe-picker-option-none"
           onClick={() => onSelect(null)}
         >
-          <Icon name="circle-minus" />
           No tribe <span>{countPlaced(null)}</span>
         </button>
       </div>
@@ -230,7 +259,7 @@ function CastawayTile({ name, tribeId, tribe, onClick }: CastawayTileProps) {
       detail={
         <>
           {tribe?.name}
-          {tribeId === null && <><Icon name="circle-minus" /> None</>}
+          {tribeId === null && 'None'}
           {tribeId === undefined && <span className="castaway-tile-unplaced-label">Unplaced</span>}
         </>
       }
