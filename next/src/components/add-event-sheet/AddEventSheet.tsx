@@ -31,6 +31,7 @@ export function AddEventSheet({ episodeId, eventLabels, onClose }: AddEventSheet
             <Card>
               {/* The other types come once their forms are built */}
               <ClickableCardRow title="Tribe change" href={getNewEventHref(episodeId, 'tribeChange')} />
+              <ClickableCardRow title="Moment" href={getNewEventHref(episodeId, 'moment')} />
             </Card>
           </div>
         </section>

@@ -1,15 +1,3 @@
-.tribe-change-header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-sm);
-}
-
-.tribe-change-title {
-  margin: 0;
-  font: var(--type-display);
-}
-
 .tribe-change-types {
   display: grid;
   grid-template-columns: 1fr 1fr;

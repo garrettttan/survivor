@@ -7,6 +7,7 @@ import { saveEvent } from '../../api/admin-event';
 import { fetchGameState } from '../../api/game-state';
 import { validateEvent } from '../../api/validate-event';
 import { getShortNames } from '../../castaway-short-names';
+import { EventFormHeader } from '../../components/event-form-header/EventFormHeader';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
 import { Button, Icon, TileButton, type TileColors } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
@@ -46,7 +47,6 @@ export interface TribeChangePageProps {
 }
 
 export function TribeChangePage({ episodeId }: TribeChangePageProps) {
-  const navigate = useNavigate();
   const [gameState, setGameState] = useState<GameStateResponse>();
 
   useEffect(() => {
@@ -57,15 +57,7 @@ export function TribeChangePage({ episodeId }: TribeChangePageProps) {
 
   return (
     <main className="page">
-      <header className="tribe-change-header">
-        <Button
-          variant="secondary-ground"
-          icon="arrow-left"
-          aria-label="Back to episode"
-          onClick={() => navigate(getAdminEpisodeHref(episodeId))}
-        />
-        <h1 className="tribe-change-title">Tribe change</h1>
-      </header>
+      <EventFormHeader episodeId={episodeId} title="Tribe change" />
       <TypePicker />
       {gameState && <StartingTribesForm episodeId={episodeId} gameState={gameState} />}
     </main>
