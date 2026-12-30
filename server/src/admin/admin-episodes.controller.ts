@@ -5,7 +5,7 @@ import {
 import type { AdminEpisodeResponse } from 'shared/admin-episode';
 import { newEventSchema, type NewEventRequest, type ValidateEventResponse } from 'shared/admin-event';
 import type { GameStateResponse } from 'shared/game-state';
-import { Season } from '../domain/season.js';
+import { type ReplayEvent, Season } from '../domain/season.js';
 import { SeasonRepository } from '../seasons/season.repository.js';
 
 @Controller('admin/episodes')
@@ -78,10 +78,10 @@ export class AdminEpisodesController {
 
     // Every saved event is replayed, because the new one can break those after it
     const earlierCount = gameEvents.filter(e => e.episodeNumber < episode.number).length;
-    const payloads = gameEvents.map(e => e.payload);
-    payloads.splice(earlierCount + newEvent.position, 0, newEvent.event);
+    const replayEvents: ReplayEvent[] = [...gameEvents];
+    replayEvents.splice(earlierCount + newEvent.position, 0, { episodeNumber: episode.number, payload: newEvent.event });
 
     const season = new Season(castaways.map(c => c.id), tribes.map(t => t.id));
-    return season.replay(payloads).errors;
+    return season.replay(replayEvents).errors;
   }
 }

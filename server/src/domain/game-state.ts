@@ -8,10 +8,12 @@ export class GameState {
 
     private readonly castaways: Map<number, CastawayState>;
     private readonly tribeIds: Set<number>;
+    private readonly criedIds: Set<number>;
 
     constructor(castawayIds: number[], tribeIds: number[]) {
         this.castaways = new Map(castawayIds.map(id => [id, { isActive: true, tribeId: null }]));
         this.tribeIds = new Set(tribeIds);
+        this.criedIds = new Set();
     }
 
     // Checks
@@ -38,7 +40,15 @@ export class GameState {
         return this.getCastaway(castawayId).tribeId;
     }
 
+    hasCried(castawayId: number): boolean {
+        return this.criedIds.has(castawayId);
+    }
+
     // Actions
+
+    startEpisode(): void {
+        this.criedIds.clear();
+    }
 
     eliminate(castawayId: number): void {
         this.getCastaway(castawayId).isActive = false;
@@ -46,6 +56,10 @@ export class GameState {
 
     moveToTribe(castawayId: number, tribeId: number | null): void {
         this.getCastaway(castawayId).tribeId = tribeId;
+    }
+
+    markCried(castawayId: number): void {
+        this.criedIds.add(castawayId);
     }
 
     // Private methods

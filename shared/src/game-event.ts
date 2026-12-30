@@ -22,5 +22,19 @@ const tribeChangeSchema = z.discriminatedUnion('tribeChangeType', [
     }),
 ]);
 
-export const gameEventSchema = z.discriminatedUnion('eventType', [tribeChangeSchema]);
+const momentSchema = z.discriminatedUnion('momentType', [
+    z.object({
+        eventType: z.literal('moment'),
+        momentType: z.literal('cried'),
+        castawayId: id,
+    }),
+    z.object({
+        eventType: z.literal('moment'),
+        momentType: z.literal('iconic'),
+        castawayId: id,
+        details: z.string().trim().min(1),
+    }),
+]);
+
+export const gameEventSchema = z.discriminatedUnion('eventType', [tribeChangeSchema, momentSchema]);
 export type GameEventPayload = z.infer<typeof gameEventSchema>;
