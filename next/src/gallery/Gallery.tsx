@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import type { CastawayName } from 'shared/castaway';
 import {
   BarChart,
   BottomSheet,
@@ -19,6 +20,7 @@ import {
   TitleHeader,
   type ButtonProps,
 } from '../components/ui';
+import { CastawayPicker } from '../components/castaway-picker/CastawayPicker';
 import { CastawaysTable, type CastawayStanding } from '../components/castaways-table/CastawaysTable';
 import { SeasonChart } from '../components/season-chart/SeasonChart';
 import { StandingsTable, type StandingsTableRow } from '../components/standings-table/StandingsTable';
@@ -304,6 +306,24 @@ const castaways: CastawayStanding[] = [
   },
 ];
 
+const castawayNames: CastawayName[] = [
+  { id: 101, firstName: 'Sam', lastName: 'Reyes', nickname: null },
+  { id: 102, firstName: 'Rosa', lastName: 'Lind', nickname: null },
+  { id: 103, firstName: 'Theodore', lastName: 'Park', nickname: 'Theo' },
+  // Same first name, so both get a last initial
+  { id: 104, firstName: 'Kai', lastName: 'Moreno', nickname: null },
+  { id: 105, firstName: 'Kai', lastName: 'Bell', nickname: null },
+];
+
+function CastawayPickerExample({ initialId }: { initialId: number | null }) {
+  const [selectedId, setSelectedId] = useState(initialId);
+  return (
+    <div style={{ width: '100%', maxWidth: 390 }}>
+      <CastawayPicker castaways={castawayNames} selectedId={selectedId} onChange={setSelectedId} />
+    </div>
+  );
+}
+
 export function Gallery() {
   return (
     <main>
@@ -419,6 +439,10 @@ export function Gallery() {
         <div style={{ width: '100%', maxWidth: 390 }}>
           <StandingsTable rows={teams} />
         </div>
+      </GallerySection>
+      <GallerySection name="CastawayPicker">
+        <CastawayPickerExample initialId={null} />
+        <CastawayPickerExample initialId={101} />
       </GallerySection>
       <GallerySection name="CastawaysTable">
         <div style={{ width: '100%', maxWidth: 390 }}>

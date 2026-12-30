@@ -1,0 +1,115 @@
+.castaway-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.castaway-picker-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.castaway-picker-search-icon {
+  position: absolute;
+  left: calc(var(--space-sm) + var(--space-xs));
+  width: var(--text-title-sm);
+  height: var(--text-title-sm);
+  color: var(--color-text-muted);
+  pointer-events: none;   /* so clicking the icon focuses the input under it */
+}
+
+.castaway-picker-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--space-section) + var(--space-md));   /* 48px */
+  padding: 0 calc(var(--space-section) + var(--space-sm));   /* clears the icon and the clear button */
+  border: 2px solid var(--color-action);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text);
+  font: var(--type-body);
+}
+
+.castaway-picker-input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;   /* Firefox fades placeholders */
+}
+
+.castaway-picker-input:focus-visible,
+.castaway-picker-clear:focus-visible {
+  outline: 2px solid var(--color-action);
+}
+
+.castaway-picker-clear {
+  position: absolute;
+  right: var(--space-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-section);
+  height: var(--space-section);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-title-sm);
+  cursor: pointer;
+}
+
+.castaway-picker-clear:hover {
+  background-color: var(--color-surface-strong);
+}
+
+.castaway-picker-list {
+  overflow: hidden;   /* clips the options to the rounded corners */
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  list-style: none;
+}
+
+.castaway-picker-option {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: calc(var(--space-section) + var(--space-md));   /* 48px */
+  padding: var(--space-sm) var(--space-md);
+  font: var(--type-body);
+  font-weight: var(--weight-label);
+  cursor: pointer;
+  transition: background-color var(--duration-state) var(--ease-state);
+}
+
+.castaway-picker-option:not(:first-child) {
+  border-top: 1px solid var(--color-border);
+}
+
+.castaway-picker-option[aria-selected='true'] {
+  background-color: var(--color-surface-sunken);
+}
+
+.castaway-picker-empty {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: calc(var(--space-section) + var(--space-md));   /* 48px */
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text-muted);
+  font: var(--type-body-sm);
+  overflow-wrap: anywhere;   /* the query can be one long word */
+}
+
+.castaway-picker-option-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
