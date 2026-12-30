@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import type { NewEventRequest } from 'shared/admin-event';
 import type { CastawayName } from 'shared/castaway';
 import type { GameStateResponse } from 'shared/game-state';
+import { saveEvent } from '../../api/admin-event';
 import { fetchGameState } from '../../api/game-state';
 import { validateEvent } from '../../api/validate-event';
 import { CastawayPicker } from '../../components/castaway-picker/CastawayPicker';
 import { ErrorBanner } from '../../components/error-banner/ErrorBanner';
 import { EventFormHeader } from '../../components/event-form-header/EventFormHeader';
 import { EventTypePicker } from '../../components/event-type-picker/EventTypePicker';
+import { Button } from '../../components/ui';
+import { getAdminEpisodeHref } from '../../routes';
 import './MomentPage.css';
 
 const MOMENT_TYPES = ['Cried on camera', 'Had an iconic moment'];
@@ -45,9 +49,12 @@ interface CriedFormProps {
 }
 
 function CriedForm({ episodeId, castaways }: CriedFormProps) {
+  const navigate = useNavigate();
   const [castawayId, setCastawayId] = useState<number | null>(null);
-  // The server's errors for the current castaway
+  // Both are the server's errors for the current castaway
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [saveErrors, setSaveErrors] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (castawayId === null) return;
@@ -66,6 +73,23 @@ function CriedForm({ episodeId, castaways }: CriedFormProps) {
     setCastawayId(newCastawayId);
     // They were about the old castaway
     setValidationErrors([]);
+    setSaveErrors([]);
+  };
+
+  const save = async (savedCastawayId: number) => {
+    setSaving(true);
+    try {
+      const errors = await saveEvent(episodeId, toNewEvent(savedCastawayId));
+      if (errors.length > 0) {
+        setSaveErrors(errors);
+        return;
+      }
+      // `replace` keeps the form out of the history, so Back doesn't reopen it after saving
+      navigate(getAdminEpisodeHref(episodeId), { replace: true });
+    } finally {
+      // Also runs if the request throws, so Save can be retried
+      setSaving(false);
+    }
   };
 
   return (
@@ -74,7 +98,16 @@ function CriedForm({ episodeId, castaways }: CriedFormProps) {
         <h2 id="castaway-heading" className="moment-castaway-heading">Castaway</h2>
         <CastawayPicker castaways={castaways} selectedId={castawayId} onChange={selectCastaway} />
       </section>
-      {validationErrors.length > 0 && <ErrorBanner title="Can't save yet" errors={validationErrors} />}
+      {validationErrors.length > 0
+        ? <ErrorBanner title="Can't save yet" errors={validationErrors} />
+        : saveErrors.length > 0 && <ErrorBanner title="Saving failed" errors={saveErrors} />}
+      <Button
+        variant="primary-ground"
+        label="Save"
+        // A second tap while saving would add the event twice
+        disabled={castawayId === null || saving || validationErrors.length > 0}
+        onClick={() => castawayId !== null && save(castawayId)}
+      />
     </>
   );
 }
