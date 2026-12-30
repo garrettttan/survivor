@@ -1,7 +1,6 @@
 .castaway-picker {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
   padding: var(--space-md);
   border-radius: var(--radius-card);
   background-color: var(--color-surface);
@@ -66,12 +65,32 @@
   background-color: var(--color-surface-strong);
 }
 
+.castaway-picker-results {
+  overflow: clip;   /* not hidden, which the arrow keys' scrollIntoView could scroll while the box is animating */
+  visibility: hidden;   /* hides the closed results from screen readers */
+  /* An outline because a border would still take up space at height 0 */
+  outline: 1px solid var(--color-border);
+  outline-offset: -1px;
+  border-radius: var(--radius-card);
+  transition-property: height, margin-top, visibility;
+  transition-duration: var(--duration-enter);
+  transition-timing-function: var(--ease-enter);
+}
+
+.castaway-picker-results-open {
+  margin-top: var(--space-sm);
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .castaway-picker-results {
+    transition-duration: 0s;
+  }
+}
+
 .castaway-picker-list {
-  overflow: hidden;   /* clips the options to the rounded corners */
   margin: 0;
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
   list-style: none;
 }
 
@@ -101,8 +120,6 @@
   box-sizing: border-box;
   min-height: calc(var(--space-section) + var(--space-md));   /* 48px */
   padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
   color: var(--color-text-muted);
   font: var(--type-body-sm);
   overflow-wrap: anywhere;   /* the query can be one long word */

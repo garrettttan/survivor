@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { CastawayName } from 'shared/castaway';
 import { getShortNames } from '../../castaway-short-names';
 import { Icon } from '../ui';
@@ -20,7 +20,16 @@ export function CastawayPicker({ castaways, selectedId, onChange }: CastawayPick
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const [resultsHeight, setResultsHeight] = useState(0);
   const listId = useId();
+
+  // CSS can't animate between two content heights in every browser, so the results' height is measured
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setResultsHeight(entry.contentRect.height));
+    observer.observe(resultsRef.current!);
+    return () => observer.disconnect();
+  }, []);
 
   const shortNames = getShortNames(castaways);
   const matches = castaways.filter(castaway => matchesQuery(castaway, query));
@@ -114,35 +123,42 @@ export function CastawayPicker({ castaways, selectedId, onChange }: CastawayPick
           </button>
         )}
       </div>
-      {listShown && (
-        <ul
-          ref={listRef}
-          id={listId}
-          role="listbox"
-          aria-label="Castaways"
-          className="castaway-picker-list"
-          // Keeps focus in the search box, which would otherwise blur and close the list before the click lands
-          onMouseDown={event => event.preventDefault()}
-        >
-          {matches.map(({ id }, index) => (
-            <li
-              key={id}
-              id={getOptionId(id)}
-              role="option"
-              aria-selected={index === activeIndex}
-              className="castaway-picker-option"
-              // Not onMouseEnter, which also fires when the arrow keys scroll the list under a still mouse
-              onMouseMove={() => setActiveIndex(index)}
-              onClick={() => select(id)}
+      {/* Still rendered when closed, so the results stay visible while the box slides shut */}
+      <div
+        className={`castaway-picker-results ${searching ? 'castaway-picker-results-open' : ''}`}
+        style={{ height: searching ? resultsHeight : 0 }}
+      >
+        <div ref={resultsRef}>
+          {matches.length > 0 ? (
+            <ul
+              ref={listRef}
+              id={listId}
+              role="listbox"
+              aria-label="Castaways"
+              className="castaway-picker-list"
+              // Keeps focus in the search box, which would otherwise blur and close the list before the click lands
+              onMouseDown={event => event.preventDefault()}
             >
-              <span className="castaway-picker-option-name">{shortNames.get(id)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {searching && matches.length === 0 && (
-        <div role="status" className="castaway-picker-empty">No castaways match "{query.trim()}"</div>
-      )}
+              {matches.map(({ id }, index) => (
+                <li
+                  key={id}
+                  id={getOptionId(id)}
+                  role="option"
+                  aria-selected={index === activeIndex}
+                  className="castaway-picker-option"
+                  // Not onMouseEnter, which also fires when the arrow keys scroll the list under a still mouse
+                  onMouseMove={() => setActiveIndex(index)}
+                  onClick={() => select(id)}
+                >
+                  <span className="castaway-picker-option-name">{shortNames.get(id)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div role="status" className="castaway-picker-empty">No castaways match "{query.trim()}"</div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
