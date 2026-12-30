@@ -1,0 +1,15 @@
+.event-type-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xs);
+}
+
+.event-type-check {
+  width: var(--text-body);
+  height: var(--text-body);
+}
+
+.event-type-option:focus-visible {
+  outline: 2px solid var(--color-text-on-bg);
+  outline-offset: 2px;
+}
