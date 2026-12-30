@@ -8,24 +8,13 @@ import { fetchGameState } from '../../api/game-state';
 import { validateEvent } from '../../api/validate-event';
 import { getShortNames } from '../../castaway-short-names';
 import { EventFormHeader } from '../../components/event-form-header/EventFormHeader';
+import { EventTypePicker } from '../../components/event-type-picker/EventTypePicker';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
-import { Button, Icon, TileButton, type TileColors } from '../../components/ui';
+import { Button, TileButton, type TileColors } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
 import './TribeChangePage.css';
 
 const TRIBE_CHANGE_TYPES = ['Starting tribes', 'Swap', 'Move', 'Merge'];
-
-const TYPE_COLORS: TileColors = {
-  background: 'var(--color-action-strong)',
-  border: 'var(--color-border-on-bg)',
-  text: 'var(--color-text-on-bg)',
-};
-
-const SELECTED_TYPE_COLORS: TileColors = {
-  background: 'var(--color-surface)',
-  border: 'var(--color-surface)',
-  text: 'var(--color-text)',
-};
 
 const NO_TRIBE_COLORS: TileColors = {
   background: 'var(--color-surface-strong)',
@@ -58,7 +47,12 @@ export function TribeChangePage({ episodeId }: TribeChangePageProps) {
   return (
     <main className="page">
       <EventFormHeader episodeId={episodeId} title="Tribe change" />
-      <TypePicker />
+      <EventTypePicker
+        aria-label="Tribe change type"
+        types={TRIBE_CHANGE_TYPES}
+        // The other types' forms aren't built yet
+        selectedType="Starting tribes"
+      />
       {gameState && <StartingTribesForm episodeId={episodeId} gameState={gameState} />}
     </main>
   );
@@ -174,28 +168,6 @@ function toNewEvent(placements: Placements): NewEventRequest {
       placements: Array.from(placements, ([castawayId, tribeId]) => ({ castawayId, tribeId })),
     },
   };
-}
-
-function TypePicker() {
-  return (
-    <div role="radiogroup" aria-label="Tribe change type" className="tribe-change-types">
-      {TRIBE_CHANGE_TYPES.map(type => {
-        // The other types do nothing until their forms are built
-        const selected = type === 'Starting tribes';
-        return (
-          <TileButton
-            key={type}
-            label={type}
-            colors={selected ? SELECTED_TYPE_COLORS : TYPE_COLORS}
-            detail={selected && <Icon name="check" className="tribe-change-type-check" />}
-            role="radio"
-            aria-checked={selected}
-            className="tribe-change-type"
-          />
-        );
-      })}
-    </div>
-  );
 }
 
 function ErrorBanner({ title, errors }: { title: string; errors: string[] }) {
