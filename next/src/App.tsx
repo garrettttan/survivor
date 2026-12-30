@@ -4,6 +4,7 @@ import { AdminEpisodePage } from './pages/admin-episode/AdminEpisodePage';
 import { CastawayPage } from './pages/castaway/CastawayPage';
 import { EpisodePage } from './pages/episode/EpisodePage';
 import { HomePage } from './pages/home/HomePage';
+import { MomentPage } from './pages/moment/MomentPage';
 import { TribeChangePage } from './pages/tribe-change/TribeChangePage';
 import { getAdminEpisodeHref } from './routes';
 import './styles/tokens.css';
@@ -48,6 +49,8 @@ function NewEventRoute() {
   switch (searchParams.get('type')) {
     case 'tribeChange':
       return <TribeChangePage key={episodeId} episodeId={episodeId} />;
+    case 'moment':
+      return <MomentPage key={episodeId} episodeId={episodeId} />;
     default:
       // `replace` keeps this URL out of the history, so Back doesn't land on it and redirect again
       return <Navigate to={getAdminEpisodeHref(episodeId)} replace />;
