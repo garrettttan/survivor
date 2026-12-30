@@ -319,7 +319,11 @@ function CastawayPickerExample({ initialId }: { initialId: number | null }) {
   const [selectedId, setSelectedId] = useState(initialId);
   return (
     <div style={{ width: '100%', maxWidth: 390 }}>
-      <CastawayPicker castaways={castawayNames} selectedId={selectedId} onChange={setSelectedId} />
+      <Card>
+        <div style={{ padding: 'var(--space-md)' }}>
+          <CastawayPicker castaways={castawayNames} selectedId={selectedId} onChange={setSelectedId} />
+        </div>
+      </Card>
     </div>
   );
 }

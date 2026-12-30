@@ -10,7 +10,7 @@ import { CastawayPicker } from '../../components/castaway-picker/CastawayPicker'
 import { ErrorBanner } from '../../components/error-banner/ErrorBanner';
 import { EventFormHeader } from '../../components/event-form-header/EventFormHeader';
 import { EventTypePicker } from '../../components/event-type-picker/EventTypePicker';
-import { Button } from '../../components/ui';
+import { Button, Card } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
 import './MomentPage.css';
 
@@ -94,10 +94,12 @@ function CriedForm({ episodeId, castaways }: CriedFormProps) {
 
   return (
     <>
-      <section aria-labelledby="castaway-heading" className="moment-castaway">
-        <h2 id="castaway-heading" className="moment-castaway-heading">Castaway</h2>
-        <CastawayPicker castaways={castaways} selectedId={castawayId} onChange={selectCastaway} />
-      </section>
+      <Card>
+        <section aria-labelledby="castaway-heading" className="moment-castaway">
+          <h2 id="castaway-heading" className="moment-castaway-heading">Castaway</h2>
+          <CastawayPicker castaways={castaways} selectedId={castawayId} onChange={selectCastaway} />
+        </section>
+      </Card>
       {validationErrors.length > 0
         ? <ErrorBanner title="Can't save yet" errors={validationErrors} />
         : saveErrors.length > 0 && <ErrorBanner title="Saving failed" errors={saveErrors} />}
