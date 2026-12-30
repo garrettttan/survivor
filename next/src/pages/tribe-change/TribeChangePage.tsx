@@ -11,7 +11,7 @@ import { ErrorBanner } from '../../components/error-banner/ErrorBanner';
 import { EventFormHeader } from '../../components/event-form-header/EventFormHeader';
 import { EventTypePicker } from '../../components/event-type-picker/EventTypePicker';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
-import { Button, TileButton, type TileColors } from '../../components/ui';
+import { Button, Card, TileButton, type TileColors } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
 import './TribeChangePage.css';
 
@@ -123,28 +123,31 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
 
   return (
     <>
-      <section aria-label="Placements" className="page-section">
-        <TribePicker
-          tribes={tribes}
-          placements={placements}
-          selectedTribeId={selectedTribeId}
-          onSelect={setSelectedTribeId}
-        />
-        <div className="placement-grid">
-          {castaways.map(({ id }) => {
-            const tribeId = placements.get(id);
-            return (
-              <CastawayTile
-                key={id}
-                name={shortNames.get(id)!}
-                tribeId={tribeId}
-                tribe={tribes.find(tribe => tribe.id === tribeId)}
-                onClick={() => togglePlacement(id)}
-              />
-            );
-          })}
-        </div>
-      </section>
+      <Card>
+        <section aria-labelledby="placements-heading" className="placements">
+          <h2 id="placements-heading" className="placements-heading">Placements</h2>
+          <TribePicker
+            tribes={tribes}
+            placements={placements}
+            selectedTribeId={selectedTribeId}
+            onSelect={setSelectedTribeId}
+          />
+          <div className="placement-grid">
+            {castaways.map(({ id }) => {
+              const tribeId = placements.get(id);
+              return (
+                <CastawayTile
+                  key={id}
+                  name={shortNames.get(id)!}
+                  tribeId={tribeId}
+                  tribe={tribes.find(tribe => tribe.id === tribeId)}
+                  onClick={() => togglePlacement(id)}
+                />
+              );
+            })}
+          </div>
+        </section>
+      </Card>
       {validationErrors.length > 0
         ? <ErrorBanner title="Can't save yet" errors={validationErrors} />
         : saveErrors.length > 0 && <ErrorBanner title="Saving failed" errors={saveErrors} />}
@@ -184,34 +187,31 @@ function TribePicker({ tribes, placements, selectedTribeId, onSelect }: TribePic
   const countPlaced = (tribeId: number | null) => placedTribeIds.filter(id => id === tribeId).length;
 
   return (
-    <div className="tribe-picker">
-      <div className="tribe-picker-header">Tribe</div>
-      <div className="tribe-picker-options">
-        {tribes.map(({ id, name, color }) => {
-          const selected = id === selectedTribeId;
-          return (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={selected}
-              className="tribe-picker-option"
-              style={selected ? getTribeStyle(color) : undefined}
-              onClick={() => onSelect(id)}
-            >
-              <span className="tribe-picker-dot" style={{ backgroundColor: selected ? 'currentColor' : color }} />
-              {name} <span>{countPlaced(id)}</span>
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          aria-pressed={selectedTribeId === null}
-          className="tribe-picker-option tribe-picker-option-none"
-          onClick={() => onSelect(null)}
-        >
-          No tribe <span>{countPlaced(null)}</span>
-        </button>
-      </div>
+    <div role="group" aria-label="Tribe" className="tribe-picker">
+      {tribes.map(({ id, name, color }) => {
+        const selected = id === selectedTribeId;
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={selected}
+            className="tribe-picker-option"
+            style={selected ? getTribeStyle(color) : undefined}
+            onClick={() => onSelect(id)}
+          >
+            <span className="tribe-picker-dot" style={{ backgroundColor: selected ? 'currentColor' : color }} />
+            {name} <span>{countPlaced(id)}</span>
+          </button>
+        );
+      })}
+      <button
+        type="button"
+        aria-pressed={selectedTribeId === null}
+        className="tribe-picker-option tribe-picker-option-none"
+        onClick={() => onSelect(null)}
+      >
+        No tribe <span>{countPlaced(null)}</span>
+      </button>
     </div>
   );
 }

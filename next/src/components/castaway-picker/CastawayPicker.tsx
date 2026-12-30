@@ -12,7 +12,8 @@ export interface CastawayPickerProps {
   onChange: (castawayId: number | null) => void;
 }
 
-// A search box for picking one castaway. Forms that place the whole cast use a grid of tiles instead.
+// A search box for picking one castaway, for use inside a Card. Forms that place the whole cast use a grid of
+// tiles instead.
 export function CastawayPicker({ castaways, selectedId, onChange }: CastawayPickerProps) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
