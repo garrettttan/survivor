@@ -1,0 +1,10 @@
+.moment-castaway {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.moment-castaway-heading {
+  margin: 0;
+  font: var(--type-title-sm);
+}
