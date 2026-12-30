@@ -7,6 +7,7 @@ import { saveEvent } from '../../api/admin-event';
 import { fetchGameState } from '../../api/game-state';
 import { validateEvent } from '../../api/validate-event';
 import { getShortNames } from '../../castaway-short-names';
+import { ErrorBanner } from '../../components/error-banner/ErrorBanner';
 import { EventFormHeader } from '../../components/event-form-header/EventFormHeader';
 import { EventTypePicker } from '../../components/event-type-picker/EventTypePicker';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
@@ -168,17 +169,6 @@ function toNewEvent(placements: Placements): NewEventRequest {
       placements: Array.from(placements, ([castawayId, tribeId]) => ({ castawayId, tribeId })),
     },
   };
-}
-
-function ErrorBanner({ title, errors }: { title: string; errors: string[] }) {
-  return (
-    <div role="alert" className="error-banner">
-      <h2 className="error-banner-title">{title}</h2>
-      <ul className="error-banner-list">
-        {errors.map(error => <li key={error}>{error}</li>)}
-      </ul>
-    </div>
-  );
 }
 
 interface TribePickerProps {
