@@ -3,14 +3,14 @@ import { CardHeaderLink } from '../ui';
 
 export interface CastawayLinkProps {
   id: number;
-  name: string;
+  shortName: string;
   eliminated: boolean;
 }
 
-export function CastawayLink({ id, name, eliminated }: CastawayLinkProps) {
+export function CastawayLink({ id, shortName, eliminated }: CastawayLinkProps) {
   return (
     <CardHeaderLink muted={eliminated} href={getCastawayHref(id)}>
-      {name}
+      {shortName}
     </CardHeaderLink>
   );
 }

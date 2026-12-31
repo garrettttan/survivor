@@ -11,7 +11,8 @@ export interface CastawayAdvantage {
 
 export interface CastawayRef {
   id: number;
-  name: string;
+  /** Unique within the season, such as "Kai M." */
+  shortName: string;
   eliminated: boolean;
 }
 

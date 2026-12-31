@@ -13,13 +13,13 @@ export class EpisodesController {
 }
 
 // IDs match the castaways endpoint's
-const KAI = { id: 101, name: 'Kai Moreno', eliminated: false };
-const PRIYA = { id: 102, name: 'Priya Das', eliminated: false };
-const SAM = { id: 103, name: 'Sam Reyes', eliminated: false };
-const THEO = { id: 105, name: 'Theo Park', eliminated: true };
-const ROSA = { id: 108, name: 'Rosa Lind', eliminated: false };
-const OLLIE = { id: 109, name: 'Ollie Grant', eliminated: false };
-const JUN = { id: 110, name: 'Jun Ito', eliminated: false };
+const KAI = { id: 101, shortName: 'Kai', eliminated: false };
+const PRIYA = { id: 102, shortName: 'Priya', eliminated: false };
+const SAM = { id: 103, shortName: 'Sam', eliminated: false };
+const THEO = { id: 105, shortName: 'Theo', eliminated: true };
+const ROSA = { id: 108, shortName: 'Rosa', eliminated: false };
+const OLLIE = { id: 109, shortName: 'Ollie', eliminated: false };
+const JUN = { id: 110, shortName: 'Jun', eliminated: false };
 
 // Only episode 7 has mock events
 const MOCK_DETAILS: Record<number, Pick<EpisodeResponse, 'headlines' | 'eventGroups'> | undefined> = {
