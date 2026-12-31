@@ -5,7 +5,10 @@ export type Outcome = { castawayIds: number[] } & (
     | { outcomeType: 'movedToTribe' | 'madeMerge'; tribeId: number }
     // Challenges
     | { outcomeType: 'wonIndividualImmunity' | 'wonIndividualReward' | 'broughtOnReward' | 'satOut' }
-    | { outcomeType: 'wonTeamImmunity' | 'wonTeamImmunitySecond' | 'wonTeamReward' | 'wonTeamRewardSecond' }
+    | {
+        outcomeType: 'wonTeamImmunity' | 'wonTeamImmunitySecond' | 'wonTeamReward' | 'wonTeamRewardSecond';
+        tribeId: number | null;   // null: a team that isn't a tribe
+    }
     // Moments
     | { outcomeType: 'criedOnCamera' }
     | { outcomeType: 'hadIconicMoment'; details: string }

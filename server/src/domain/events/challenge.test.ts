@@ -73,21 +73,23 @@ describe('tribe', () => {
         const event = tribe(SAVU, TOKA, { satOutIds: [BRADY] });
         expect(event.validate(state)).toEqual([]);
         expect(event.apply(state)).toEqual([
-            { outcomeType: 'wonTeamImmunity', castawayIds: [ALEXIS] },
-            { outcomeType: 'wonTeamImmunitySecond', castawayIds: [CARTER] },
+            { outcomeType: 'wonTeamImmunity', castawayIds: [ALEXIS], tribeId: SAVU },
+            { outcomeType: 'wonTeamImmunitySecond', castawayIds: [CARTER], tribeId: TOKA },
             { outcomeType: 'satOut', castawayIds: [BRADY] },
         ]);
     });
 
     test('leaves out members who are out of the game', () => {
         state.eliminate(BRADY);
-        expect(tribe(SAVU).apply(state)).toEqual([{ outcomeType: 'wonTeamImmunity', castawayIds: [ALEXIS] }]);
+        expect(tribe(SAVU).apply(state)).toEqual([
+            { outcomeType: 'wonTeamImmunity', castawayIds: [ALEXIS], tribeId: SAVU },
+        ]);
     });
 
     test('gives reward outcomes for a reward', () => {
         expect(tribe(TOKA, TOVUTO, { prize: 'reward' }).apply(state)).toEqual([
-            { outcomeType: 'wonTeamReward', castawayIds: [CARTER] },
-            { outcomeType: 'wonTeamRewardSecond', castawayIds: [LEWIS] },
+            { outcomeType: 'wonTeamReward', castawayIds: [CARTER], tribeId: TOKA },
+            { outcomeType: 'wonTeamRewardSecond', castawayIds: [LEWIS], tribeId: TOVUTO },
         ]);
     });
 
@@ -121,8 +123,8 @@ describe('teams', () => {
         ]);
         expect(event.validate(state)).toEqual([]);
         expect(event.apply(state)).toEqual([
-            { outcomeType: 'wonTeamImmunity', castawayIds: [ALEXIS, CARTER] },
-            { outcomeType: 'wonTeamImmunitySecond', castawayIds: [BRADY] },
+            { outcomeType: 'wonTeamImmunity', castawayIds: [ALEXIS, CARTER], tribeId: null },
+            { outcomeType: 'wonTeamImmunitySecond', castawayIds: [BRADY], tribeId: null },
         ]);
     });
 

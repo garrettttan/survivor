@@ -72,9 +72,11 @@ export class Challenge extends GameEvent {
             outcomes.push({
                 outcomeType: isImmunity ? 'wonTeamImmunity' : 'wonTeamReward',
                 castawayIds: this.idsInPlace(state, 1),
+                tribeId: this.tribeInPlace(1),
             }, {
                 outcomeType: isImmunity ? 'wonTeamImmunitySecond' : 'wonTeamRewardSecond',
                 castawayIds: this.idsInPlace(state, 2),
+                tribeId: this.tribeInPlace(2),
             });
         }
         outcomes.push(
@@ -91,13 +93,20 @@ export class Challenge extends GameEvent {
             case 'individual':
                 return place === 1 ? [payload.winnerId] : [];
             case 'tribe': {
-                const tribeId = place === 1 ? payload.firstTribeId : payload.secondTribeId;
-                if (tribeId === undefined) return [];
+                const tribeId = this.tribeInPlace(place);
+                if (tribeId === null) return [];
                 return state.membersOf(tribeId).filter(id => !payload.satOutIds.includes(id));
             }
             case 'teams':
                 return payload.teams.find(team => team.place === place)?.castawayIds ?? [];
         }
+    }
+
+    /** Null when no tribe took that place, or the challenge wasn't between tribes. */
+    private tribeInPlace(place: 1 | 2): number | null {
+        const { payload } = this;
+        if (payload.format !== 'tribe') return null;
+        return (place === 1 ? payload.firstTribeId : payload.secondTribeId) ?? null;
     }
 
     /** Checks that every castaway is still in the game and none is listed twice. */

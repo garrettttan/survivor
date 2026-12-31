@@ -77,13 +77,13 @@ function toOutcomeDisplay(context: PresenterContext, outcome: Outcome): OutcomeD
     case 'wonIndividualReward':
       return { text: ['Won individual reward'], castaways };
     case 'wonTeamImmunity':
-      return { text: ['Won team immunity'], castaways };
+      return { text: toTeamWinText(context, outcome.tribeId, 'immunity'), castaways };
     case 'wonTeamImmunitySecond':
-      return { text: ['Won team immunity (2nd place)'], castaways };
+      return { text: toTeamWinText(context, outcome.tribeId, 'immunity (2nd place)'), castaways };
     case 'wonTeamReward':
-      return { text: ['Won team reward'], castaways };
+      return { text: toTeamWinText(context, outcome.tribeId, 'reward'), castaways };
     case 'wonTeamRewardSecond':
-      return { text: ['Won team reward (2nd place)'], castaways };
+      return { text: toTeamWinText(context, outcome.tribeId, 'reward (2nd place)'), castaways };
     case 'broughtOnReward':
       return { text: ['Brought on reward'], castaways };
     case 'satOut':
@@ -134,6 +134,10 @@ function toAdvantagePart(name: string): TextPart {
 function toCastawayRef(context: PresenterContext, id: number): CastawayRef {
   // Nobody is eliminated yet, because there are no events that eliminate castaways
   return { id, shortName: context.castawayIdToName.get(id)!, eliminated: false };
+}
+
+function toTeamWinText(context: PresenterContext, tribeId: number | null, prize: string): TextPart[] {
+  return tribeId === null ? [`Won team ${prize}`] : [toTribePart(context, tribeId), ` won ${prize}`];
 }
 
 function toTribePart(context: PresenterContext, tribeId: number): TextPart {
