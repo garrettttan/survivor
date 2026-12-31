@@ -27,8 +27,8 @@ function toOutcomeDisplay(context: PresenterContext, outcome: Outcome): OutcomeD
   switch (outcome.outcomeType) {
     case 'startedOnTribe': {
       const text: TextPart[] = outcome.tribeId === null
-        ? ['Started without a tribe']
-        : ['Started on ', toTribePart(context, outcome.tribeId)];
+        ? ['No tribe']
+        : [toTribePart(context, outcome.tribeId)];
       return { text, castaways };
     }
     case 'swappedToTribe': {
