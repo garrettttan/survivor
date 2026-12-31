@@ -89,14 +89,14 @@ export const SCORING_CATEGORIES = [
         description: 'Played an idol or advantage that changed who went home, including saving someone who would have gone. Shot in the Dark doesn’t count.',
       },
       {
-        outcomeType: 'playedAdvantage',
-        name: 'Played advantage',
-        description: 'Played an idol or advantage that had an effect but didn’t change who went home, or that had to be played. Shot in the Dark doesn’t count.',
-      },
-      {
         outcomeType: 'wastedAdvantage',
         name: 'Wasted advantage',
-        description: 'Played an idol or advantage that did nothing when they could have kept it for later, such as an idol that cancelled no votes. Shot in the Dark doesn’t count.',
+        description: 'Played an idol or advantage that did nothing, such as an idol on someone nobody voted for, when they could have kept it for later. Shot in the Dark doesn’t count.',
+      },
+      {
+        outcomeType: 'neutralAdvantage',
+        name: 'Played advantage (neutral)',
+        description: 'Played an idol or advantage that didn’t change who went home, but either had some effect or couldn’t have been kept for later. Shot in the Dark doesn’t count.',
       },
     ],
   },

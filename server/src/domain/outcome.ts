@@ -15,7 +15,7 @@ export type Outcome = { castawayIds: number[] } & (
     }
     // Null: played for themselves
     | {
-        outcomeType: 'playedAdvantageSuccessfully' | 'playedAdvantage' | 'wastedAdvantage';
+        outcomeType: 'playedAdvantageSuccessfully' | 'neutralAdvantage' | 'wastedAdvantage';
         advantageName: string;
         otherCastawayId: number | null;
     }

@@ -128,7 +128,7 @@ describe('once Alexis has found it', () => {
 
     test.each([
         ['successful', 'playedAdvantageSuccessfully'],
-        ['neutral', 'playedAdvantage'],
+        ['neutral', 'neutralAdvantage'],
         ['wasted', 'wastedAdvantage'],
     ] as const)('a %s play uses it up', (result, outcomeType) => {
         expect(played(ALEXIS, null, result).apply(state)).toEqual([
