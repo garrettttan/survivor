@@ -8,7 +8,7 @@ import type { GameEventDisplay } from 'shared/episode';
 import type { GameStateResponse } from 'shared/game-state';
 import { getShortNames } from '../castaways/castaway-short-names.js';
 import { type ReplayEvent, Season } from '../domain/season.js';
-import { PresenterContext, toOutcomeDisplays } from '../episodes/game-event.presenter.js';
+import { PresenterContext, toEventLabel, toOutcomeDisplays } from '../episodes/game-event.presenter.js';
 import { SeasonRepository } from '../seasons/season.repository.js';
 
 @Controller('admin/episodes')
@@ -22,8 +22,8 @@ export class AdminEpisodesController {
     const presenterContext = new PresenterContext(castaways, tribes);
     const events: GameEventDisplay[] = replayResult.eventResults
       .filter(({ episodeNumber }) => episodeNumber === episode.number)
-      .map(({ event, outcomes }) => ({
-        label: event.label(),
+      .map(({ payload, outcomes }) => ({
+        label: toEventLabel(payload),
         outcomes: toOutcomeDisplays(presenterContext, outcomes),
       }));
     const { number, title, airDate } = episode;

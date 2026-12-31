@@ -1,6 +1,5 @@
 import type { GameEventPayload } from 'shared/game-event';
 import { createGameEvent } from './create-game-event.js';
-import type { GameEvent } from './game-event.js';
 import { GameState } from './game-state.js';
 import type { Outcome } from './outcome.js';
 
@@ -11,7 +10,7 @@ export interface ReplayEvent {
 
 export interface ReplayEventResult {
     episodeNumber: number;
-    event: GameEvent;
+    payload: GameEventPayload;
     outcomes: Outcome[];
 }
 
@@ -46,7 +45,7 @@ export class Season {
             const event = createGameEvent(payload);
             const errors = event.validate(state);
             if (errors.length > 0) return { state, eventResults, errors };
-            eventResults.push({ episodeNumber, event, outcomes: event.apply(state) });
+            eventResults.push({ episodeNumber, payload, outcomes: event.apply(state) });
         }
         return { state, eventResults, errors: [] };
     }
