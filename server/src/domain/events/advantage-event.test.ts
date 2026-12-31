@@ -13,9 +13,7 @@ const EXTRA_VOTE = '22222222-2222-4222-8222-222222222222';
 let state: GameState;
 
 function found(castawayId: number, id = IDOL, name = 'Idol') {
-    return new AdvantageEvent({
-        eventType: 'advantage', action: 'found', castawayId, advantage: { id, name, kind: 'idol' },
-    });
+    return new AdvantageEvent({ eventType: 'advantage', action: 'found', castawayId, advantage: { id, name } });
 }
 
 function gave(castawayId: number, recipientId: number) {
