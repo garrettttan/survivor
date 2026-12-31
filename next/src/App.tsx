@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes, useParams, useSearchParams } from 'react-router';
 import { AdminPage } from './pages/admin/AdminPage';
 import { AdminEpisodePage } from './pages/admin-episode/AdminEpisodePage';
+import { AdvantagePage } from './pages/advantage/AdvantagePage';
 import { CastawayPage } from './pages/castaway/CastawayPage';
 import { EpisodePage } from './pages/episode/EpisodePage';
 import { HomePage } from './pages/home/HomePage';
@@ -55,6 +56,8 @@ function NewEventRoute() {
   switch (searchParams.get('type')) {
     case 'tribeChange':
       return <TribeChangePage key={episodeId} episodeId={episodeId} position={Number(position)} />;
+    case 'advantage':
+      return <AdvantagePage key={episodeId} episodeId={episodeId} position={Number(position)} />;
     case 'moment':
       return <MomentPage key={episodeId} episodeId={episodeId} position={Number(position)} />;
     default:
