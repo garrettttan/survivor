@@ -15,8 +15,20 @@ export class SeasonsController {
   }
 
   @Get('latest/home')
-  getLatest(): HomeResponse {
-    return MOCK_RESPONSE;
+  async getLatest(): Promise<HomeResponse> {
+    const latestSeason = await this.seasonRepository.findLatestSeason();
+    if (!latestSeason) throw new NotFoundException();
+
+    const episodes = await this.seasonRepository.findEpisodes(latestSeason);
+    return {
+      ...MOCK_RESPONSE,
+      seasonNumber: latestSeason,
+      episodes: episodes.map(episode => ({
+        ...episode,
+        // Mocked until headlines are calculated. Repeats because seasons run longer than the mock data.
+        events: MOCK_EPISODES[episode.number % MOCK_EPISODES.length].events,
+      })),
+    };
   }
 
   @Get('latest/scoring')
@@ -123,10 +135,8 @@ export const MOCK_CASTAWAYS: CastawayStanding[] = [
   { id: 107, name: 'Mara Bell', note: '5th out', tribe: VATU, eliminated: true, teamId: 1, teamName: 'Amie', points: -9 },
 ];
 
-const MOCK_RESPONSE: HomeResponse = {
-  seasonNumber: 51,
+const MOCK_RESPONSE: Omit<HomeResponse, 'seasonNumber' | 'episodes'> = {
   standings: MOCK_TEAM_STANDINGS,
-  episodes: MOCK_EPISODES,
   chart: MOCK_CHART_DATA,
   castaways: MOCK_CASTAWAYS,
 };
