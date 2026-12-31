@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { GameEventPayload } from 'shared/game-event';
-import { type ReplayEvent, Season } from './season.js';
+import { type ReplayEvent, type ReplayResult, Season } from './season.js';
 
 const SAVU = 1;
 const TOKA = 2;
@@ -34,12 +34,16 @@ function inEpisode(episodeNumber: number, ...payloads: GameEventPayload[]): Repl
     return payloads.map(payload => ({ episodeNumber, payload }));
 }
 
+function outcomesOf({ eventResults }: ReplayResult) {
+    return eventResults.flatMap(({ outcomes }) => outcomes);
+}
+
 describe('replay', () => {
     test('starts with everyone in the game and on no tribe', () => {
-        const { state, outcomes, errors } = season.replay([]);
+        const { state, eventResults, errors } = season.replay([]);
         expect(state.activeIds()).toEqual([ALEXIS, BRADY]);
         expect(state.tribeOf(ALEXIS)).toBeNull();
-        expect(outcomes).toEqual([]);
+        expect(eventResults).toEqual([]);
         expect(errors).toEqual([]);
     });
 
@@ -50,21 +54,26 @@ describe('replay', () => {
         expect(state.tribeOf(BRADY)).toBe(TOKA);
     });
 
-    test('collects outcomes', () => {
-        const { outcomes } = season.replay(inEpisode(1, start, merge(TOVUTO)));
-        expect(outcomes).toEqual([
-            { outcomeType: 'startedOnTribe', castawayIds: [ALEXIS], tribeId: SAVU },
-            { outcomeType: 'startedOnTribe', castawayIds: [BRADY], tribeId: TOKA },
-            { outcomeType: 'madeMerge', castawayIds: [ALEXIS, BRADY], tribeId: TOVUTO },
+    test("collects each event's outcomes and episode", () => {
+        const { eventResults } = season.replay([...inEpisode(1, start), ...inEpisode(2, merge(TOVUTO))]);
+        expect(eventResults.map(({ episodeNumber, outcomes }) => ({ episodeNumber, outcomes }))).toEqual([
+            {
+                episodeNumber: 1,
+                outcomes: [
+                    { outcomeType: 'startedOnTribe', castawayIds: [ALEXIS], tribeId: SAVU },
+                    { outcomeType: 'startedOnTribe', castawayIds: [BRADY], tribeId: TOKA },
+                ],
+            },
+            { episodeNumber: 2, outcomes: [{ outcomeType: 'madeMerge', castawayIds: [ALEXIS, BRADY], tribeId: TOVUTO }] },
         ]);
     });
 
     test('stops at the first invalid event', () => {
-        const { state, outcomes, errors } = season.replay(inEpisode(1, start, move(ALEXIS, UNKNOWN_TRIBE), merge(TOVUTO)));
+        const result = season.replay(inEpisode(1, start, move(ALEXIS, UNKNOWN_TRIBE), merge(TOVUTO)));
         // Only the move's error, and the merge never happens
-        expect(errors).toEqual([expect.stringContaining(String(UNKNOWN_TRIBE))]);
-        expect(state.tribeOf(ALEXIS)).toBe(SAVU);
-        expect(outcomes.map(o => o.outcomeType)).toEqual(['startedOnTribe', 'startedOnTribe']);
+        expect(result.errors).toEqual([expect.stringContaining(String(UNKNOWN_TRIBE))]);
+        expect(result.state.tribeOf(ALEXIS)).toBe(SAVU);
+        expect(outcomesOf(result).map(o => o.outcomeType)).toEqual(['startedOnTribe', 'startedOnTribe']);
     });
 
     test('catches an inserted event that breaks a later one', () => {
@@ -80,15 +89,15 @@ describe('replay', () => {
     });
 
     test('rejects crying twice in one episode', () => {
-        const { outcomes, errors } = season.replay(inEpisode(1, cried(ALEXIS), cried(ALEXIS)));
-        expect(errors).toEqual([expect.stringContaining(String(ALEXIS))]);
-        expect(outcomes).toEqual([{ outcomeType: 'criedOnCamera', castawayIds: [ALEXIS] }]);
+        const result = season.replay(inEpisode(1, cried(ALEXIS), cried(ALEXIS)));
+        expect(result.errors).toEqual([expect.stringContaining(String(ALEXIS))]);
+        expect(outcomesOf(result)).toEqual([{ outcomeType: 'criedOnCamera', castawayIds: [ALEXIS] }]);
     });
 
     test('accepts crying again in a later episode', () => {
-        const { outcomes, errors } = season.replay([...inEpisode(1, cried(ALEXIS)), ...inEpisode(2, cried(ALEXIS))]);
-        expect(errors).toEqual([]);
-        expect(outcomes).toHaveLength(2);
+        const result = season.replay([...inEpisode(1, cried(ALEXIS)), ...inEpisode(2, cried(ALEXIS))]);
+        expect(result.errors).toEqual([]);
+        expect(outcomesOf(result)).toHaveLength(2);
     });
 
     test('keeps tribes from one episode to the next', () => {
