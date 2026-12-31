@@ -1,15 +1,24 @@
 import type { CastawayRef } from 'shared/castaway';
 
-export type EpisodeEvent =
-  /** Something one castaway did, such as "Won individual immunity". */
-  | { type: 'outcome'; text: string; castaway: CastawayRef; points: number }
-  /** Everyone who voted for `target`. Each voter scores `pointsEach`. */
-  | { type: 'votes'; target: CastawayRef; voters: CastawayRef[]; pointsEach: number };
+/** A piece of a sentence. Anything but a string gets its own styling, such as a link or a badge. */
+export type TextPart =
+  | string
+  | { type: 'castaway'; castaway: CastawayRef }
+  | { type: 'tribe'; tribe: { name: string; color: string } }
+  | { type: 'advantage'; name: string };
+
+export interface OutcomeDisplay {
+  text: TextPart[];
+  /** Everyone it happened to. */
+  castaways?: CastawayRef[];
+  /** What each of `castaways` scores. Left out for outcomes that aren't scored, such as a tribe swap. */
+  points?: number;
+}
 
 /** One in-game event, such as a challenge, and everything that came of it. */
-export interface EpisodeEventGroup {
+export interface GameEventDisplay {
   label: string;
-  events: EpisodeEvent[];
+  outcomes: OutcomeDisplay[];
 }
 
 export interface EpisodeResponse {
@@ -23,7 +32,7 @@ export interface EpisodeResponse {
   /** Points scored in this episode, highest first. */
   teams: { id: number; name: string; points: number }[];
   /** In the order they happened. */
-  eventGroups: EpisodeEventGroup[];
+  events: GameEventDisplay[];
   /** Left out for the first episode. */
   previousEpisodeId?: number;
   /** Left out for the latest episode. */

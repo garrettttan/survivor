@@ -39,7 +39,7 @@ export function AdminEpisodePage({ episodeId }: AdminEpisodePageProps) {
   );
 }
 
-function AdminEpisodeContent({ episode: { id, eventGroups } }: { episode: AdminEpisodeResponse }) {
+function AdminEpisodeContent({ episode: { id, events } }: { episode: AdminEpisodeResponse }) {
   const [addingEvent, setAddingEvent] = useState(false);
 
   return (
@@ -55,15 +55,15 @@ function AdminEpisodeContent({ episode: { id, eventGroups } }: { episode: AdminE
           {/* Does nothing until reordering is built */}
           <Button variant="secondary-ground" label="Reorder" className="admin-episode-reorder" />
         </div>
-        {eventGroups.map((group, i) => (
+        {events.map((event, i) => (
           // Does nothing until the event forms are built
-          <EventGroupCard key={i} group={group} onEdit={() => {}} />
+          <EventGroupCard key={i} group={event} onEdit={() => {}} />
         ))}
       </section>
       {addingEvent && (
         <AddEventSheet
           episodeId={id}
-          eventLabels={eventGroups.map(({ label }) => label)}
+          eventLabels={events.map(({ label }) => label)}
           onClose={() => setAddingEvent(false)}
         />
       )}
