@@ -22,16 +22,16 @@ const KALO = { name: 'Kalo', color: '#c9931a' };
 const VATU = { name: 'Vatu', color: '#b83a2d' };
 
 // IDs match the home endpoint's for the castaways it has
-const KAI = { id: 101, name: 'Kai Moreno', eliminated: false };
-const PRIYA = { id: 102, name: 'Priya Das', eliminated: false };
-const SAM = { id: 103, name: 'Sam Reyes', eliminated: false };
-const THEO = { id: 105, name: 'Theo Park', eliminated: true };
-const MARA = { id: 107, name: 'Mara Bell', eliminated: true };
-const ROSA = { id: 108, name: 'Rosa Lind', eliminated: false };
-const OLLIE = { id: 109, name: 'Ollie Grant', eliminated: false };
-const JUN = { id: 110, name: 'Jun Ito', eliminated: false };
-const BEN = { id: 111, name: 'Ben Ortiz', eliminated: true };
-const TESSA = { id: 112, name: 'Tessa Kim', eliminated: true };
+const KAI = { id: 101, shortName: 'Kai', eliminated: false };
+const PRIYA = { id: 102, shortName: 'Priya', eliminated: false };
+const SAM = { id: 103, shortName: 'Sam', eliminated: false };
+const THEO = { id: 105, shortName: 'Theo', eliminated: true };
+const MARA = { id: 107, shortName: 'Mara', eliminated: true };
+const ROSA = { id: 108, shortName: 'Rosa', eliminated: false };
+const OLLIE = { id: 109, shortName: 'Ollie', eliminated: false };
+const JUN = { id: 110, shortName: 'Jun', eliminated: false };
+const BEN = { id: 111, shortName: 'Ben', eliminated: true };
+const TESSA = { id: 112, shortName: 'Tessa', eliminated: true };
 
 const MOCK_CASTAWAYS: CastawayResponse[] = [
   {
