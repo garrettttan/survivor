@@ -1,4 +1,4 @@
-import type { Castaway } from 'shared/home';
+import type { CastawayStanding } from 'shared/home';
 
 export type CastawaySortField = 'points' | 'castaway' | 'tribe' | 'team';
 export type SortOrder = 'asc' | 'desc';
@@ -8,7 +8,7 @@ export interface CastawaySort {
   order: SortOrder;
 }
 
-const compareBy: Record<CastawaySortField, (a: Castaway, b: Castaway) => number> = {
+const compareBy: Record<CastawaySortField, (a: CastawayStanding, b: CastawayStanding) => number> = {
   points: (a, b) => a.points - b.points,
   castaway: (a, b) => a.name.localeCompare(b.name),
   tribe: (a, b) => a.tribe.name.localeCompare(b.tribe.name),
@@ -20,7 +20,7 @@ export function getDefaultSort(field: CastawaySortField): CastawaySort {
   return { field, order: field === 'points' ? 'desc' : 'asc' };
 }
 
-export function sortCastaways(castaways: Castaway[], { field, order }: CastawaySort): Castaway[] {
+export function sortCastaways(castaways: CastawayStanding[], { field, order }: CastawaySort): CastawayStanding[] {
   const direction = order === 'asc' ? 1 : -1;
   // Ties ignore `order`, so a tribe or team always lists its highest scorer first
   return [...castaways].sort((a, b) =>
