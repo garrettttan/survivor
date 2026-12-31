@@ -4,7 +4,7 @@ import { gameEventSchema, type GameEventPayload } from 'shared/game-event';
 import type { Tribe } from 'shared/tribe';
 import type { CastawayName } from '../castaways/castaway-short-names.js';
 import { DB, type Db } from '../db/db.module.js';
-import { castaways, episodes, gameEvents, scoringRules, seasons, tribes } from '../db/schema.js';
+import { castaways, episodes, gameEvents, rosters, scoringRules, seasons, teams, tribes } from '../db/schema.js';
 import type { ScoredOutcomeType } from '../domain/outcome-types.js';
 
 @Injectable()
@@ -67,6 +67,25 @@ export class SeasonRepository {
       })
       .from(castaways)
       .where(eq(castaways.seasonNumber, seasonNumber));
+  }
+
+  /** By name. */
+  async findTeams(seasonNumber: number): Promise<{ id: number, name: string, castawayIds: number[] }[]> {
+    const [teamRows, rosterRows] = await Promise.all([
+      this.db
+        .select({ id: teams.id, name: teams.name })
+        .from(teams)
+        .where(eq(teams.seasonNumber, seasonNumber))
+        .orderBy(teams.name),
+      this.db
+        .select({ teamId: rosters.teamId, castawayId: rosters.castawayId })
+        .from(rosters)
+        .where(eq(rosters.seasonNumber, seasonNumber)),
+    ]);
+    return teamRows.map(team => ({
+      ...team,
+      castawayIds: rosterRows.filter(({ teamId }) => teamId === team.id).map(({ castawayId }) => castawayId),
+    }));
   }
 
   /** In replay order. */

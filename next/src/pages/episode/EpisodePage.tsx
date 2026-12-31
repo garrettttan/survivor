@@ -48,9 +48,11 @@ function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
 
   return (
     <>
-      <Card>
-        {headlines.map(headline => <CardRow key={headline} title={headline} />)}
-      </Card>
+      {headlines.length > 0 && (
+        <Card>
+          {headlines.map(headline => <CardRow key={headline} title={headline} />)}
+        </Card>
+      )}
       <section aria-labelledby="team-points-heading" className="page-section">
         <h2 id="team-points-heading" className="page-section-heading">Team points</h2>
         <Card>

@@ -1,76 +1,57 @@
-import { Controller, Get, NotFoundException, Param, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Inject, NotFoundException, Param, ParseIntPipe } from '@nestjs/common';
 import type { EpisodeResponse } from 'shared/episode';
-import { MOCK_CHART_DATA, MOCK_EPISODES } from '../seasons/seasons.controller.js';
+import { ScoringRules } from '../domain/scoring-rules.js';
+import { Season } from '../domain/season.js';
+import { SeasonRepository } from '../seasons/season.repository.js';
+import { PresenterContext, toEventLabel, toOutcomeDisplays } from './game-event.presenter.js';
 
 @Controller('episodes')
 export class EpisodesController {
+  // Named explicitly because `vercel dev` compiles without the type information Nest would use to find it
+  constructor(@Inject(SeasonRepository) private readonly seasonRepository: SeasonRepository) { }
+
   @Get(':id')
-  get(@Param('id', ParseIntPipe) id: number): EpisodeResponse {
-    const episode = getMockEpisode(id);
+  async get(@Param('id', ParseIntPipe) id: number): Promise<EpisodeResponse> {
+    const episode = await this.seasonRepository.findEpisode(id);
     if (!episode) throw new NotFoundException();
-    return episode;
+
+    const { seasonNumber, number, title, airDate } = episode;
+    const [seasonEpisodes, castaways, tribes, teams, rules, gameEvents] = await Promise.all([
+      this.seasonRepository.findEpisodes(seasonNumber),
+      this.seasonRepository.findCastaways(seasonNumber),
+      this.seasonRepository.findTribes(seasonNumber),
+      this.seasonRepository.findTeams(seasonNumber),
+      this.seasonRepository.findScoringRules(seasonNumber),
+      this.seasonRepository.findGameEvents(seasonNumber),
+    ]);
+
+    // The whole season is replayed because an event's outcomes can depend on earlier episodes
+    const season = new Season(castaways.map(c => c.id), tribes.map(t => t.id));
+    const eventResults = season.replay(gameEvents).eventResults.filter(({ episodeNumber }) => episodeNumber === number);
+    const episodeOutcomes = eventResults.flatMap(result => result.outcomes);
+    const scoringRules = new ScoringRules(rules);
+    const presenterContext = new PresenterContext(castaways, tribes);
+
+    return {
+      id,
+      number,
+      title,
+      airDate,
+      // Empty until there are events for winning immunity and going out, which is what the headlines are about
+      headlines: [],
+      teams: teams
+        .map(team => ({
+          id: team.id,
+          name: team.name,
+          points: scoringRules.totalPoints(episodeOutcomes, team.castawayIds),
+        }))
+        .sort((a, b) => b.points - a.points),
+      events: eventResults.map(({ payload, outcomes }) => ({
+        label: toEventLabel(payload),
+        outcomes: toOutcomeDisplays(presenterContext, outcomes, scoringRules),
+      })),
+      previousEpisodeId: seasonEpisodes.find(e => e.number === number - 1)?.id,
+      nextEpisodeId: seasonEpisodes.find(e => e.number === number + 1)?.id,
+    };
   }
-}
-
-// IDs match the castaways endpoint's
-const KAI = { id: 101, shortName: 'Kai', eliminated: false };
-const PRIYA = { id: 102, shortName: 'Priya', eliminated: false };
-const SAM = { id: 103, shortName: 'Sam', eliminated: false };
-const THEO = { id: 105, shortName: 'Theo', eliminated: true };
-const ROSA = { id: 108, shortName: 'Rosa', eliminated: false };
-const OLLIE = { id: 109, shortName: 'Ollie', eliminated: false };
-const JUN = { id: 110, shortName: 'Jun', eliminated: false };
-
-// Only episode 7 has mock events
-const MOCK_DETAILS: Record<number, Pick<EpisodeResponse, 'headlines' | 'events'> | undefined> = {
-  207: {
-    headlines: ['Kai Moreno won immunity', 'Theo Park voted out 5–2'],
-    events: [
-      {
-        label: '◆ Advantage',
-        outcomes: [{ text: ['Found ', { type: 'advantage', name: 'Extra vote' }], castaways: [SAM], points: 2 }],
-      },
-      {
-        label: 'Immunity & reward challenge',
-        outcomes: [
-          { text: ['Won individual immunity'], castaways: [KAI], points: 4 },
-          { text: ['Won individual reward'], castaways: [PRIYA], points: 3 },
-        ],
-      },
-      {
-        label: 'Tribal Council',
-        outcomes: [
-          {
-            text: ['5 votes for ', { type: 'castaway', castaway: THEO }],
-            castaways: [KAI, ROSA, PRIYA, SAM, OLLIE],
-            points: 1,
-          },
-          { text: ['2 votes for ', { type: 'castaway', castaway: PRIYA }], castaways: [THEO, JUN], points: -1 },
-        ],
-      },
-      { label: 'Camp moment', outcomes: [{ text: ['Cried on camera'], castaways: [JUN], points: -1 }] },
-    ],
-  },
-};
-
-// Mocked until there's a database to read from. Built on the home page's data so the two pages agree.
-function getMockEpisode(id: number): EpisodeResponse | undefined {
-  const episode = MOCK_EPISODES.find(e => e.id === id);
-  if (!episode) return undefined;
-
-  const { number, title, events } = episode;
-  return {
-    id,
-    number,
-    title,
-    airDate: new Date(Date.UTC(2026, 8, 25 + 7 * (number - 1))).toISOString().slice(0, 10),   // weekly from Sep 25
-    headlines: events,
-    events: [],
-    ...MOCK_DETAILS[id],
-    teams: MOCK_CHART_DATA
-      .map(({ teamId, teamName, episodePoints }) => ({ id: teamId, name: teamName, points: episodePoints[number - 1] }))
-      .sort((a, b) => b.points - a.points),
-    previousEpisodeId: MOCK_EPISODES.find(e => e.number === number - 1)?.id,
-    nextEpisodeId: MOCK_EPISODES.find(e => e.number === number + 1)?.id,
-  };
 }

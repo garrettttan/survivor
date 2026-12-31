@@ -121,7 +121,8 @@ export function HomePage() {
             color: teamColors[teamId],
             values: chartMetric === 'points' ? toRunningTotals(episodePoints) : ranks,
           }))}
-          episodeLabels={homeData.episodes.map((_, i) => `Ep ${i + 1}`)}
+          // From the chart's own data, because it's still mocked and has a different number of episodes than the list
+          episodeLabels={(homeData.chart[0]?.episodePoints ?? []).map((_, i) => `Ep ${i + 1}`)}
         />
       </section>
       <section aria-labelledby="castaways-heading" className="page-section">
