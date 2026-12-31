@@ -4,6 +4,7 @@ import type { GameEventPayload } from 'shared/game-event';
 import type { Tribe } from 'shared/tribe';
 import { type CastawayName, getShortNames } from '../castaways/castaway-short-names.js';
 import type { Outcome } from '../domain/outcome.js';
+import type { ScoringRules } from '../domain/scoring-rules.js';
 
 export class PresenterContext {
 
@@ -39,8 +40,11 @@ export function toEventLabel(payload: GameEventPayload): string {
   }
 }
 
-export function toOutcomeDisplays(context: PresenterContext, outcomes: Outcome[]): OutcomeDisplay[] {
-  return outcomes.map(o => toOutcomeDisplay(context, o));
+/** Leaves out points when there are no `scoringRules`. */
+export function toOutcomeDisplays(
+  context: PresenterContext, outcomes: Outcome[], scoringRules?: ScoringRules,
+): OutcomeDisplay[] {
+  return outcomes.map(o => ({ ...toOutcomeDisplay(context, o), points: scoringRules?.pointsFor(o.outcomeType) }));
 }
 
 function toOutcomeDisplay(context: PresenterContext, outcome: Outcome): OutcomeDisplay {
