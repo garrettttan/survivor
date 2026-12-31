@@ -25,6 +25,11 @@ export type Outcome = { castawayIds: number[] } & (
         advantageName: string;
         otherCastawayId: number | null;
     }
+    // Tribal Council
+    | { outcomeType: 'votedCorrectly' | 'votedIncorrectly'; targetId: number }
+    // Scores once per voter
+    | { outcomeType: 'receivedVote' | 'receivedNullifiedVote'; voterIds: number[] }
+    | { outcomeType: 'votedOut' | 'wentHomeOnRocks' | 'joinedJury' }
 );
 
 export type OutcomeType = Outcome['outcomeType'];

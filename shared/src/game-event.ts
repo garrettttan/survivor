@@ -107,7 +107,31 @@ const advantageSchema = z.discriminatedUnion('action', [
     }),
 ]);
 
+const tribalCouncilFields = {
+    eventType: z.literal('tribalCouncil'),
+    tribeId: id,
+    eliminatedId: id,
+    joinsJury: z.boolean(),
+    // Doesn't play the idol or win the immunity. Those are their own events.
+    safe: z.array(z.object({ castawayId: id, reason: z.literal(['immunity', 'idol']) })),
+};
+
+const tribalCouncilSchema = z.discriminatedUnion('result', [
+    z.object({
+        ...tribalCouncilFields,
+        // consensus: a deadlocked revote, settled by everyone agreeing on who goes home
+        result: z.literal(['voted', 'consensus']),
+        // Only the final round. Anyone at Tribal who isn't a voter here had no vote.
+        votes: z.array(z.object({ voterId: id, targetId: id })),
+    }),
+    // No votes, because none of them count
+    z.object({
+        ...tribalCouncilFields,
+        result: z.literal('rocks'),
+    }),
+]);
+
 export const gameEventSchema = z.discriminatedUnion('eventType', [
-    tribeChangeSchema, momentSchema, challengeSchema, advantageSchema,
+    tribeChangeSchema, momentSchema, challengeSchema, advantageSchema, tribalCouncilSchema,
 ]);
 export type GameEventPayload = z.infer<typeof gameEventSchema>;

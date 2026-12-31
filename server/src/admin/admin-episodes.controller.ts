@@ -19,7 +19,7 @@ export class AdminEpisodesController {
   @Get(':id')
   async get(@Param('id', ParseIntPipe) id: number): Promise<AdminEpisodeResponse> {
     const { episode, castaways, tribes, replayResult } = await this.loadAndReplayEvents(id);
-    const presenterContext = new PresenterContext(castaways, tribes);
+    const presenterContext = new PresenterContext(castaways, tribes, replayResult.state);
     const events: GameEventDisplay[] = replayResult.eventResults
       .filter(({ episodeNumber }) => episodeNumber === episode.number)
       .map(({ payload, outcomes }) => ({
@@ -44,7 +44,7 @@ export class AdminEpisodesController {
     const shortNames = getShortNames(castaways);
     return {
       tribes,
-      // Nobody is eliminated yet, because there are no events that eliminate castaways
+      // Always false until this uses `after`: someone out by now may still be in where the new event goes
       castaways: castaways.map(({ id }) => ({ id, shortName: shortNames.get(id)!, eliminated: false })),
     };
   }

@@ -3,15 +3,20 @@ import type { OutcomeDisplay, TextPart } from 'shared/episode';
 import type { GameEventPayload } from 'shared/game-event';
 import type { Tribe } from 'shared/tribe';
 import { type CastawayName, getShortNames } from '../castaways/castaway-short-names.js';
+import type { GameState } from '../domain/game-state.js';
 import type { Outcome } from '../domain/outcome.js';
 import type { ScoringRules } from '../domain/scoring-rules.js';
+
+/** Received votes are only for castaway pages. Episode pages show the same votes by who cast them. */
+type EpisodeOutcome = Exclude<Outcome, { outcomeType: 'receivedVote' | 'receivedNullifiedVote' }>;
 
 export class PresenterContext {
 
   readonly castawayIdToName: Map<number, string>;
   readonly tribeIdToTribe: Map<number, Tribe>;
 
-  constructor(castaways: CastawayName[], tribes: Tribe[]) {
+  /** `state` is the game after the whole season's events, so anyone out by now shows as eliminated in every episode. */
+  constructor(castaways: CastawayName[], tribes: Tribe[], readonly state: GameState) {
     this.castawayIdToName = getShortNames(castaways);
     this.tribeIdToTribe = new Map(tribes.map(t => [t.id, t]));
   }
@@ -48,17 +53,25 @@ export function toEventLabel(payload: GameEventPayload): string {
       }
     case 'advantage':
       return 'Advantage';
+    case 'tribalCouncil':
+      return 'Tribal Council';
   }
 }
 
-/** Leaves out points when there are no `scoringRules`. */
+/** For episode pages. Leaves out points when there are no `scoringRules`. */
 export function toOutcomeDisplays(
   context: PresenterContext, outcomes: Outcome[], scoringRules?: ScoringRules,
 ): OutcomeDisplay[] {
-  return outcomes.map(o => ({ ...toOutcomeDisplay(context, o), points: scoringRules?.pointsFor(o.outcomeType) }));
+  return outcomes
+    .filter(isEpisodeOutcome)
+    .map(o => ({ ...toOutcomeDisplay(context, o), points: scoringRules?.pointsFor(o.outcomeType) }));
 }
 
-function toOutcomeDisplay(context: PresenterContext, outcome: Outcome): OutcomeDisplay {
+function isEpisodeOutcome(outcome: Outcome): outcome is EpisodeOutcome {
+  return outcome.outcomeType !== 'receivedVote' && outcome.outcomeType !== 'receivedNullifiedVote';
+}
+
+function toOutcomeDisplay(context: PresenterContext, outcome: EpisodeOutcome): OutcomeDisplay {
   const castaways = outcome.castawayIds.map(id => toCastawayRef(context, id));
   switch (outcome.outcomeType) {
     case 'startedOnTribe':
@@ -110,6 +123,17 @@ function toOutcomeDisplay(context: PresenterContext, outcome: Outcome): OutcomeD
       return { text: toAdvantageText(context, outcome, 'Played', 'on'), castaways };
     case 'wastedAdvantage':
       return { text: toAdvantageText(context, outcome, 'Wasted', 'on'), castaways };
+    case 'votedCorrectly':
+    case 'votedIncorrectly': {
+      const voteCount = castaways.length === 1 ? '1 vote' : `${castaways.length} votes`;
+      return { text: [`${voteCount} for `, toCastawayPart(context, outcome.targetId)], castaways };
+    }
+    case 'votedOut':
+      return { text: ['Voted out'], castaways };
+    case 'wentHomeOnRocks':
+      return { text: ['Went home on rocks'], castaways };
+    case 'joinedJury':
+      return { text: ['Joined the jury'], castaways };
   }
 }
 
@@ -122,7 +146,7 @@ function toAdvantageText(
 ): TextPart[] {
   const text: TextPart[] = [`${verb} `, toAdvantagePart(advantageName)];
   if (otherCastawayId !== null) {
-    text.push(` ${preposition} `, { type: 'castaway', castaway: toCastawayRef(context, otherCastawayId) });
+    text.push(` ${preposition} `, toCastawayPart(context, otherCastawayId));
   }
   return text;
 }
@@ -131,9 +155,12 @@ function toAdvantagePart(name: string): TextPart {
   return { type: 'advantage', name };
 }
 
+function toCastawayPart(context: PresenterContext, id: number): TextPart {
+  return { type: 'castaway', castaway: toCastawayRef(context, id) };
+}
+
 function toCastawayRef(context: PresenterContext, id: number): CastawayRef {
-  // Nobody is eliminated yet, because there are no events that eliminate castaways
-  return { id, shortName: context.castawayIdToName.get(id)!, eliminated: false };
+  return { id, shortName: context.castawayIdToName.get(id)!, eliminated: !context.state.isActive(id) };
 }
 
 function toTeamWinText(context: PresenterContext, tribeId: number | null, prize: string): TextPart[] {

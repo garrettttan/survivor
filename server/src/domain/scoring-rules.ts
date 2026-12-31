@@ -20,7 +20,8 @@ export class ScoringRules {
         let total = 0;
         for (const outcome of outcomes) {
             const scorerCount = outcome.castawayIds.filter(id => castawayIds.includes(id)).length;
-            total += scorerCount * (this.pointsFor(outcome.outcomeType) ?? 0);
+            const timesScored = 'voterIds' in outcome ? outcome.voterIds.length : 1;
+            total += scorerCount * timesScored * (this.pointsFor(outcome.outcomeType) ?? 0);
         }
         return total;
     }
