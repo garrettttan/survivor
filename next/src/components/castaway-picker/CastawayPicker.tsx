@@ -1,11 +1,10 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import type { CastawayName } from 'shared/castaway';
-import { getShortNames } from '../../castaway-short-names';
+import type { CastawayOption } from 'shared/castaway';
 import { Icon } from '../ui';
 import './CastawayPicker.css';
 
 export interface CastawayPickerProps {
-  castaways: CastawayName[];
+  castaways: CastawayOption[];
   /** Null when nobody is selected. */
   selectedId: number | null;
   /** Called with null when the selection is cleared, or when its name is edited to search again. */
@@ -32,9 +31,8 @@ export function CastawayPicker({ castaways, selectedId, onChange }: CastawayPick
     return () => observer.disconnect();
   }, []);
 
-  const shortNames = getShortNames(castaways);
   const matches = castaways.filter(castaway => matchesQuery(castaway, query));
-  const text = selectedId === null ? query : shortNames.get(selectedId) ?? '';
+  const text = selectedId === null ? query : castaways.find(({ id }) => id === selectedId)?.shortName ?? '';
   const searching = open && selectedId === null;
   const listShown = searching && matches.length > 0;
   const getOptionId = (castawayId: number) => `${listId}-${castawayId}`;
@@ -140,7 +138,7 @@ export function CastawayPicker({ castaways, selectedId, onChange }: CastawayPick
               // Keeps focus in the search box, which would otherwise blur and close the list before the click lands
               onMouseDown={event => event.preventDefault()}
             >
-              {matches.map(({ id }, index) => (
+              {matches.map(({ id, shortName }, index) => (
                 <li
                   key={id}
                   id={getOptionId(id)}
@@ -151,7 +149,7 @@ export function CastawayPicker({ castaways, selectedId, onChange }: CastawayPick
                   onMouseMove={() => setActiveIndex(index)}
                   onClick={() => select(id)}
                 >
-                  <span className="castaway-picker-option-name">{shortNames.get(id)}</span>
+                  <span className="castaway-picker-option-name">{shortName}</span>
                 </li>
               ))}
             </ul>
@@ -164,8 +162,8 @@ export function CastawayPicker({ castaways, selectedId, onChange }: CastawayPick
   );
 }
 
-function matchesQuery({ firstName, lastName, nickname }: CastawayName, query: string): boolean {
+function matchesQuery({ shortName, fullName }: CastawayOption, query: string): boolean {
   const search = query.trim().toLowerCase();
-  // First and last are joined so that typing a full name matches too
-  return [`${firstName} ${lastName}`, nickname ?? ''].some(name => name.toLowerCase().includes(search));
+  // The short name is searched too because it can be a nickname
+  return [fullName, shortName].some(name => name.toLowerCase().includes(search));
 }

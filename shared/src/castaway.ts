@@ -15,11 +15,12 @@ export interface CastawayRef {
   eliminated: boolean;
 }
 
-export interface CastawayName {
+/** For the admin forms, which can also search by full name. */
+export interface CastawayOption {
   id: number;
-  firstName: string;
-  lastName: string;
-  nickname: string | null;
+  /** Unique within the season, such as "Kai M." */
+  shortName: string;
+  fullName: string;
 }
 
 export interface CastawayEvent {

@@ -6,7 +6,6 @@ import type { Tribe } from 'shared/tribe';
 import { saveEvent } from '../../api/admin-event';
 import { fetchGameState } from '../../api/game-state';
 import { validateEvent } from '../../api/validate-event';
-import { getShortNames } from '../../castaway-short-names';
 import { ErrorBanner } from '../../components/error-banner/ErrorBanner';
 import { EventFormHeader } from '../../components/event-form-header/EventFormHeader';
 import { EventTypePicker } from '../../components/event-type-picker/EventTypePicker';
@@ -90,8 +89,6 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
     };
   }, [episodeId, placements, unplacedCount]);
 
-  const shortNames = getShortNames(castaways);
-
   const togglePlacement = (castawayId: number) => {
     const newPlacements = new Map(placements);
     if (placements.get(castawayId) === selectedTribeId) {
@@ -133,12 +130,12 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
             onSelect={setSelectedTribeId}
           />
           <div className="placement-grid">
-            {castaways.map(({ id }) => {
+            {castaways.map(({ id, shortName }) => {
               const tribeId = placements.get(id);
               return (
                 <CastawayTile
                   key={id}
-                  name={shortNames.get(id)!}
+                  name={shortName}
                   tribeId={tribeId}
                   tribe={tribes.find(tribe => tribe.id === tribeId)}
                   onClick={() => togglePlacement(id)}

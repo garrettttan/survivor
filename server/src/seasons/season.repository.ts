@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, desc, eq, gte, lt, max, sql } from 'drizzle-orm';
-import type { CastawayName } from 'shared/castaway';
 import { gameEventSchema, type GameEventPayload } from 'shared/game-event';
 import type { Tribe } from 'shared/tribe';
+import type { CastawayName } from '../castaways/castaway-short-names.js';
 import { DB, type Db } from '../db/db.module.js';
 import { castaways, episodes, gameEvents, scoringRules, seasons, tribes } from '../db/schema.js';
 import type { ScoredOutcomeType } from '../domain/outcome-types.js';
