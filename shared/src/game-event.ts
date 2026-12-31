@@ -36,6 +36,35 @@ const momentSchema = z.discriminatedUnion('momentType', [
     }),
 ]);
 
+const challengeFields = {
+    eventType: z.literal('challenge'),
+    prize: z.literal(['immunity', 'reward', 'both']),
+    satOutIds: z.array(id),
+    // Only those the winners chose to bring, not the winners themselves
+    broughtOnRewardIds: z.array(id),
+};
+
+const challengeSchema = z.discriminatedUnion('format', [
+    z.object({
+        ...challengeFields,
+        format: z.literal('tribe'),
+        firstTribeId: id,
+        secondTribeId: id.optional(),
+    }),
+    z.object({
+        ...challengeFields,
+        format: z.literal('individual'),
+        winnerId: id,
+    }),
+    // Teams that aren't tribes
+    z.object({
+        ...challengeFields,
+        format: z.literal('teams'),
+        // null: didn't place
+        teams: z.array(z.object({ castawayIds: z.array(id).min(1), place: z.literal([1, 2]).nullable() })).min(2),
+    }),
+]);
+
 // Advantages have no table. The event that finds one gives it an ID, and later events refer to it by that.
 const advantageId = z.uuid();
 
@@ -78,5 +107,7 @@ const advantageSchema = z.discriminatedUnion('action', [
     }),
 ]);
 
-export const gameEventSchema = z.discriminatedUnion('eventType', [tribeChangeSchema, momentSchema, advantageSchema]);
+export const gameEventSchema = z.discriminatedUnion('eventType', [
+    tribeChangeSchema, momentSchema, challengeSchema, advantageSchema,
+]);
 export type GameEventPayload = z.infer<typeof gameEventSchema>;

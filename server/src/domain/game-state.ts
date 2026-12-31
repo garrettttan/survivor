@@ -47,6 +47,11 @@ export class GameState {
         return this.getCastaway(castawayId).tribeId;
     }
 
+    /** Only those still in the game. */
+    membersOf(tribeId: number): number[] {
+        return this.activeIds().filter(id => this.tribeOf(id) === tribeId);
+    }
+
     hasCried(castawayId: number): boolean {
         return this.criedIds.has(castawayId);
     }

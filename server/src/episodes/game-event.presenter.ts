@@ -37,6 +37,15 @@ export function toEventLabel(payload: GameEventPayload): string {
         case 'iconic':
           return 'Iconic moment';
       }
+    case 'challenge':
+      switch (payload.prize) {
+        case 'immunity':
+          return 'Immunity challenge';
+        case 'reward':
+          return 'Reward challenge';
+        case 'both':
+          return 'Immunity & reward challenge';
+      }
     case 'advantage':
       return 'Advantage';
   }
@@ -63,6 +72,22 @@ function toOutcomeDisplay(context: PresenterContext, outcome: Outcome): OutcomeD
       return { text: ['Moved to ', toTribePart(context, outcome.tribeId)], castaways };
     case 'madeMerge':
       return { text: ['Merged into ', toTribePart(context, outcome.tribeId)], castaways };
+    case 'wonIndividualImmunity':
+      return { text: ['Won individual immunity'], castaways };
+    case 'wonIndividualReward':
+      return { text: ['Won individual reward'], castaways };
+    case 'wonTeamImmunity':
+      return { text: toTeamWinText(context, outcome.tribeId, 'immunity'), castaways };
+    case 'wonTeamImmunitySecond':
+      return { text: toTeamWinText(context, outcome.tribeId, 'immunity (2nd place)'), castaways };
+    case 'wonTeamReward':
+      return { text: toTeamWinText(context, outcome.tribeId, 'reward'), castaways };
+    case 'wonTeamRewardSecond':
+      return { text: toTeamWinText(context, outcome.tribeId, 'reward (2nd place)'), castaways };
+    case 'broughtOnReward':
+      return { text: ['Brought on reward'], castaways };
+    case 'satOut':
+      return { text: ['Sat out'], castaways };
     case 'criedOnCamera':
       return { text: ['Cried on camera'], castaways };
     case 'hadIconicMoment':
@@ -109,6 +134,10 @@ function toAdvantagePart(name: string): TextPart {
 function toCastawayRef(context: PresenterContext, id: number): CastawayRef {
   // Nobody is eliminated yet, because there are no events that eliminate castaways
   return { id, shortName: context.castawayIdToName.get(id)!, eliminated: false };
+}
+
+function toTeamWinText(context: PresenterContext, tribeId: number | null, prize: string): TextPart[] {
+  return tribeId === null ? [`Won team ${prize}`] : [toTribePart(context, tribeId), ` won ${prize}`];
 }
 
 function toTribePart(context: PresenterContext, tribeId: number): TextPart {
