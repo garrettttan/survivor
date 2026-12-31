@@ -1,17 +1,13 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
 import type { NewEventRequest } from 'shared/admin-event';
 import type { GameStateResponse } from 'shared/game-state';
 import type { Tribe } from 'shared/tribe';
-import { saveEvent } from '../../api/admin-event';
 import { fetchGameState } from '../../api/game-state';
-import { validateEvent } from '../../api/validate-event';
-import { ErrorBanner } from '../../components/error-banner/ErrorBanner';
+import { EventForm } from '../../components/event-form/EventForm';
 import { EventFormHeader } from '../../components/event-form-header/EventFormHeader';
 import { EventTypePicker } from '../../components/event-type-picker/EventTypePicker';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
-import { Button, Card, TileButton, type TileColors } from '../../components/ui';
-import { getAdminEpisodeHref } from '../../routes';
+import { TileButton, type TileColors } from '../../components/ui';
 import './TribeChangePage.css';
 
 const TRIBE_CHANGE_TYPES = ['Starting tribes', 'Swap', 'Move', 'Merge'];
@@ -67,30 +63,10 @@ interface StartingTribesFormProps {
 }
 
 function StartingTribesForm({ episodeId, position, gameState: { tribes, castaways } }: StartingTribesFormProps) {
-  const navigate = useNavigate();
   const [placements, setPlacements] = useState<Placements>(new Map());
   // The tribe that tapping a castaway puts them on. Starts on "No tribe" if the season has no tribes yet.
   const [selectedTribeId, setSelectedTribeId] = useState<number | null>(tribes[0]?.id ?? null);
-  // Both are the server's errors for the current placements
-  const [serverValidationErrors, setServerValidationErrors] = useState<string[]>([]);
-  const [saveErrors, setSaveErrors] = useState<string[]>([]);
-  const [saving, setSaving] = useState(false);
-  const unplacedCount = castaways.length - placements.size;
-  const validationErrors = unplacedCount > 0 ? ['All castaways must be placed'] : serverValidationErrors;
-
-  useEffect(() => {
-    // The server would return a separate error for each unplaced castaway, so the page shows its own single error instead
-    if (unplacedCount > 0) return;
-
-    // Responses can arrive out of order, so only the latest placements' errors are kept
-    let outdated = false;
-    validateEvent(episodeId, toNewEvent(position, placements)).then(response => {
-      if (!outdated) setServerValidationErrors(response.errors);
-    });
-    return () => {
-      outdated = true;
-    };
-  }, [episodeId, position, placements, unplacedCount]);
+  const allPlaced = placements.size === castaways.length;
 
   const togglePlacement = (castawayId: number) => {
     const newPlacements = new Map(placements);
@@ -100,65 +76,39 @@ function StartingTribesForm({ episodeId, position, gameState: { tribes, castaway
       newPlacements.set(castawayId, selectedTribeId);
     }
     setPlacements(newPlacements);
-    // They were about the old placements
-    setServerValidationErrors([]);
-    setSaveErrors([]);
-  };
-
-  const save = async () => {
-    setSaving(true);
-    try {
-      const errors = await saveEvent(episodeId, toNewEvent(position, placements));
-      if (errors.length > 0) {
-        setSaveErrors(errors);
-        return;
-      }
-      // `replace` keeps the form out of the history, so Back doesn't reopen it after saving
-      navigate(getAdminEpisodeHref(episodeId), { replace: true });
-    } finally {
-      // Also runs if the request throws, so Save can be retried
-      setSaving(false);
-    }
   };
 
   return (
-    <>
-      <Card>
-        <section aria-labelledby="placements-heading" className="placements">
-          <h2 id="placements-heading" className="placements-heading">Placements</h2>
-          <TribePicker
-            tribes={tribes}
-            placements={placements}
-            selectedTribeId={selectedTribeId}
-            onSelect={setSelectedTribeId}
-          />
-          <div className="placement-grid">
-            {castaways.map(({ id, shortName }) => {
-              const tribeId = placements.get(id);
-              return (
-                <CastawayTile
-                  key={id}
-                  name={shortName}
-                  tribeId={tribeId}
-                  tribe={tribes.find(tribe => tribe.id === tribeId)}
-                  onClick={() => togglePlacement(id)}
-                />
-              );
-            })}
-          </div>
-        </section>
-      </Card>
-      {validationErrors.length > 0
-        ? <ErrorBanner title="Can't save yet" errors={validationErrors} />
-        : saveErrors.length > 0 && <ErrorBanner title="Saving failed" errors={saveErrors} />}
-      <Button
-        variant="primary-ground"
-        label="Save"
-        // A second tap while saving would add the event twice
-        disabled={saving || validationErrors.length > 0}
-        onClick={save}
-      />
-    </>
+    <EventForm
+      episodeId={episodeId}
+      // The server would return a separate error for each unplaced castaway, so the form shows its own single error instead
+      newEvent={allPlaced ? toNewEvent(position, placements) : null}
+      incompleteError="All castaways must be placed"
+    >
+      <section aria-labelledby="placements-heading" className="placements">
+        <h2 id="placements-heading" className="placements-heading">Placements</h2>
+        <TribePicker
+          tribes={tribes}
+          placements={placements}
+          selectedTribeId={selectedTribeId}
+          onSelect={setSelectedTribeId}
+        />
+        <div className="placement-grid">
+          {castaways.map(({ id, shortName }) => {
+            const tribeId = placements.get(id);
+            return (
+              <CastawayTile
+                key={id}
+                name={shortName}
+                tribeId={tribeId}
+                tribe={tribes.find(tribe => tribe.id === tribeId)}
+                onClick={() => togglePlacement(id)}
+              />
+            );
+          })}
+        </div>
+      </section>
+    </EventForm>
   );
 }
 
