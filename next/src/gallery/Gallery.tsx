@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import type { CastawayOption } from 'shared/castaway';
+import type { CastawayRef } from 'shared/castaway';
 import {
   BarChart,
   BottomSheet,
@@ -306,12 +306,12 @@ const castaways: CastawayStanding[] = [
   },
 ];
 
-const castawayOptions: CastawayOption[] = [
-  { id: 101, shortName: 'Sam' },
-  { id: 102, shortName: 'Rosa' },
-  { id: 103, shortName: 'Theo' },
-  { id: 104, shortName: 'Kai M.' },
-  { id: 105, shortName: 'Kai B.' },
+const castawayRefs: CastawayRef[] = [
+  { id: 101, shortName: 'Sam', eliminated: false },
+  { id: 102, shortName: 'Rosa', eliminated: false },
+  { id: 103, shortName: 'Theo', eliminated: false },
+  { id: 104, shortName: 'Kai M.', eliminated: false },
+  { id: 105, shortName: 'Kai B.', eliminated: false },
 ];
 
 function CastawayPickerExample({ initialId }: { initialId: number | null }) {
@@ -320,7 +320,7 @@ function CastawayPickerExample({ initialId }: { initialId: number | null }) {
     <div style={{ width: '100%', maxWidth: 390 }}>
       <Card>
         <div style={{ padding: 'var(--space-md)' }}>
-          <CastawayPicker castaways={castawayOptions} selectedId={selectedId} onChange={setSelectedId} />
+          <CastawayPicker castaways={castawayRefs} selectedId={selectedId} onChange={setSelectedId} />
         </div>
       </Card>
     </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { NewEventRequest } from 'shared/admin-event';
-import type { CastawayOption } from 'shared/castaway';
+import type { CastawayRef } from 'shared/castaway';
 import type { GameStateResponse } from 'shared/game-state';
 import { saveEvent } from '../../api/admin-event';
 import { fetchGameState } from '../../api/game-state';
@@ -45,7 +45,7 @@ export function MomentPage({ episodeId }: MomentPageProps) {
 
 interface CriedFormProps {
   episodeId: number;
-  castaways: CastawayOption[];
+  castaways: CastawayRef[];
 }
 
 function CriedForm({ episodeId, castaways }: CriedFormProps) {

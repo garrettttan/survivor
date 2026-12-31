@@ -16,13 +16,6 @@ export interface CastawayRef {
   eliminated: boolean;
 }
 
-/** A castaway to choose in the admin forms. */
-export interface CastawayOption {
-  id: number;
-  /** Unique within the season, such as "Kai M." */
-  shortName: string;
-}
-
 export interface CastawayEvent {
   /** Such as "Won team immunity", or "Voted out" when `castaway` completes it. */
   text: string;

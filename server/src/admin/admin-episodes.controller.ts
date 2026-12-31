@@ -36,7 +36,8 @@ export class AdminEpisodesController {
     const shortNames = getShortNames(castaways);
     return {
       tribes,
-      castaways: castaways.map(({ id }) => ({ id, shortName: shortNames.get(id)! })),
+      // Nobody is eliminated yet, because there are no events that eliminate castaways
+      castaways: castaways.map(({ id }) => ({ id, shortName: shortNames.get(id)!, eliminated: false })),
     };
   }
 
