@@ -37,6 +37,15 @@ export function toEventLabel(payload: GameEventPayload): string {
         case 'iconic':
           return 'Iconic moment';
       }
+    case 'challenge':
+      switch (payload.prize) {
+        case 'immunity':
+          return 'Immunity challenge';
+        case 'reward':
+          return 'Reward challenge';
+        case 'both':
+          return 'Immunity & reward challenge';
+      }
   }
 }
 
@@ -64,6 +73,22 @@ function toOutcomeDisplay(context: PresenterContext, outcome: Outcome): OutcomeD
       return { text: ['Moved to ', toTribePart(context, outcome.tribeId)], castaways };
     case 'madeMerge':
       return { text: ['Merged into ', toTribePart(context, outcome.tribeId)], castaways };
+    case 'wonIndividualImmunity':
+      return { text: ['Won individual immunity'], castaways };
+    case 'wonIndividualReward':
+      return { text: ['Won individual reward'], castaways };
+    case 'wonTeamImmunity':
+      return { text: ['Won team immunity'], castaways };
+    case 'wonTeamImmunitySecond':
+      return { text: ['Won team immunity (2nd place)'], castaways };
+    case 'wonTeamReward':
+      return { text: ['Won team reward'], castaways };
+    case 'wonTeamRewardSecond':
+      return { text: ['Won team reward (2nd place)'], castaways };
+    case 'broughtOnReward':
+      return { text: ['Brought on reward'], castaways };
+    case 'satOut':
+      return { text: ['Sat out'], castaways };
     case 'criedOnCamera':
       return { text: ['Cried on camera'], castaways };
     case 'hadIconicMoment':
