@@ -10,6 +10,7 @@ import { validateEvent } from '../../api/validate-event';
 import { ErrorBanner } from '../../components/error-banner/ErrorBanner';
 import { EventFormHeader } from '../../components/event-form-header/EventFormHeader';
 import { EventTypePicker } from '../../components/event-type-picker/EventTypePicker';
+import { MultiCastawayPicker } from '../../components/multi-castaway-picker/MultiCastawayPicker';
 import { Button, Card, Icon, TileButton, type TileColors } from '../../components/ui';
 import { getAdminEpisodeHref } from '../../routes';
 import './ChallengePage.css';
@@ -69,12 +70,16 @@ interface TribeChallenge {
   prize: Prize | null;
   firstTribeId: number | null;
   secondTribeId: number | null;
+  satOutIds: number[];
+  broughtOnRewardIds: number[];
 }
 
 const EMPTY_CHALLENGE: TribeChallenge = {
   prize: null,
   firstTribeId: null,
   secondTribeId: null,
+  satOutIds: [],
+  broughtOnRewardIds: [],
 };
 
 interface TribeChallengeFormProps {
@@ -83,14 +88,14 @@ interface TribeChallengeFormProps {
   gameState: GameStateResponse;
 }
 
-function TribeChallengeForm({ episodeId, position, gameState: { tribes } }: TribeChallengeFormProps) {
+function TribeChallengeForm({ episodeId, position, gameState: { tribes, castaways } }: TribeChallengeFormProps) {
   const navigate = useNavigate();
   const [challenge, setChallenge] = useState(EMPTY_CHALLENGE);
   // Both are the server's errors for the current challenge
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [saveErrors, setSaveErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
-  const { prize, firstTribeId, secondTribeId } = challenge;
+  const { prize, firstTribeId, secondTribeId, satOutIds, broughtOnRewardIds } = challenge;
 
   useEffect(() => {
     const newEvent = toNewEvent(position, challenge);
@@ -137,7 +142,8 @@ function TribeChallengeForm({ episodeId, position, gameState: { tribes } }: Trib
           <OptionList
             options={PRIZE_OPTIONS}
             selectedValue={prize}
-            onSelect={newPrize => updateChallenge({ prize: newPrize })}
+            // Cleared because an immunity challenge hides the field, and the server rejects anyone left in it
+            onSelect={newPrize => updateChallenge({ prize: newPrize, broughtOnRewardIds: [] })}
           />
         </Field>
         <Field label="Winning tribe">
@@ -161,6 +167,23 @@ function TribeChallengeForm({ episodeId, position, gameState: { tribes } }: Trib
             />
           </Field>
         )}
+        <Field label="Sat out" optional>
+          <MultiCastawayPicker
+            castaways={castaways}
+            selectedIds={satOutIds}
+            onChange={castawayIds => updateChallenge({ satOutIds: castawayIds })}
+          />
+        </Field>
+        {(prize === 'reward' || prize === 'both') && (
+          <Field label="Brought on reward" optional>
+            {/* Includes the winners, because the game state doesn't say who is on which tribe. The server rejects them. */}
+            <MultiCastawayPicker
+              castaways={castaways}
+              selectedIds={broughtOnRewardIds}
+              onChange={castawayIds => updateChallenge({ broughtOnRewardIds: castawayIds })}
+            />
+          </Field>
+        )}
       </Card>
       {validationErrors.length > 0
         ? <ErrorBanner title="Can't save yet" errors={validationErrors} />
@@ -178,7 +201,7 @@ function TribeChallengeForm({ episodeId, position, gameState: { tribes } }: Trib
 
 /** Null until the prize and the winning tribe are picked. */
 function toNewEvent(position: number, challenge: TribeChallenge): NewEventRequest | null {
-  const { prize, firstTribeId, secondTribeId } = challenge;
+  const { prize, firstTribeId, secondTribeId, satOutIds, broughtOnRewardIds } = challenge;
   if (prize === null || firstTribeId === null) return null;
   return {
     position,
@@ -188,9 +211,8 @@ function toNewEvent(position: number, challenge: TribeChallenge): NewEventReques
       prize,
       firstTribeId,
       secondTribeId: secondTribeId ?? undefined,
-      // The form doesn't have fields for these yet
-      satOutIds: [],
-      broughtOnRewardIds: [],
+      satOutIds,
+      broughtOnRewardIds,
     },
   };
 }

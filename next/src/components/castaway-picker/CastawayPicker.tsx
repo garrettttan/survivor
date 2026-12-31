@@ -45,6 +45,9 @@ export function CastawayPicker({ castaways, selectedId, onChange }: CastawayPick
   };
 
   const select = (castawayId: number) => {
+    // MultiCastawayPicker never passes a selection back, so the box would keep the old search
+    setQuery('');
+    setActiveIndex(0);
     setOpen(false);
     onChange(castawayId);
   };
