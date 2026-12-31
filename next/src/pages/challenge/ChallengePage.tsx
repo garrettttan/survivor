@@ -1,12 +1,10 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import type { NewEventRequest } from 'shared/admin-event';
 import type { GameEventPayload } from 'shared/game-event';
 import type { GameStateResponse } from 'shared/game-state';
 import type { Tribe } from 'shared/tribe';
-import { fetchGameState } from '../../api/game-state';
 import { EventForm } from '../../components/event-form/EventForm';
-import { EventFormHeader } from '../../components/event-form-header/EventFormHeader';
-import { EventTypePicker } from '../../components/event-type-picker/EventTypePicker';
+import { EventFormPage } from '../../components/event-form-page/EventFormPage';
 import { MultiCastawayPicker } from '../../components/multi-castaway-picker/MultiCastawayPicker';
 import { Icon, TileButton, type TileColors } from '../../components/ui';
 import './ChallengePage.css';
@@ -40,25 +38,18 @@ export interface ChallengePageProps {
 }
 
 export function ChallengePage({ episodeId, position }: ChallengePageProps) {
-  const [gameState, setGameState] = useState<GameStateResponse>();
-
-  useEffect(() => {
-    // Navigating without a reload keeps the old scroll position, which would open this page partway down
-    window.scrollTo(0, 0);
-    fetchGameState(episodeId, position).then(setGameState);
-  }, [episodeId, position]);
-
   return (
-    <main className="page">
-      <EventFormHeader episodeId={episodeId} title="Challenge" />
-      <EventTypePicker
-        aria-label="Challenge format"
-        types={CHALLENGE_FORMATS}
-        // The other formats' forms aren't built yet
-        selectedType="Tribe"
-      />
-      {gameState && <TribeChallengeForm episodeId={episodeId} position={position} gameState={gameState} />}
-    </main>
+    <EventFormPage
+      episodeId={episodeId}
+      position={position}
+      title="Challenge"
+      typePickerLabel="Challenge format"
+      types={CHALLENGE_FORMATS}
+      // The other formats' forms aren't built yet
+      selectedType="Tribe"
+    >
+      {gameState => <TribeChallengeForm episodeId={episodeId} position={position} gameState={gameState} />}
+    </EventFormPage>
   );
 }
 
