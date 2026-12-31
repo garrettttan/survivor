@@ -21,12 +21,16 @@ export interface EventFormProps {
   newEvent: NewEventRequest | null;
   /** Shown while `newEvent` is null, for forms where it isn't obvious what's missing. */
   incompleteError?: string;
+  /** For forms with a text field, to wait for a pause in typing. The server replays the whole season for each check. */
+  validationDelayMs?: number;
   /** The form's fields, shown in one card. */
   children: ReactNode;
 }
 
 // Validates an event as its fields change, and saves it. Each event type's form passes in its own fields.
-export function EventForm({ episodeId, newEvent, incompleteError, children }: EventFormProps) {
+export function EventForm({
+  episodeId, newEvent, incompleteError, validationDelayMs = 0, children,
+}: EventFormProps) {
   const navigate = useNavigate();
   const [validation, setValidation] = useState(NO_ERRORS);
   const [failedSave, setFailedSave] = useState(NO_ERRORS);
@@ -39,13 +43,15 @@ export function EventForm({ episodeId, newEvent, incompleteError, children }: Ev
 
     // Responses can arrive out of order, so only the latest event's errors are kept
     let outdated = false;
-    validateEvent(episodeId, JSON.parse(eventJson)).then(({ errors }) => {
+    const timer = setTimeout(async () => {
+      const { errors } = await validateEvent(episodeId, JSON.parse(eventJson));
       if (!outdated) setValidation({ eventJson, errors });
-    });
+    }, validationDelayMs);
     return () => {
       outdated = true;
+      clearTimeout(timer);
     };
-  }, [episodeId, eventJson]);
+  }, [episodeId, eventJson, validationDelayMs]);
 
   const getCurrentErrors = (result: EventErrors) => (result.eventJson === eventJson ? result.errors : []);
   const saveErrors = getCurrentErrors(failedSave);
