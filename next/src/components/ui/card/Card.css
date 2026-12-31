@@ -85,7 +85,7 @@
   border: none;
   background-color: transparent;
   color: inherit;
-  font: inherit;
+  font: var(--type-body-sm);   /* not inherited, so links look the same in bold row titles as in lists */
   text-decoration: underline var(--color-text-muted);
   text-underline-offset: var(--space-xs);
   cursor: pointer;
@@ -93,6 +93,7 @@
 
 .card-header-link-muted {
   color: var(--color-text-muted);
+  text-decoration-color: var(--color-border);
 }
 
 .card-row-group {
