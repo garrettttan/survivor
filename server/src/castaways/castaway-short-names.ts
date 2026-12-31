@@ -1,9 +1,14 @@
-import type { CastawayName } from 'shared/castaway';
+export interface CastawayName {
+  id: number;
+  firstName: string;
+  lastName: string;
+  nickname: string | null;
+}
 
 /**
  * Short names by castaway ID: the nickname if they have one, else the first name.
  * Castaways whose short names clash get a last initial ("John S."), or their full name if that still clashes.
- * Pass everyone who is shown together, because clashes are only found within `castaways`.
+ * Pass the whole season's cast, because clashes are only found within `castaways`.
  */
 export function getShortNames(castaways: CastawayName[]): Map<number, string> {
   const names = castaways.map(({ id, firstName, lastName, nickname }) => {

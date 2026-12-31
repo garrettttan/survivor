@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import type { CastawayName } from 'shared/castaway';
+import type { CastawayOption } from 'shared/castaway';
 import {
   BarChart,
   BottomSheet,
@@ -306,13 +306,12 @@ const castaways: CastawayStanding[] = [
   },
 ];
 
-const castawayNames: CastawayName[] = [
-  { id: 101, firstName: 'Sam', lastName: 'Reyes', nickname: null },
-  { id: 102, firstName: 'Rosa', lastName: 'Lind', nickname: null },
-  { id: 103, firstName: 'Theodore', lastName: 'Park', nickname: 'Theo' },
-  // Same first name, so both get a last initial
-  { id: 104, firstName: 'Kai', lastName: 'Moreno', nickname: null },
-  { id: 105, firstName: 'Kai', lastName: 'Bell', nickname: null },
+const castawayOptions: CastawayOption[] = [
+  { id: 101, shortName: 'Sam' },
+  { id: 102, shortName: 'Rosa' },
+  { id: 103, shortName: 'Theo' },
+  { id: 104, shortName: 'Kai M.' },
+  { id: 105, shortName: 'Kai B.' },
 ];
 
 function CastawayPickerExample({ initialId }: { initialId: number | null }) {
@@ -321,7 +320,7 @@ function CastawayPickerExample({ initialId }: { initialId: number | null }) {
     <div style={{ width: '100%', maxWidth: 390 }}>
       <Card>
         <div style={{ padding: 'var(--space-md)' }}>
-          <CastawayPicker castaways={castawayNames} selectedId={selectedId} onChange={setSelectedId} />
+          <CastawayPicker castaways={castawayOptions} selectedId={selectedId} onChange={setSelectedId} />
         </div>
       </Card>
     </div>

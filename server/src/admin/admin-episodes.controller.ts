@@ -5,6 +5,7 @@ import {
 import type { AdminEpisodeResponse } from 'shared/admin-episode';
 import { newEventSchema, type NewEventRequest, type ValidateEventResponse } from 'shared/admin-event';
 import type { GameStateResponse } from 'shared/game-state';
+import { getShortNames } from '../castaways/castaway-short-names.js';
 import { type ReplayEvent, Season } from '../domain/season.js';
 import { SeasonRepository } from '../seasons/season.repository.js';
 
@@ -32,7 +33,11 @@ export class AdminEpisodesController {
       this.seasonRepository.findCastaways(latestSeason),
       this.seasonRepository.findTribes(latestSeason),
     ]);
-    return { tribes, castaways };
+    const shortNames = getShortNames(castaways);
+    return {
+      tribes,
+      castaways: castaways.map(({ id }) => ({ id, shortName: shortNames.get(id)! })),
+    };
   }
 
   /** Saves nothing. Breaking a game rule is still a 200, because the check itself worked. */

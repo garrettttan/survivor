@@ -15,11 +15,11 @@ export interface CastawayRef {
   eliminated: boolean;
 }
 
-export interface CastawayName {
+/** A castaway to choose in the admin forms. */
+export interface CastawayOption {
   id: number;
-  firstName: string;
-  lastName: string;
-  nickname: string | null;
+  /** Unique within the season, such as "Kai M." */
+  shortName: string;
 }
 
 export interface CastawayEvent {
