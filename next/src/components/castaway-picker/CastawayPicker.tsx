@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import type { CastawayOption } from 'shared/castaway';
+import type { CastawayRef } from 'shared/castaway';
 import { Icon } from '../ui';
 import './CastawayPicker.css';
 
 export interface CastawayPickerProps {
-  castaways: CastawayOption[];
+  castaways: CastawayRef[];
   /** Null when nobody is selected. */
   selectedId: number | null;
   /** Called with null when the selection is cleared, or when its name is edited to search again. */
