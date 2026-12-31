@@ -12,7 +12,12 @@ export class Moment extends GameEvent {
     }
 
     label(): string {
-        return 'Moment';
+        switch (this.payload.momentType) {
+            case 'cried':
+                return 'Moment';
+            case 'iconic':
+                return 'Iconic moment';
+        }
     }
 
     validate(state: GameState): string[] {

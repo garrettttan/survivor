@@ -1,0 +1,53 @@
+import type { CastawayRef } from 'shared/castaway';
+import type { OutcomeDisplay, TextPart } from 'shared/episode';
+import type { Tribe } from 'shared/tribe';
+import { type CastawayName, getShortNames } from '../castaways/castaway-short-names.js';
+import type { Outcome } from '../domain/outcome.js';
+
+export class PresenterContext {
+
+  readonly castawayIdToName: Map<number, string>;
+  readonly tribeIdToTribe: Map<number, Tribe>;
+
+  constructor(castaways: CastawayName[], tribes: Tribe[]) {
+    this.castawayIdToName = getShortNames(castaways);
+    this.tribeIdToTribe = new Map(tribes.map(t => [t.id, t]));
+  }
+}
+
+export function toOutcomeDisplays(context: PresenterContext, outcomes: Outcome[]): OutcomeDisplay[] {
+  return outcomes.map(o => toOutcomeDisplay(context, o));
+}
+
+function toOutcomeDisplay(context: PresenterContext, outcome: Outcome): OutcomeDisplay {
+  // Nobody is eliminated yet, because there are no events that eliminate castaways
+  const castaways: CastawayRef[] = outcome.castawayIds.map(id => ({
+    id, shortName: context.castawayIdToName.get(id)!, eliminated: false,
+  }));
+  switch (outcome.outcomeType) {
+    case 'startedOnTribe': {
+      const text: TextPart[] = outcome.tribeId === null
+        ? ['Started without a tribe']
+        : ['Started on ', toTribePart(context, outcome.tribeId)];
+      return { text, castaways };
+    }
+    case 'swappedToTribe': {
+      const text: TextPart[] = outcome.tribeId === null
+        ? ['Swapped to no tribe']
+        : ['Swapped to ', toTribePart(context, outcome.tribeId)];
+      return { text, castaways };
+    }
+    case 'movedToTribe':
+      return { text: ['Moved to ', toTribePart(context, outcome.tribeId)], castaways };
+    case 'madeMerge':
+      return { text: ['Merged into ', toTribePart(context, outcome.tribeId)], castaways };
+    case 'criedOnCamera':
+      return { text: ['Cried on camera'], castaways };
+    case 'hadIconicMoment':
+      return { text: [outcome.details], castaways };
+  }
+}
+
+function toTribePart(context: PresenterContext, tribeId: number): TextPart {
+  return { type: 'tribe', tribe: context.tribeIdToTribe.get(tribeId)! };
+}
