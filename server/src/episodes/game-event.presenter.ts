@@ -75,22 +75,31 @@ function toOutcomeDisplay(context: PresenterContext, outcome: Outcome): OutcomeD
       return { text: toAdvantageText(context, outcome, 'Gave', 'to'), castaways };
     case 'receivedAdvantage':
       return { text: toAdvantageText(context, outcome, 'Received', 'from'), castaways };
+    case 'stoleAdvantage':
+      return { text: toAdvantageText(context, outcome, 'Stole', 'from'), castaways };
+    case 'advantageStolen':
+      return { text: toAdvantageText(context, outcome, 'Had', 'stolen by'), castaways };
+    case 'successfulAdvantage':
+      return { text: toAdvantageText(context, outcome, 'Successfully played', 'on'), castaways };
+    case 'neutralAdvantage':
+      return { text: toAdvantageText(context, outcome, 'Played', 'on'), castaways };
+    case 'wastedAdvantage':
+      return { text: toAdvantageText(context, outcome, 'Wasted', 'on'), castaways };
   }
 }
 
-/** Such as "Gave ◆ Idol to Kai". */
+/** Such as "Gave ◆ Idol to Kai". Stops after the advantage when there's no other castaway. */
 function toAdvantageText(
   context: PresenterContext,
-  { advantageName, otherCastawayId }: { advantageName: string, otherCastawayId: number },
+  { advantageName, otherCastawayId }: { advantageName: string, otherCastawayId: number | null },
   verb: string,
   preposition: string,
 ): TextPart[] {
-  return [
-    `${verb} `,
-    toAdvantagePart(advantageName),
-    ` ${preposition} `,
-    { type: 'castaway', castaway: toCastawayRef(context, otherCastawayId) },
-  ];
+  const text: TextPart[] = [`${verb} `, toAdvantagePart(advantageName)];
+  if (otherCastawayId !== null) {
+    text.push(` ${preposition} `, { type: 'castaway', castaway: toCastawayRef(context, otherCastawayId) });
+  }
+  return text;
 }
 
 function toAdvantagePart(name: string): TextPart {

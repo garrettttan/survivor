@@ -84,7 +84,7 @@ export const SCORING_CATEGORIES = [
         description: 'Left the game still holding an idol or advantage.',
       },
       {
-        outcomeType: 'playedAdvantageSuccessfully',
+        outcomeType: 'successfulAdvantage',
         name: 'Played advantage successfully',
         description: 'Played an idol or advantage that changed who went home, including saving someone who would have gone. Shot in the Dark doesn’t count.',
       },

@@ -56,6 +56,22 @@ const advantageSchema = z.discriminatedUnion('action', [
     }),
     z.object({
         eventType: z.literal('advantage'),
+        action: z.literal('stole'),
+        castawayId: id,
+        advantageId,
+        stolenFromId: id,
+    }),
+    z.object({
+        eventType: z.literal('advantage'),
+        action: z.literal('played'),
+        castawayId: id,
+        advantageId,
+        // null: played for themselves
+        targetId: id.nullable(),
+        result: z.literal(['successful', 'neutral', 'wasted']),
+    }),
+    z.object({
+        eventType: z.literal('advantage'),
         action: z.literal('expired'),
         castawayId: id,
         advantageId,
