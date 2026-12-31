@@ -1,15 +1,3 @@
-.placements {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  padding: var(--space-md);
-}
-
-.placements-heading {
-  margin: 0;
-  font: var(--type-title-sm);
-}
-
 .tribe-picker {
   display: flex;
   flex-wrap: wrap;

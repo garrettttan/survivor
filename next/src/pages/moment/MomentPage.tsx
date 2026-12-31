@@ -3,8 +3,8 @@ import type { NewEventRequest } from 'shared/admin-event';
 import type { CastawayRef } from 'shared/castaway';
 import { CastawayPicker } from '../../components/castaway-picker/CastawayPicker';
 import { EventForm } from '../../components/event-form/EventForm';
+import { EventFormField } from '../../components/event-form-field/EventFormField';
 import { EventFormPage } from '../../components/event-form-page/EventFormPage';
-import './MomentPage.css';
 
 const MOMENT_TYPES = ['Cried on camera', 'Had an iconic moment'];
 
@@ -41,10 +41,9 @@ function CriedForm({ episodeId, position, castaways }: CriedFormProps) {
 
   return (
     <EventForm episodeId={episodeId} newEvent={castawayId === null ? null : toNewEvent(position, castawayId)}>
-      <section aria-labelledby="castaway-heading" className="moment-castaway">
-        <h2 id="castaway-heading" className="moment-castaway-heading">Castaway</h2>
+      <EventFormField label="Castaway">
         <CastawayPicker castaways={castaways} selectedId={castawayId} onChange={setCastawayId} />
-      </section>
+      </EventFormField>
     </EventForm>
   );
 }

@@ -3,6 +3,7 @@ import type { NewEventRequest } from 'shared/admin-event';
 import type { CastawayRef } from 'shared/castaway';
 import { CastawayPicker } from '../../components/castaway-picker/CastawayPicker';
 import { EventForm } from '../../components/event-form/EventForm';
+import { EventFormField } from '../../components/event-form-field/EventFormField';
 import { EventFormPage } from '../../components/event-form-page/EventFormPage';
 import './AdvantagePage.css';
 
@@ -52,26 +53,24 @@ function FoundForm({ episodeId, position, castaways }: FoundFormProps) {
       newEvent={complete ? toNewEvent(position, castawayId, advantageId, name) : null}
       validationDelayMs={VALIDATION_DELAY_MS}
     >
-      <section aria-labelledby="castaway-heading" className="advantage-field">
-        <h2 id="castaway-heading" className="advantage-field-heading">Castaway</h2>
+      <EventFormField label="Castaway">
         <CastawayPicker
           castaways={castaways}
           selectedId={castawayId}
           onChange={setCastawayId}
         />
-      </section>
-      <section aria-labelledby="advantage-heading" className="advantage-field">
-        <h2 id="advantage-heading" className="advantage-field-heading">Advantage</h2>
+      </EventFormField>
+      <EventFormField label="Advantage">
         <input
           type="text"
-          aria-labelledby="advantage-heading"
+          aria-label="Advantage"
           autoComplete="off"
           placeholder="e.g. Hidden immunity idol (Kele)"
           className="advantage-name-input"
           value={name}
           onChange={event => setName(event.target.value)}
         />
-      </section>
+      </EventFormField>
     </EventForm>
   );
 }
