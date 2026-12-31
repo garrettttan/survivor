@@ -9,7 +9,7 @@ export interface TileColors {
 }
 
 export interface TileButtonProps extends Omit<ComponentProps<'button'>, 'children' | 'style'> {
-  label: string;
+  label: ReactNode;
   colors: TileColors;
   /** Sits on the right, such as a check or a tribe's name. */
   detail?: ReactNode;

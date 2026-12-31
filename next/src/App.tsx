@@ -3,6 +3,7 @@ import { AdminPage } from './pages/admin/AdminPage';
 import { AdminEpisodePage } from './pages/admin-episode/AdminEpisodePage';
 import { AdvantagePage } from './pages/advantage/AdvantagePage';
 import { CastawayPage } from './pages/castaway/CastawayPage';
+import { ChallengePage } from './pages/challenge/ChallengePage';
 import { EpisodePage } from './pages/episode/EpisodePage';
 import { HomePage } from './pages/home/HomePage';
 import { MomentPage } from './pages/moment/MomentPage';
@@ -58,6 +59,8 @@ function NewEventRoute() {
       return <TribeChangePage key={episodeId} episodeId={episodeId} position={Number(position)} />;
     case 'advantage':
       return <AdvantagePage key={episodeId} episodeId={episodeId} position={Number(position)} />;
+    case 'challenge':
+      return <ChallengePage key={episodeId} episodeId={episodeId} position={Number(position)} />;
     case 'moment':
       return <MomentPage key={episodeId} episodeId={episodeId} position={Number(position)} />;
     default:
