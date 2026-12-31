@@ -25,16 +25,11 @@ function toOutcomeDisplay(context: PresenterContext, outcome: Outcome): OutcomeD
     id, shortName: context.castawayIdToName.get(id)!, eliminated: false,
   }));
   switch (outcome.outcomeType) {
-    case 'startedOnTribe': {
+    case 'startedOnTribe':
+    case 'swappedToTribe': {
       const text: TextPart[] = outcome.tribeId === null
         ? ['No tribe']
         : [toTribePart(context, outcome.tribeId)];
-      return { text, castaways };
-    }
-    case 'swappedToTribe': {
-      const text: TextPart[] = outcome.tribeId === null
-        ? ['Swapped to no tribe']
-        : ['Swapped to ', toTribePart(context, outcome.tribeId)];
       return { text, castaways };
     }
     case 'movedToTribe':

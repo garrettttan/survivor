@@ -13,3 +13,16 @@
   font: var(--type-label-sm);
   letter-spacing: var(--tracking-label-sm);
 }
+
+/* Only shows on "No tribe", because badges set their own font */
+.episode-tribe {
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+.episode-tribe-castaways {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(var(--space-sm) + var(--space-xs));
+  font: var(--type-body-sm);
+}
