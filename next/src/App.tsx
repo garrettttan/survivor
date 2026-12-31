@@ -46,13 +46,18 @@ function AdminEpisodeRoute() {
 function NewEventRoute() {
   const episodeId = Number(useParams().id);
   const [searchParams] = useSearchParams();
+  const position = searchParams.get('position');
+  // `replace` keeps this URL out of the history, so Back doesn't land on it and redirect again
+  const redirect = <Navigate to={getAdminEpisodeHref(episodeId)} replace />;
+  // Without a position, saving would have to guess where the event goes
+  if (position === null) return redirect;
+
   switch (searchParams.get('type')) {
     case 'tribeChange':
-      return <TribeChangePage key={episodeId} episodeId={episodeId} />;
+      return <TribeChangePage key={episodeId} episodeId={episodeId} position={Number(position)} />;
     case 'moment':
-      return <MomentPage key={episodeId} episodeId={episodeId} />;
+      return <MomentPage key={episodeId} episodeId={episodeId} position={Number(position)} />;
     default:
-      // `replace` keeps this URL out of the history, so Back doesn't land on it and redirect again
-      return <Navigate to={getAdminEpisodeHref(episodeId)} replace />;
+      return redirect;
   }
 }

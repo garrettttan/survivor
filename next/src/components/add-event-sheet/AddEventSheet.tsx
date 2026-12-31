@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { getNewEventHref } from '../../routes';
 import { BottomSheet, Card, ClickableCardRow, Icon } from '../ui';
 import './AddEventSheet.css';
@@ -10,17 +11,24 @@ export interface AddEventSheetProps {
 }
 
 export function AddEventSheet({ episodeId, eventLabels, onClose }: AddEventSheetProps) {
+  // Where the event goes among the episode's events: 0 is first
+  const [position, setPosition] = useState(eventLabels.length);
+
   return (
     <BottomSheet aria-label="Add event" title="Add event" closeLabel="Close add event sheet" onClose={onClose}>
       <div className="add-event-sheet">
         <div className="add-event-field">
           <label htmlFor="add-event-position" className="add-event-label">Position</label>
           <div className="add-event-position">
-            <select id="add-event-position" defaultValue="last">
-              {eventLabels.length > 0 && <option value="first">First</option>}
+            <select
+              id="add-event-position"
+              value={position}
+              onChange={event => setPosition(Number(event.target.value))}
+            >
+              {eventLabels.length > 0 && <option value={0}>First</option>}
               {/* Skips the final event, because after it is the same as "Last" */}
-              {eventLabels.slice(0, -1).map((label, i) => <option key={i} value={i}>After {label}</option>)}
-              <option value="last">Last</option>
+              {eventLabels.slice(0, -1).map((label, i) => <option key={i} value={i + 1}>After {label}</option>)}
+              <option value={eventLabels.length}>Last</option>
             </select>
             <Icon name="chevron-down" className="add-event-position-icon" />
           </div>
@@ -30,8 +38,8 @@ export function AddEventSheet({ episodeId, eventLabels, onClose }: AddEventSheet
           <div className="add-event-types">
             <Card>
               {/* The other types come once their forms are built */}
-              <ClickableCardRow title="Tribe change" href={getNewEventHref(episodeId, 'tribeChange')} />
-              <ClickableCardRow title="Moment" href={getNewEventHref(episodeId, 'moment')} />
+              <ClickableCardRow title="Tribe change" href={getNewEventHref(episodeId, 'tribeChange', position)} />
+              <ClickableCardRow title="Moment" href={getNewEventHref(episodeId, 'moment', position)} />
             </Card>
           </div>
         </section>

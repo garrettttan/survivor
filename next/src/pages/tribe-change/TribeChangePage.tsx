@@ -33,9 +33,11 @@ type Placements = ReadonlyMap<number, number | null>;
 
 export interface TribeChangePageProps {
   episodeId: number;
+  /** Where the event goes among the episode's events: 0 is first. */
+  position: number;
 }
 
-export function TribeChangePage({ episodeId }: TribeChangePageProps) {
+export function TribeChangePage({ episodeId, position }: TribeChangePageProps) {
   const [gameState, setGameState] = useState<GameStateResponse>();
 
   useEffect(() => {
@@ -53,17 +55,18 @@ export function TribeChangePage({ episodeId }: TribeChangePageProps) {
         // The other types' forms aren't built yet
         selectedType="Starting tribes"
       />
-      {gameState && <StartingTribesForm episodeId={episodeId} gameState={gameState} />}
+      {gameState && <StartingTribesForm episodeId={episodeId} position={position} gameState={gameState} />}
     </main>
   );
 }
 
 interface StartingTribesFormProps {
   episodeId: number;
+  position: number;
   gameState: GameStateResponse;
 }
 
-function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: StartingTribesFormProps) {
+function StartingTribesForm({ episodeId, position, gameState: { tribes, castaways } }: StartingTribesFormProps) {
   const navigate = useNavigate();
   const [placements, setPlacements] = useState<Placements>(new Map());
   // The tribe that tapping a castaway puts them on. Starts on "No tribe" if the season has no tribes yet.
@@ -81,13 +84,13 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
 
     // Responses can arrive out of order, so only the latest placements' errors are kept
     let outdated = false;
-    validateEvent(episodeId, toNewEvent(placements)).then(response => {
+    validateEvent(episodeId, toNewEvent(position, placements)).then(response => {
       if (!outdated) setServerValidationErrors(response.errors);
     });
     return () => {
       outdated = true;
     };
-  }, [episodeId, placements, unplacedCount]);
+  }, [episodeId, position, placements, unplacedCount]);
 
   const togglePlacement = (castawayId: number) => {
     const newPlacements = new Map(placements);
@@ -105,7 +108,7 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
   const save = async () => {
     setSaving(true);
     try {
-      const errors = await saveEvent(episodeId, toNewEvent(placements));
+      const errors = await saveEvent(episodeId, toNewEvent(position, placements));
       if (errors.length > 0) {
         setSaveErrors(errors);
         return;
@@ -159,10 +162,9 @@ function StartingTribesForm({ episodeId, gameState: { tribes, castaways } }: Sta
   );
 }
 
-function toNewEvent(placements: Placements): NewEventRequest {
+function toNewEvent(position: number, placements: Placements): NewEventRequest {
   return {
-    // Always first for now, because the add event sheet doesn't pass on the chosen position yet
-    position: 0,
+    position,
     event: {
       eventType: 'tribeChange',
       tribeChangeType: 'start',

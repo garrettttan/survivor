@@ -12,8 +12,13 @@ export function getAdminEpisodeHref(episodeId: number): string {
   return `/admin/episodes/${episodeId}`;
 }
 
-export function getNewEventHref(episodeId: number, eventType: GameEventPayload['eventType']): string {
-  return `${getAdminEpisodeHref(episodeId)}/events/new?type=${eventType}`;
+// `position` is where the event goes among the episode's events: 0 is first
+export function getNewEventHref(
+  episodeId: number,
+  eventType: GameEventPayload['eventType'],
+  position: number,
+): string {
+  return `${getAdminEpisodeHref(episodeId)}/events/new?type=${eventType}&position=${position}`;
 }
 
 // The team's sheet, open over the home page or the page at `pageHref`
