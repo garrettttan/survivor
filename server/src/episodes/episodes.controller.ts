@@ -22,26 +22,33 @@ const OLLIE = { id: 109, shortName: 'Ollie', eliminated: false };
 const JUN = { id: 110, shortName: 'Jun', eliminated: false };
 
 // Only episode 7 has mock events
-const MOCK_DETAILS: Record<number, Pick<EpisodeResponse, 'headlines' | 'eventGroups'> | undefined> = {
+const MOCK_DETAILS: Record<number, Pick<EpisodeResponse, 'headlines' | 'events'> | undefined> = {
   207: {
     headlines: ['Kai Moreno won immunity', 'Theo Park voted out 5–2'],
-    eventGroups: [
-      { label: '◆ Advantage', events: [{ type: 'outcome', text: 'Found ◆ Extra vote', castaway: SAM, points: 2 }] },
+    events: [
+      {
+        label: '◆ Advantage',
+        outcomes: [{ text: ['Found ', { type: 'advantage', name: 'Extra vote' }], castaways: [SAM], points: 2 }],
+      },
       {
         label: 'Immunity & reward challenge',
-        events: [
-          { type: 'outcome', text: 'Won individual immunity', castaway: KAI, points: 4 },
-          { type: 'outcome', text: 'Won individual reward', castaway: PRIYA, points: 3 },
+        outcomes: [
+          { text: ['Won individual immunity'], castaways: [KAI], points: 4 },
+          { text: ['Won individual reward'], castaways: [PRIYA], points: 3 },
         ],
       },
       {
         label: 'Tribal Council',
-        events: [
-          { type: 'votes', target: THEO, voters: [KAI, ROSA, PRIYA, SAM, OLLIE], pointsEach: 1 },
-          { type: 'votes', target: PRIYA, voters: [THEO, JUN], pointsEach: -1 },
+        outcomes: [
+          {
+            text: ['5 votes for ', { type: 'castaway', castaway: THEO }],
+            castaways: [KAI, ROSA, PRIYA, SAM, OLLIE],
+            points: 1,
+          },
+          { text: ['2 votes for ', { type: 'castaway', castaway: PRIYA }], castaways: [THEO, JUN], points: -1 },
         ],
       },
-      { label: 'Camp moment', events: [{ type: 'outcome', text: 'Cried on camera', castaway: JUN, points: -1 }] },
+      { label: 'Camp moment', outcomes: [{ text: ['Cried on camera'], castaways: [JUN], points: -1 }] },
     ],
   },
 };
@@ -58,7 +65,7 @@ function getMockEpisode(id: number): EpisodeResponse | undefined {
     title,
     airDate: new Date(Date.UTC(2026, 8, 25 + 7 * (number - 1))).toISOString().slice(0, 10),   // weekly from Sep 25
     headlines: events,
-    eventGroups: [],
+    events: [],
     ...MOCK_DETAILS[id],
     teams: MOCK_CHART_DATA
       .map(({ teamId, teamName, episodePoints }) => ({ id: teamId, name: teamName, points: episodePoints[number - 1] }))

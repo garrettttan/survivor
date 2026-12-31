@@ -19,7 +19,7 @@ export class AdminEpisodesController {
     const episode = await this.seasonRepository.findEpisode(id);
     if (!episode) throw new NotFoundException();
     // Empty until there's an events table to read from
-    return { ...episode, eventGroups: [] };
+    return { ...episode, events: [] };
   }
 
   // Ignores the episode for now and returns everyone in the latest season.

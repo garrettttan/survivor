@@ -43,7 +43,7 @@ export function EpisodePage({ episodeId }: EpisodePageProps) {
 }
 
 function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
-  const { id: episodeId, headlines, teams, eventGroups, previousEpisodeId, nextEpisodeId } = episode;
+  const { id: episodeId, headlines, teams, events, previousEpisodeId, nextEpisodeId } = episode;
   const teamColors = getTeamColors(teams.map(({ id }) => id));
 
   return (
@@ -64,10 +64,10 @@ function EpisodeContent({ episode }: { episode: EpisodeResponse }) {
           ))}
         </Card>
       </section>
-      {eventGroups.length > 0 && (
+      {events.length > 0 && (
         <section aria-labelledby="what-happened-heading" className="page-section">
           <h2 id="what-happened-heading" className="page-section-heading">What happened</h2>
-          {eventGroups.map((group, i) => <EventGroupCard key={i} group={group} />)}
+          {events.map((event, i) => <EventGroupCard key={i} group={event} />)}
         </section>
       )}
       <nav aria-label="Episode navigation" className="episode-nav">
