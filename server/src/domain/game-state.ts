@@ -4,16 +4,23 @@ interface CastawayState {
     tribeId: number | null;   // null: not on a tribe
 }
 
+interface AdvantageState {
+    name: string;
+    holderId: number | null;   // null: played or expired
+}
+
 export class GameState {
 
     private readonly castaways: Map<number, CastawayState>;
     private readonly tribeIds: Set<number>;
     private readonly criedIds: Set<number>;
+    private readonly advantages: Map<string, AdvantageState>;
 
     constructor(castawayIds: number[], tribeIds: number[]) {
         this.castaways = new Map(castawayIds.map(id => [id, { isActive: true, tribeId: null }]));
         this.tribeIds = new Set(tribeIds);
         this.criedIds = new Set();
+        this.advantages = new Map();
     }
 
     // Checks
@@ -49,6 +56,22 @@ export class GameState {
         return this.criedIds.has(castawayId);
     }
 
+    /** Null when nobody holds it, including when it hasn't been found. */
+    holderOf(advantageId: string): number | null {
+        return this.advantages.get(advantageId)?.holderId ?? null;
+    }
+
+    advantageName(advantageId: string): string {
+        return this.getAdvantage(advantageId).name;
+    }
+
+    /** Whether a different advantage already has this name, ignoring case. */
+    isAdvantageNameTaken(name: string, advantageId: string): boolean {
+        return [...this.advantages].some(
+            ([id, advantage]) => id !== advantageId && advantage.name.toLowerCase() === name.toLowerCase(),
+        );
+    }
+
     // Actions
 
     startEpisode(): void {
@@ -71,7 +94,21 @@ export class GameState {
         this.criedIds.add(castawayId);
     }
 
+    addAdvantage(advantageId: string, name: string, holderId: number): void {
+        this.advantages.set(advantageId, { name, holderId });
+    }
+
+    setAdvantageHolder(advantageId: string, holderId: number | null): void {
+        this.getAdvantage(advantageId).holderId = holderId;
+    }
+
     // Private methods
+
+    private getAdvantage(advantageId: string): AdvantageState {
+        const advantage = this.advantages.get(advantageId);
+        if (!advantage) throw new Error(`Advantage ${advantageId} hasn't been found`);
+        return advantage;
+    }
 
     private getCastaway(castawayId: number): CastawayState {
         const castaway = this.castaways.get(castawayId);

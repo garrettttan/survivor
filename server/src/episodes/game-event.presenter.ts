@@ -46,6 +46,8 @@ export function toEventLabel(payload: GameEventPayload): string {
         case 'both':
           return 'Immunity & reward challenge';
       }
+    case 'advantage':
+      return 'Advantage';
   }
 }
 
@@ -57,10 +59,7 @@ export function toOutcomeDisplays(
 }
 
 function toOutcomeDisplay(context: PresenterContext, outcome: Outcome): OutcomeDisplay {
-  // Nobody is eliminated yet, because there are no events that eliminate castaways
-  const castaways: CastawayRef[] = outcome.castawayIds.map(id => ({
-    id, shortName: context.castawayIdToName.get(id)!, eliminated: false,
-  }));
+  const castaways = outcome.castawayIds.map(id => toCastawayRef(context, id));
   switch (outcome.outcomeType) {
     case 'startedOnTribe':
     case 'swappedToTribe': {
@@ -93,7 +92,48 @@ function toOutcomeDisplay(context: PresenterContext, outcome: Outcome): OutcomeD
       return { text: ['Cried on camera'], castaways };
     case 'hadIconicMoment':
       return { text: [outcome.details], castaways };
+    case 'foundAdvantage':
+      return { text: ['Found ', toAdvantagePart(outcome.advantageName)], castaways };
+    case 'advantageExpired':
+      return { text: [toAdvantagePart(outcome.advantageName), ' expired'], castaways };
+    case 'gaveAdvantage':
+      return { text: toAdvantageText(context, outcome, 'Gave', 'to'), castaways };
+    case 'receivedAdvantage':
+      return { text: toAdvantageText(context, outcome, 'Received', 'from'), castaways };
+    case 'stoleAdvantage':
+      return { text: toAdvantageText(context, outcome, 'Stole', 'from'), castaways };
+    case 'advantageStolen':
+      return { text: toAdvantageText(context, outcome, 'Had', 'stolen by'), castaways };
+    case 'successfulAdvantage':
+      return { text: toAdvantageText(context, outcome, 'Successfully played', 'on'), castaways };
+    case 'neutralAdvantage':
+      return { text: toAdvantageText(context, outcome, 'Played', 'on'), castaways };
+    case 'wastedAdvantage':
+      return { text: toAdvantageText(context, outcome, 'Wasted', 'on'), castaways };
   }
+}
+
+/** Such as "Gave ◆ Idol to Kai". Stops after the advantage when there's no other castaway. */
+function toAdvantageText(
+  context: PresenterContext,
+  { advantageName, otherCastawayId }: { advantageName: string, otherCastawayId: number | null },
+  verb: string,
+  preposition: string,
+): TextPart[] {
+  const text: TextPart[] = [`${verb} `, toAdvantagePart(advantageName)];
+  if (otherCastawayId !== null) {
+    text.push(` ${preposition} `, { type: 'castaway', castaway: toCastawayRef(context, otherCastawayId) });
+  }
+  return text;
+}
+
+function toAdvantagePart(name: string): TextPart {
+  return { type: 'advantage', name };
+}
+
+function toCastawayRef(context: PresenterContext, id: number): CastawayRef {
+  // Nobody is eliminated yet, because there are no events that eliminate castaways
+  return { id, shortName: context.castawayIdToName.get(id)!, eliminated: false };
 }
 
 function toTribePart(context: PresenterContext, tribeId: number): TextPart {
