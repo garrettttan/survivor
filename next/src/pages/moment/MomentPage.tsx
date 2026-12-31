@@ -18,9 +18,11 @@ const MOMENT_TYPES = ['Cried on camera', 'Had an iconic moment'];
 
 export interface MomentPageProps {
   episodeId: number;
+  /** Where the event goes among the episode's events: 0 is first. */
+  position: number;
 }
 
-export function MomentPage({ episodeId }: MomentPageProps) {
+export function MomentPage({ episodeId, position }: MomentPageProps) {
   const [gameState, setGameState] = useState<GameStateResponse>();
 
   useEffect(() => {
@@ -38,17 +40,18 @@ export function MomentPage({ episodeId }: MomentPageProps) {
         // The iconic moment form isn't built yet
         selectedType="Cried on camera"
       />
-      {gameState && <CriedForm episodeId={episodeId} castaways={gameState.castaways} />}
+      {gameState && <CriedForm episodeId={episodeId} position={position} castaways={gameState.castaways} />}
     </main>
   );
 }
 
 interface CriedFormProps {
   episodeId: number;
+  position: number;
   castaways: CastawayRef[];
 }
 
-function CriedForm({ episodeId, castaways }: CriedFormProps) {
+function CriedForm({ episodeId, position, castaways }: CriedFormProps) {
   const navigate = useNavigate();
   const [castawayId, setCastawayId] = useState<number | null>(null);
   // Both are the server's errors for the current castaway
@@ -61,13 +64,13 @@ function CriedForm({ episodeId, castaways }: CriedFormProps) {
 
     // Responses can arrive out of order, so only the latest castaway's errors are kept
     let outdated = false;
-    validateEvent(episodeId, toNewEvent(castawayId)).then(response => {
+    validateEvent(episodeId, toNewEvent(position, castawayId)).then(response => {
       if (!outdated) setValidationErrors(response.errors);
     });
     return () => {
       outdated = true;
     };
-  }, [episodeId, castawayId]);
+  }, [episodeId, position, castawayId]);
 
   const selectCastaway = (newCastawayId: number | null) => {
     setCastawayId(newCastawayId);
@@ -79,7 +82,7 @@ function CriedForm({ episodeId, castaways }: CriedFormProps) {
   const save = async (savedCastawayId: number) => {
     setSaving(true);
     try {
-      const errors = await saveEvent(episodeId, toNewEvent(savedCastawayId));
+      const errors = await saveEvent(episodeId, toNewEvent(position, savedCastawayId));
       if (errors.length > 0) {
         setSaveErrors(errors);
         return;
@@ -114,10 +117,9 @@ function CriedForm({ episodeId, castaways }: CriedFormProps) {
   );
 }
 
-function toNewEvent(castawayId: number): NewEventRequest {
+function toNewEvent(position: number, castawayId: number): NewEventRequest {
   return {
-    // Always first for now, because the add event sheet doesn't pass on the chosen position yet
-    position: 0,
+    position,
     event: { eventType: 'moment', momentType: 'cried', castawayId },
   };
 }
