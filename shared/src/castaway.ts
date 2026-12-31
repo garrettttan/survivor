@@ -15,12 +15,11 @@ export interface CastawayRef {
   eliminated: boolean;
 }
 
-/** For the admin forms, which can also search by full name. */
+/** A castaway to choose in the admin forms. */
 export interface CastawayOption {
   id: number;
   /** Unique within the season, such as "Kai M." */
   shortName: string;
-  fullName: string;
 }
 
 export interface CastawayEvent {

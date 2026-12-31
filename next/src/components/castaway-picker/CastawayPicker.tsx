@@ -31,7 +31,7 @@ export function CastawayPicker({ castaways, selectedId, onChange }: CastawayPick
     return () => observer.disconnect();
   }, []);
 
-  const matches = castaways.filter(castaway => matchesQuery(castaway, query));
+  const matches = castaways.filter(({ shortName }) => shortName.toLowerCase().includes(query.trim().toLowerCase()));
   const text = selectedId === null ? query : castaways.find(({ id }) => id === selectedId)?.shortName ?? '';
   const searching = open && selectedId === null;
   const listShown = searching && matches.length > 0;
@@ -160,10 +160,4 @@ export function CastawayPicker({ castaways, selectedId, onChange }: CastawayPick
       </div>
     </div>
   );
-}
-
-function matchesQuery({ shortName, fullName }: CastawayOption, query: string): boolean {
-  const search = query.trim().toLowerCase();
-  // The short name is searched too because it can be a nickname
-  return [fullName, shortName].some(name => name.toLowerCase().includes(search));
 }

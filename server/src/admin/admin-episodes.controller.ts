@@ -36,11 +36,7 @@ export class AdminEpisodesController {
     const shortNames = getShortNames(castaways);
     return {
       tribes,
-      castaways: castaways.map(({ id, firstName, lastName }) => ({
-        id,
-        shortName: shortNames.get(id)!,
-        fullName: `${firstName} ${lastName}`,
-      })),
+      castaways: castaways.map(({ id }) => ({ id, shortName: shortNames.get(id)! })),
     };
   }
 

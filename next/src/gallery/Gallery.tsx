@@ -307,11 +307,11 @@ const castaways: CastawayStanding[] = [
 ];
 
 const castawayOptions: CastawayOption[] = [
-  { id: 101, shortName: 'Sam', fullName: 'Sam Reyes' },
-  { id: 102, shortName: 'Rosa', fullName: 'Rosa Lind' },
-  { id: 103, shortName: 'Theo', fullName: 'Theodore Park' },
-  { id: 104, shortName: 'Kai M.', fullName: 'Kai Moreno' },
-  { id: 105, shortName: 'Kai B.', fullName: 'Kai Bell' },
+  { id: 101, shortName: 'Sam' },
+  { id: 102, shortName: 'Rosa' },
+  { id: 103, shortName: 'Theo' },
+  { id: 104, shortName: 'Kai M.' },
+  { id: 105, shortName: 'Kai B.' },
 ];
 
 function CastawayPickerExample({ initialId }: { initialId: number | null }) {
