@@ -45,11 +45,7 @@ const advantageSchema = z.discriminatedUnion('action', [
         action: z.literal('found'),
         castawayId: id,
         // Reuses the ID when an advantage that was already played or expired is found again, such as a re-hidden idol
-        advantage: z.object({
-            id: advantageId,
-            name: z.string().trim().min(1),
-            kind: z.literal(['idol', 'extraVote', 'voteSteal', 'voteBlock', 'other']),
-        }),
+        advantage: z.object({ id: advantageId, name: z.string().trim().min(1) }),
     }),
     z.object({
         eventType: z.literal('advantage'),
