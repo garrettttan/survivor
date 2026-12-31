@@ -1,5 +1,6 @@
 import type { CastawayRef } from 'shared/castaway';
 import type { OutcomeDisplay, TextPart } from 'shared/episode';
+import type { GameEventPayload } from 'shared/game-event';
 import type { Tribe } from 'shared/tribe';
 import { type CastawayName, getShortNames } from '../castaways/castaway-short-names.js';
 import type { Outcome } from '../domain/outcome.js';
@@ -12,6 +13,29 @@ export class PresenterContext {
   constructor(castaways: CastawayName[], tribes: Tribe[]) {
     this.castawayIdToName = getShortNames(castaways);
     this.tribeIdToTribe = new Map(tribes.map(t => [t.id, t]));
+  }
+}
+
+export function toEventLabel(payload: GameEventPayload): string {
+  switch (payload.eventType) {
+    case 'tribeChange':
+      switch (payload.tribeChangeType) {
+        case 'start':
+          return 'Starting tribes';
+        case 'swap':
+          return 'Tribe swap';
+        case 'merge':
+          return 'Merge';
+        case 'move':
+          return 'Tribe change';
+      }
+    case 'moment':
+      switch (payload.momentType) {
+        case 'cried':
+          return 'Moment';
+        case 'iconic':
+          return 'Iconic moment';
+      }
   }
 }
 

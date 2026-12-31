@@ -11,15 +11,6 @@ export class Moment extends GameEvent {
         super();
     }
 
-    label(): string {
-        switch (this.payload.momentType) {
-            case 'cried':
-                return 'Moment';
-            case 'iconic':
-                return 'Iconic moment';
-        }
-    }
-
     validate(state: GameState): string[] {
         const { momentType, castawayId } = this.payload;
         const errors: string[] = [];

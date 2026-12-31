@@ -11,19 +11,6 @@ export class TribeChange extends GameEvent {
         super();
     }
 
-    label(): string {
-        switch (this.payload.tribeChangeType) {
-            case 'start':
-                return 'Starting tribes';
-            case 'swap':
-                return 'Tribe swap';
-            case 'merge':
-                return 'Merge';
-            case 'move':
-                return 'Tribe change';
-        }
-    }
-
     validate(state: GameState): string[] {
         const errors: string[] = [];
         switch (this.payload.tribeChangeType) {
