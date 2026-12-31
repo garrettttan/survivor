@@ -42,16 +42,15 @@ export class AdvantageEvent extends GameEvent {
 
     apply(state: GameState): Outcome[] {
         const { castawayId } = this.payload;
-        if (this.payload.action === 'found') {
-            const { id, name } = this.payload.advantage;
-            state.addAdvantage(id, name, castawayId);
-            return [{ outcomeType: 'foundAdvantage', castawayIds: [castawayId], advantageName: name }];
-        }
-
-        const { advantageId } = this.payload;
-        const advantageName = state.advantageName(advantageId);
         switch (this.payload.action) {
+            case 'found': {
+                const { id, name } = this.payload.advantage;
+                state.addAdvantage(id, name, castawayId);
+                return [{ outcomeType: 'foundAdvantage', castawayIds: [castawayId], advantageName: name }];
+            }
             case 'gave': {
+                const { advantageId } = this.payload;
+                const advantageName = state.advantageName(advantageId);
                 const { recipientId } = this.payload;
                 state.setAdvantageHolder(advantageId, recipientId);
                 return [
@@ -60,6 +59,8 @@ export class AdvantageEvent extends GameEvent {
                 ];
             }
             case 'expired':
+                const { advantageId } = this.payload;
+                const advantageName = state.advantageName(advantageId);
                 state.setAdvantageHolder(advantageId, null);
                 return [{ outcomeType: 'advantageExpired', castawayIds: [castawayId], advantageName }];
         }
