@@ -6,6 +6,13 @@ export type Outcome = { castawayIds: number[] } & (
     // Moments
     | { outcomeType: 'criedOnCamera' }
     | { outcomeType: 'hadIconicMoment'; details: string }
+    // Advantages
+    | { outcomeType: 'foundAdvantage' | 'advantageExpired'; advantageName: string }
+    | {
+        outcomeType: 'gaveAdvantage' | 'receivedAdvantage';
+        advantageName: string;
+        otherCastawayId: number;
+    }
 );
 
 export type OutcomeType = Outcome['outcomeType'];
