@@ -36,5 +36,35 @@ const momentSchema = z.discriminatedUnion('momentType', [
     }),
 ]);
 
-export const gameEventSchema = z.discriminatedUnion('eventType', [tribeChangeSchema, momentSchema]);
+// Advantages have no table. The event that finds one gives it an ID, and later events refer to it by that.
+const advantageId = z.uuid();
+
+const advantageSchema = z.discriminatedUnion('action', [
+    z.object({
+        eventType: z.literal('advantage'),
+        action: z.literal('found'),
+        castawayId: id,
+        // Reuses the ID when an advantage that was already played or expired is found again, such as a re-hidden idol
+        advantage: z.object({
+            id: advantageId,
+            name: z.string().trim().min(1),
+            kind: z.literal(['idol', 'extraVote', 'other']),
+        }),
+    }),
+    z.object({
+        eventType: z.literal('advantage'),
+        action: z.literal('gave'),
+        castawayId: id,
+        advantageId,
+        recipientId: id,
+    }),
+    z.object({
+        eventType: z.literal('advantage'),
+        action: z.literal('expired'),
+        castawayId: id,
+        advantageId,
+    }),
+]);
+
+export const gameEventSchema = z.discriminatedUnion('eventType', [tribeChangeSchema, momentSchema, advantageSchema]);
 export type GameEventPayload = z.infer<typeof gameEventSchema>;
