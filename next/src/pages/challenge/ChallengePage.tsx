@@ -1,9 +1,10 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { NewEventRequest } from 'shared/admin-event';
 import type { GameEventPayload } from 'shared/game-event';
 import type { GameStateResponse } from 'shared/game-state';
 import type { Tribe } from 'shared/tribe';
 import { EventForm } from '../../components/event-form/EventForm';
+import { EventFormField } from '../../components/event-form-field/EventFormField';
 import { EventFormPage } from '../../components/event-form-page/EventFormPage';
 import { MultiCastawayPicker } from '../../components/multi-castaway-picker/MultiCastawayPicker';
 import { Icon, TileButton, type TileColors } from '../../components/ui';
@@ -85,15 +86,15 @@ function TribeChallengeForm({ episodeId, position, gameState: { tribes, castaway
 
   return (
     <EventForm episodeId={episodeId} newEvent={toNewEvent(position, challenge)}>
-      <Field label="Prize">
+      <EventFormField label="Prize">
         <OptionList
           options={PRIZE_OPTIONS}
           selectedValue={prize}
           // Cleared because an immunity challenge hides the field, and the server rejects anyone left in it
           onSelect={newPrize => updateChallenge({ prize: newPrize, broughtOnRewardIds: [] })}
         />
-      </Field>
-      <Field label="Winning tribe">
+      </EventFormField>
+      <EventFormField label="Winning tribe">
         <OptionList
           options={tribes.map(toTribeOption)}
           selectedValue={firstTribeId}
@@ -102,34 +103,34 @@ function TribeChallengeForm({ episodeId, position, gameState: { tribes, castaway
             secondTribeId: secondTribeId === tribeId ? null : secondTribeId,
           })}
         />
-      </Field>
+      </EventFormField>
       {/* With two tribes, 2nd place is just losing */}
       {tribes.length >= 3 && (
-        <Field label="2nd place tribe" optional>
+        <EventFormField label="2nd place tribe" optional>
           <OptionList
             options={tribes.filter(({ id }) => id !== firstTribeId).map(toTribeOption)}
             selectedValue={secondTribeId}
             // Tapping the selected tribe again clears it, because 2nd place is optional
             onSelect={tribeId => updateChallenge({ secondTribeId: secondTribeId === tribeId ? null : tribeId })}
           />
-        </Field>
+        </EventFormField>
       )}
-      <Field label="Sat out" optional>
+      <EventFormField label="Sat out" optional>
         <MultiCastawayPicker
           castaways={castaways}
           selectedIds={satOutIds}
           onChange={castawayIds => updateChallenge({ satOutIds: castawayIds })}
         />
-      </Field>
+      </EventFormField>
       {(prize === 'reward' || prize === 'both') && (
-        <Field label="Brought on reward" optional>
+        <EventFormField label="Brought on reward" optional>
           {/* Includes the winners, because the game state doesn't say who is on which tribe. The server rejects them. */}
           <MultiCastawayPicker
             castaways={castaways}
             selectedIds={broughtOnRewardIds}
             onChange={castawayIds => updateChallenge({ broughtOnRewardIds: castawayIds })}
           />
-        </Field>
+        </EventFormField>
       )}
     </EventForm>
   );
@@ -158,25 +159,6 @@ function toTribeOption({ id, name, color }: Tribe): Option<number> {
     value: id,
     label: <><span className="challenge-tribe-dot" style={{ backgroundColor: color }} />{name}</>,
   };
-}
-
-interface FieldProps {
-  label: string;
-  optional?: boolean;
-  children: ReactNode;
-}
-
-function Field({ label, optional = false, children }: FieldProps) {
-  const headingId = useId();
-  return (
-    <section aria-labelledby={headingId} className="challenge-field">
-      <div className="challenge-field-header">
-        <h2 id={headingId} className="challenge-field-heading">{label}</h2>
-        {optional && <span className="challenge-field-optional">Optional</span>}
-      </div>
-      {children}
-    </section>
-  );
 }
 
 interface Option<T> {
