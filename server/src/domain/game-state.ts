@@ -23,6 +23,15 @@ export class GameState {
         this.advantages = new Map();
     }
 
+    /** A separate copy, for trying out events without changing this one. */
+    clone(): GameState {
+        const copy = new GameState([], [...this.tribeIds]);
+        this.castaways.forEach((castaway, id) => copy.castaways.set(id, { ...castaway }));
+        this.criedIds.forEach(id => copy.criedIds.add(id));
+        this.advantages.forEach((advantage, id) => copy.advantages.set(id, { ...advantage }));
+        return copy;
+    }
+
     // Checks
 
     isActive(castawayId: number): boolean {
