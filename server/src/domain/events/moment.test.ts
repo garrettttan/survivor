@@ -61,7 +61,7 @@ describe('cried', () => {
     });
 
     test('gives a criedOnCamera outcome', () => {
-        expect(cried(ALEXIS).apply(state)).toEqual([{ castawayId: ALEXIS, outcomeType: 'criedOnCamera' }]);
+        expect(cried(ALEXIS).apply(state)).toEqual([{ outcomeType: 'criedOnCamera', castawayIds: [ALEXIS] }]);
     });
 });
 
@@ -82,6 +82,8 @@ describe('iconic', () => {
     });
 
     test('gives a hadIconicMoment outcome', () => {
-        expect(iconic(ALEXIS).apply(state)).toEqual([{ castawayId: ALEXIS, outcomeType: 'hadIconicMoment' }]);
+        expect(iconic(ALEXIS).apply(state)).toEqual([
+            { outcomeType: 'hadIconicMoment', castawayIds: [ALEXIS], details: 'Tree mail rap' },
+        ]);
     });
 });

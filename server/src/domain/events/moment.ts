@@ -11,6 +11,10 @@ export class Moment extends GameEvent {
         super();
     }
 
+    label(): string {
+        return 'Moment';
+    }
+
     validate(state: GameState): string[] {
         const { momentType, castawayId } = this.payload;
         const errors: string[] = [];
@@ -32,9 +36,9 @@ export class Moment extends GameEvent {
         switch (momentType) {
             case 'cried':
                 state.markCried(castawayId);
-                return [{ castawayId, outcomeType: 'criedOnCamera' }];
+                return [{ outcomeType: 'criedOnCamera', castawayIds: [castawayId] }];
             case 'iconic':
-                return [{ castawayId, outcomeType: 'hadIconicMoment' }];
+                return [{ outcomeType: 'hadIconicMoment', castawayIds: [castawayId], details: this.payload.details }];
         }
     }
 }

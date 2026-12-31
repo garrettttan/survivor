@@ -58,6 +58,10 @@ export class GameState {
         this.getCastaway(castawayId).tribeId = tribeId;
     }
 
+    moveAllToTribe(castawayIds: number[], tribeId: number | null): void {
+        castawayIds.forEach(castawayId => this.moveToTribe(castawayId, tribeId));
+    }
+
     markCried(castawayId: number): void {
         this.criedIds.add(castawayId);
     }
