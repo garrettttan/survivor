@@ -1,6 +1,6 @@
 import {
   BadRequestException, Body, Controller, Get, HttpCode, Inject, NotFoundException, Param, ParseIntPipe, Post,
-  UnprocessableEntityException,
+  Query, UnprocessableEntityException,
 } from '@nestjs/common';
 import type { AdminEpisodeResponse } from 'shared/admin-episode';
 import { newEventSchema, type NewEventRequest, type ValidateEventResponse } from 'shared/admin-event';
@@ -30,22 +30,18 @@ export class AdminEpisodesController {
     return { id, number, title, airDate, events };
   }
 
-  // Ignores the episode for now and returns everyone in the latest season.
-  // Will take an `after` query param with an event's ID. Without it, the state is from the start of the episode.
+  /** The game just before `position`, which means the same as it does when adding an event. */
   @Get(':id/game-state')
-  async getGameState(): Promise<GameStateResponse> {
-    const latestSeason = await this.seasonRepository.findLatestSeason();
-    if (!latestSeason) throw new NotFoundException();
-
-    const [castaways, tribes] = await Promise.all([
-      this.seasonRepository.findCastaways(latestSeason),
-      this.seasonRepository.findTribes(latestSeason),
-    ]);
+  async getGameState(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('position', ParseIntPipe) position: number,
+  ): Promise<GameStateResponse> {
+    const { episode, castaways, tribes, gameEvents, season } = await this.loadSeason(id);
+    const { state } = season.replay(gameEvents.slice(0, getReplayIndex(gameEvents, episode, position)));
     const shortNames = getShortNames(castaways);
     return {
       tribes,
-      // Nobody is eliminated yet, because there are no events that eliminate castaways
-      castaways: castaways.map(({ id }) => ({ id, shortName: shortNames.get(id)!, eliminated: false })),
+      castaways: castaways.map(({ id }) => ({ id, shortName: shortNames.get(id)!, eliminated: !state.isActive(id) })),
     };
   }
 
@@ -77,6 +73,20 @@ export class AdminEpisodesController {
 
   /** Replays the episode's whole season, with `newEvent` added if there is one. */
   private async loadAndReplayEvents(episodeId: number, newEvent?: NewEventRequest) {
+    const { episode, castaways, tribes, gameEvents, season } = await this.loadSeason(episodeId);
+    const replayEvents: ReplayEvent[] = [...gameEvents];
+
+    if (newEvent) {
+      // Every saved event is replayed, because the new one can break those after it
+      const index = getReplayIndex(gameEvents, episode, newEvent.position);
+      replayEvents.splice(index, 0, { episodeNumber: episode.number, payload: newEvent.event });
+    }
+
+    return { episode, castaways, tribes, replayResult: season.replay(replayEvents) };
+  }
+
+  /** Loads the episode and its whole season. */
+  private async loadSeason(episodeId: number) {
     const episode = await this.seasonRepository.findEpisode(episodeId);
     if (!episode) throw new NotFoundException();
     const [castaways, tribes, gameEvents] = await Promise.all([
@@ -84,19 +94,21 @@ export class AdminEpisodesController {
       this.seasonRepository.findTribes(episode.seasonNumber),
       this.seasonRepository.findGameEvents(episode.seasonNumber),
     ]);
-    const replayEvents: ReplayEvent[] = [...gameEvents];
-
-    if (newEvent) {
-      // Any further and the event would land in a later episode
-      const episodeEventsCount = gameEvents.filter(e => e.episodeId === episodeId).length;
-      if (newEvent.position > episodeEventsCount) throw new BadRequestException();
-
-      // Every saved event is replayed, because the new one can break those after it
-      const earlierCount = gameEvents.filter(e => e.episodeNumber < episode.number).length;
-      replayEvents.splice(earlierCount + newEvent.position, 0, { episodeNumber: episode.number, payload: newEvent.event });
-    }
-
     const season = new Season(castaways.map(c => c.id), tribes.map(t => t.id));
-    return { episode, castaways, tribes, replayResult: season.replay(replayEvents) };
+    return { episode, castaways, tribes, gameEvents, season };
   }
+}
+
+/** Turns a position within the episode into an index in the season's events. */
+function getReplayIndex(
+  gameEvents: { episodeId: number, episodeNumber: number }[],
+  episode: { id: number, number: number },
+  position: number,
+): number {
+  // Outside this range is another episode's events
+  const episodeEventsCount = gameEvents.filter(e => e.episodeId === episode.id).length;
+  if (position < 0 || position > episodeEventsCount) throw new BadRequestException();
+
+  const earlierCount = gameEvents.filter(e => e.episodeNumber < episode.number).length;
+  return earlierCount + position;
 }

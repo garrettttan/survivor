@@ -30,8 +30,8 @@ export function AdvantagePage({ episodeId, position }: AdvantagePageProps) {
   useEffect(() => {
     // Navigating without a reload keeps the old scroll position, which would open this page partway down
     window.scrollTo(0, 0);
-    fetchGameState(episodeId).then(setGameState);
-  }, [episodeId]);
+    fetchGameState(episodeId, position).then(setGameState);
+  }, [episodeId, position]);
 
   return (
     <main className="page">
