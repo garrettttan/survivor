@@ -48,7 +48,7 @@ const advantageSchema = z.discriminatedUnion('action', [
         advantage: z.object({
             id: advantageId,
             name: z.string().trim().min(1),
-            kind: z.literal(['idol', 'extraVote', 'other']),
+            kind: z.literal(['idol', 'extraVote', 'voteSteal', 'voteBlock', 'other']),
         }),
     }),
     z.object({
