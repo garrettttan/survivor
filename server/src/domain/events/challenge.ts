@@ -17,15 +17,15 @@ export class Challenge extends GameEvent {
         switch (payload.format) {
             case 'individual':
                 // Checked together because the winner can't also sit out
-                errors.push(...this.castawayErrors(state, [payload.winnerId, ...payload.satOutIds]));
+                errors.push(...this.inactiveOrRepeatedErrors(state, [payload.winnerId, ...payload.satOutIds]));
                 break;
             case 'tribe':
-                errors.push(...this.castawayErrors(state, payload.satOutIds));
+                errors.push(...this.inactiveOrRepeatedErrors(state, payload.satOutIds));
                 errors.push(...this.tribeErrors(state, payload.firstTribeId, payload.secondTribeId));
                 break;
             case 'teams': {
                 const listedIds = [...payload.teams.flatMap(team => team.castawayIds), ...payload.satOutIds];
-                errors.push(...this.castawayErrors(state, listedIds));
+                errors.push(...this.inactiveOrRepeatedErrors(state, listedIds));
                 state.activeIds().forEach(castawayId => {
                     if (!listedIds.includes(castawayId)) {
                         errors.push(`Castaway ${castawayId} isn't on a team and didn't sit out`);
@@ -49,7 +49,7 @@ export class Challenge extends GameEvent {
         if (prize === 'immunity' && broughtOnRewardIds.length > 0) {
             errors.push("Nobody can be brought on a reward when the challenge doesn't have one");
         }
-        errors.push(...this.castawayErrors(state, broughtOnRewardIds));
+        errors.push(...this.inactiveOrRepeatedErrors(state, broughtOnRewardIds));
         this.idsInPlace(state, 1).forEach(castawayId => {
             if (broughtOnRewardIds.includes(castawayId)) {
                 errors.push(`Castaway ${castawayId} won, so can't also be brought on the reward`);
@@ -100,7 +100,7 @@ export class Challenge extends GameEvent {
         }
     }
 
-    private castawayErrors(state: GameState, castawayIds: number[]): string[] {
+    private inactiveOrRepeatedErrors(state: GameState, castawayIds: number[]): string[] {
         const errors: string[] = [];
         const seenIds = new Set<number>();
         castawayIds.forEach(castawayId => {
