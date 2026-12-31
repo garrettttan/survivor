@@ -3,6 +3,7 @@ import type { NewEventRequest } from 'shared/admin-event';
 import type { GameStateResponse } from 'shared/game-state';
 import type { Tribe } from 'shared/tribe';
 import { EventForm } from '../../components/event-form/EventForm';
+import { EventFormField } from '../../components/event-form-field/EventFormField';
 import { EventFormPage } from '../../components/event-form-page/EventFormPage';
 import { getTextColor } from '../../components/tribe-badge/TribeBadge';
 import { TileButton, type TileColors } from '../../components/ui';
@@ -76,8 +77,7 @@ function StartingTribesForm({ episodeId, position, gameState: { tribes, castaway
       newEvent={allPlaced ? toNewEvent(position, placements) : null}
       incompleteError="All castaways must be placed"
     >
-      <section aria-labelledby="placements-heading" className="placements">
-        <h2 id="placements-heading" className="placements-heading">Placements</h2>
+      <EventFormField label="Placements">
         <TribePicker
           tribes={tribes}
           placements={placements}
@@ -98,7 +98,7 @@ function StartingTribesForm({ episodeId, position, gameState: { tribes, castaway
             );
           })}
         </div>
-      </section>
+      </EventFormField>
     </EventForm>
   );
 }

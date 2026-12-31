@@ -1,15 +1,3 @@
-.advantage-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md);
-}
-
-.advantage-field-heading {
-  margin: 0;
-  font: var(--type-title-sm);
-}
-
 .advantage-name-input {
   box-sizing: border-box;
   width: 100%;
