@@ -9,6 +9,7 @@ export interface CastawayAdvantage {
   held: boolean;
 }
 
+/** Just enough to name and link to a castaway. For their points, tribe and team, use `CastawayStanding`. */
 export interface CastawayRef {
   id: number;
   /** Unique within the season, such as "Kai M." */

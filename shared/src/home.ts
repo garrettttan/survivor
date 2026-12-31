@@ -27,7 +27,7 @@ export interface TeamProgress {
   ranks: number[];
 }
 
-export interface Castaway {
+export interface CastawayStanding {
   id: number;
   name: string;
   /** An advantage held or when they went out, e.g. "◆ Idol" or "6th out". */
@@ -46,5 +46,5 @@ export interface HomeResponse {
   episodes: Episode[];
   chart: TeamProgress[];
   /** Highest points first. */
-  castaways: Castaway[];
+  castaways: CastawayStanding[];
 }

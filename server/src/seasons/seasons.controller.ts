@@ -1,5 +1,5 @@
 import { Controller, Get, Inject, NotFoundException } from '@nestjs/common';
-import type { Castaway, Episode, HomeResponse, TeamStanding } from 'shared/home';
+import type { CastawayStanding, Episode, HomeResponse, TeamStanding } from 'shared/home';
 import type { ScoringCategory, ScoringRule } from 'shared/scoring';
 import { SeasonRepository } from './season.repository.js';
 import { SCORING_CATEGORIES } from '../domain/outcome-types.js';
@@ -113,7 +113,7 @@ export const MOCK_CHART_DATA = [
 const LAGI = { name: 'Lagi', color: '#1f7a5a' };
 const VATU = { name: 'Vatu', color: '#b83a2d' };
 
-export const MOCK_CASTAWAYS: Castaway[] = [
+export const MOCK_CASTAWAYS: CastawayStanding[] = [
   { id: 101, name: 'Kai Moreno', note: '◆ Idol', tribe: LAGI, eliminated: false, teamId: 1, teamName: 'Amie', points: 26 },
   { id: 102, name: 'Priya Das', tribe: LAGI, eliminated: false, teamId: 3, teamName: 'Bea', points: 24 },
   { id: 103, name: 'Sam Reyes', note: '◆ Extra vote', tribe: LAGI, eliminated: false, teamId: 4, teamName: 'Carlos', points: 19 },

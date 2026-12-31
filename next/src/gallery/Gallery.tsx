@@ -21,7 +21,7 @@ import {
   type ButtonProps,
 } from '../components/ui';
 import { CastawayPicker } from '../components/castaway-picker/CastawayPicker';
-import { CastawaysTable, type CastawayStanding } from '../components/castaways-table/CastawaysTable';
+import { CastawaysTable, type CastawaysTableRow } from '../components/castaways-table/CastawaysTable';
 import { SeasonChart } from '../components/season-chart/SeasonChart';
 import { StandingsTable, type StandingsTableRow } from '../components/standings-table/StandingsTable';
 import { TeamName } from '../components/team-name/TeamName';
@@ -254,7 +254,7 @@ const teams: StandingsTableRow[] = [
 const lagi = { name: 'Lagi', color: '#1f7a5a' };
 const vatu = { name: 'Vatu', color: '#1f7a5a' };
 
-const castaways: CastawayStanding[] = [
+const castaways: CastawaysTableRow[] = [
   {
     id: 101,
     name: 'Kai Moreno',

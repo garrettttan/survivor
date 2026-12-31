@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Castaway } from 'shared/home';
+import type { CastawayStanding } from 'shared/home';
 import type { TeamResponse } from 'shared/team';
 import { fetchTeam } from '../../api/team';
 import { ordinal } from '../../ordinal';
@@ -70,7 +70,7 @@ function TeamDetails({ team }: { team: TeamResponse }) {
 }
 
 interface CastawayRowProps {
-  castaway: Castaway;
+  castaway: CastawayStanding;
   showPoints: boolean;
 }
 

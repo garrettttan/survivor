@@ -3,7 +3,7 @@ import { TeamName, type TeamNameProps } from '../team-name/TeamName';
 import { TribeBadge } from '../tribe-badge/TribeBadge';
 import './CastawaysTable.css';
 
-export interface CastawayStanding {
+export interface CastawaysTableRow {
   id: number;
   name: string;
   /** Muted line under the name, such as an advantage held or "6th out". */
@@ -17,12 +17,12 @@ export interface CastawayStanding {
 }
 
 export interface CastawaysTableProps {
-  castaways: CastawayStanding[];
+  castaways: CastawaysTableRow[];
   /** How many rows show before "Show all" is tapped. */
   collapsedCount: number;
 }
 
-const columns: Column<CastawayStanding>[] = [
+const columns: Column<CastawaysTableRow>[] = [
   {
     header: 'Castaway',
     render: ({ name, note, eliminated }) => (
@@ -60,8 +60,8 @@ export function CastawaysTable({ castaways, collapsedCount }: CastawaysTableProp
   const extra = castaways.slice(collapsedCount);
   const tableProps = {
     columns,
-    getRowKey: (castaway: CastawayStanding) => castaway.id,
-    getRowLink: (castaway: CastawayStanding) => ({ href: castaway.href, label: castaway.name }),
+    getRowKey: (castaway: CastawaysTableRow) => castaway.id,
+    getRowLink: (castaway: CastawaysTableRow) => ({ href: castaway.href, label: castaway.name }),
   };
 
   // The extra rows need their own table, because a drawer can't wrap only some of a table's rows
