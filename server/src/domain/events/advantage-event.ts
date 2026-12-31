@@ -6,7 +6,7 @@ import type { Outcome } from '../outcome.js';
 type AdvantagePayload = Extract<GameEventPayload, { eventType: 'advantage' }>;
 
 const PLAYED_OUTCOME_TYPES = {
-    successful: 'playedAdvantageSuccessfully',
+    successful: 'successfulAdvantage',
     neutral: 'neutralAdvantage',
     wasted: 'wastedAdvantage',
 } as const;

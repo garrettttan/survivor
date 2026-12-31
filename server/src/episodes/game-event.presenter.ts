@@ -79,7 +79,7 @@ function toOutcomeDisplay(context: PresenterContext, outcome: Outcome): OutcomeD
       return { text: toAdvantageText(context, outcome, 'Stole', 'from'), castaways };
     case 'advantageStolen':
       return { text: toAdvantageText(context, outcome, 'Had', 'stolen by'), castaways };
-    case 'playedAdvantageSuccessfully':
+    case 'successfulAdvantage':
       return { text: toAdvantageText(context, outcome, 'Successfully played', 'on'), castaways };
     case 'neutralAdvantage':
       return { text: toAdvantageText(context, outcome, 'Played', 'on'), castaways };

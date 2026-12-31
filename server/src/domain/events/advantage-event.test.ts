@@ -127,7 +127,7 @@ describe('once Alexis has found it', () => {
     });
 
     test.each([
-        ['successful', 'playedAdvantageSuccessfully'],
+        ['successful', 'successfulAdvantage'],
         ['neutral', 'neutralAdvantage'],
         ['wasted', 'wastedAdvantage'],
     ] as const)('a %s play uses it up', (result, outcomeType) => {
@@ -139,7 +139,7 @@ describe('once Alexis has found it', () => {
 
     test('playing it on someone else gives only the holder an outcome', () => {
         expect(played(ALEXIS, BRADY).apply(state)).toEqual([{
-            outcomeType: 'playedAdvantageSuccessfully',
+            outcomeType: 'successfulAdvantage',
             castawayIds: [ALEXIS],
             advantageName: 'Idol',
             otherCastawayId: BRADY,
