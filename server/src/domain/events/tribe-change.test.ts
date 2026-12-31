@@ -46,7 +46,10 @@ beforeEach(() => {
 });
 
 // These two have the same fields and rules
-describe.each(['start', 'swap'] as const)('%s', type => {
+describe.each([
+    ['start', 'startedOnTribe'],
+    ['swap', 'swappedToTribe'],
+] as const)('%s', (type, outcomeType) => {
     describe('validate', () => {
         test('accepts a placement for everyone', () => {
             expect(placing(type, placeAll(SAVU, SAVU, TOKA, TOKA)).validate(state)).toEqual([]);
@@ -101,8 +104,12 @@ describe.each(['start', 'swap'] as const)('%s', type => {
             expect(currentTribes()).toEqual([SAVU, TOKA, SAVU, null]);
         });
 
-        test('has no outcomes', () => {
-            expect(placing(type, placeAll(SAVU, SAVU, TOKA, TOKA)).apply(state)).toEqual([]);
+        test('gives one outcome per tribe, including no tribe', () => {
+            expect(placing(type, placeAll(SAVU, TOKA, SAVU, null)).apply(state)).toEqual([
+                { outcomeType, castawayIds: [ALEXIS, CARTER], tribeId: SAVU },
+                { outcomeType, castawayIds: [BRADY], tribeId: TOKA },
+                { outcomeType, castawayIds: [LEWIS], tribeId: null },
+            ]);
         });
     });
 });
@@ -122,6 +129,13 @@ describe('swap from existing tribes', () => {
     test('moves people who cross over and keeps those who stay', () => {
         placing('swap', placeAll(SAVU, TOKA, SAVU, TOKA)).apply(state);
         expect(currentTribes()).toEqual([SAVU, TOKA, SAVU, TOKA]);
+    });
+
+    test('counts people who stay on their tribe as swapped', () => {
+        expect(placing('swap', placeAll(SAVU, TOKA, SAVU, TOKA)).apply(state)).toEqual([
+            { outcomeType: 'swappedToTribe', castawayIds: [ALEXIS, CARTER], tribeId: SAVU },
+            { outcomeType: 'swappedToTribe', castawayIds: [BRADY, LEWIS], tribeId: TOKA },
+        ]);
     });
 
     test('can take someone off their tribe', () => {
@@ -173,8 +187,10 @@ describe('move', () => {
             expect(currentTribes()).toEqual([TOKA, TOKA, null, null]);
         });
 
-        test('has no outcomes', () => {
-            expect(move(ALEXIS, TOKA).apply(state)).toEqual([]);
+        test('gives a movedToTribe outcome', () => {
+            expect(move(ALEXIS, TOKA).apply(state)).toEqual([
+                { outcomeType: 'movedToTribe', castawayIds: [ALEXIS], tribeId: TOKA },
+            ]);
         });
     });
 });
@@ -202,15 +218,11 @@ describe('merge', () => {
             expect(currentTribes()).toEqual([TOVUTO, TOVUTO, TOVUTO, TOVUTO]);
         });
 
-        test('gives everyone still in the game a madeMerge outcome', () => {
+        test('gives one madeMerge outcome for everyone still in the game', () => {
             state.eliminate(BRADY);
-            const outcomes = merge(TOVUTO).apply(state);
-            expect(outcomes).toHaveLength(3);
-            expect(outcomes).toEqual(expect.arrayContaining([
-                { castawayId: ALEXIS, outcomeType: 'madeMerge' },
-                { castawayId: CARTER, outcomeType: 'madeMerge' },
-                { castawayId: LEWIS, outcomeType: 'madeMerge' },
-            ]));
+            expect(merge(TOVUTO).apply(state)).toEqual([
+                { outcomeType: 'madeMerge', castawayIds: [ALEXIS, CARTER, LEWIS], tribeId: TOVUTO },
+            ]);
         });
 
         test('leaves someone who is out on their last tribe', () => {

@@ -53,8 +53,9 @@ describe('replay', () => {
     test('collects outcomes', () => {
         const { outcomes } = season.replay(inEpisode(1, start, merge(TOVUTO)));
         expect(outcomes).toEqual([
-            { castawayId: ALEXIS, outcomeType: 'madeMerge' },
-            { castawayId: BRADY, outcomeType: 'madeMerge' },
+            { outcomeType: 'startedOnTribe', castawayIds: [ALEXIS], tribeId: SAVU },
+            { outcomeType: 'startedOnTribe', castawayIds: [BRADY], tribeId: TOKA },
+            { outcomeType: 'madeMerge', castawayIds: [ALEXIS, BRADY], tribeId: TOVUTO },
         ]);
     });
 
@@ -63,7 +64,7 @@ describe('replay', () => {
         // Only the move's error, and the merge never happens
         expect(errors).toEqual([expect.stringContaining(String(UNKNOWN_TRIBE))]);
         expect(state.tribeOf(ALEXIS)).toBe(SAVU);
-        expect(outcomes).toEqual([]);
+        expect(outcomes.map(o => o.outcomeType)).toEqual(['startedOnTribe', 'startedOnTribe']);
     });
 
     test('catches an inserted event that breaks a later one', () => {
@@ -81,7 +82,7 @@ describe('replay', () => {
     test('rejects crying twice in one episode', () => {
         const { outcomes, errors } = season.replay(inEpisode(1, cried(ALEXIS), cried(ALEXIS)));
         expect(errors).toEqual([expect.stringContaining(String(ALEXIS))]);
-        expect(outcomes).toEqual([{ castawayId: ALEXIS, outcomeType: 'criedOnCamera' }]);
+        expect(outcomes).toEqual([{ outcomeType: 'criedOnCamera', castawayIds: [ALEXIS] }]);
     });
 
     test('accepts crying again in a later episode', () => {
