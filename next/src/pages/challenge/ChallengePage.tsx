@@ -1,18 +1,14 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router';
 import type { NewEventRequest } from 'shared/admin-event';
 import type { GameEventPayload } from 'shared/game-event';
 import type { GameStateResponse } from 'shared/game-state';
 import type { Tribe } from 'shared/tribe';
-import { saveEvent } from '../../api/admin-event';
 import { fetchGameState } from '../../api/game-state';
-import { validateEvent } from '../../api/validate-event';
-import { ErrorBanner } from '../../components/error-banner/ErrorBanner';
+import { EventForm } from '../../components/event-form/EventForm';
 import { EventFormHeader } from '../../components/event-form-header/EventFormHeader';
 import { EventTypePicker } from '../../components/event-type-picker/EventTypePicker';
 import { MultiCastawayPicker } from '../../components/multi-castaway-picker/MultiCastawayPicker';
-import { Button, Card, Icon, TileButton, type TileColors } from '../../components/ui';
-import { getAdminEpisodeHref } from '../../routes';
+import { Icon, TileButton, type TileColors } from '../../components/ui';
 import './ChallengePage.css';
 
 const CHALLENGE_FORMATS = ['Tribe', 'Individual', 'Teams'];
@@ -89,113 +85,62 @@ interface TribeChallengeFormProps {
 }
 
 function TribeChallengeForm({ episodeId, position, gameState: { tribes, castaways } }: TribeChallengeFormProps) {
-  const navigate = useNavigate();
   const [challenge, setChallenge] = useState(EMPTY_CHALLENGE);
-  // Both are the server's errors for the current challenge
-  const [validationErrors, setValidationErrors] = useState<string[]>([]);
-  const [saveErrors, setSaveErrors] = useState<string[]>([]);
-  const [saving, setSaving] = useState(false);
   const { prize, firstTribeId, secondTribeId, satOutIds, broughtOnRewardIds } = challenge;
-
-  useEffect(() => {
-    const newEvent = toNewEvent(position, challenge);
-    if (!newEvent) return;
-
-    // Responses can arrive out of order, so only the latest challenge's errors are kept
-    let outdated = false;
-    validateEvent(episodeId, newEvent).then(({ errors }) => {
-      if (!outdated) setValidationErrors(errors);
-    });
-    return () => {
-      outdated = true;
-    };
-  }, [episodeId, position, challenge]);
 
   const updateChallenge = (changes: Partial<TribeChallenge>) => {
     setChallenge({ ...challenge, ...changes });
-    // They were about the old challenge
-    setValidationErrors([]);
-    setSaveErrors([]);
   };
 
-  const save = async (newEvent: NewEventRequest) => {
-    setSaving(true);
-    try {
-      const errors = await saveEvent(episodeId, newEvent);
-      if (errors.length > 0) {
-        setSaveErrors(errors);
-        return;
-      }
-      // `replace` keeps the form out of the history, so Back doesn't reopen it after saving
-      navigate(getAdminEpisodeHref(episodeId), { replace: true });
-    } finally {
-      // Also runs if the request throws, so Save can be retried
-      setSaving(false);
-    }
-  };
-
-  const newEvent = toNewEvent(position, challenge);
   return (
-    <>
-      <Card>
-        <Field label="Prize">
+    <EventForm episodeId={episodeId} newEvent={toNewEvent(position, challenge)}>
+      <Field label="Prize">
+        <OptionList
+          options={PRIZE_OPTIONS}
+          selectedValue={prize}
+          // Cleared because an immunity challenge hides the field, and the server rejects anyone left in it
+          onSelect={newPrize => updateChallenge({ prize: newPrize, broughtOnRewardIds: [] })}
+        />
+      </Field>
+      <Field label="Winning tribe">
+        <OptionList
+          options={tribes.map(toTribeOption)}
+          selectedValue={firstTribeId}
+          onSelect={tribeId => updateChallenge({
+            firstTribeId: tribeId,
+            secondTribeId: secondTribeId === tribeId ? null : secondTribeId,
+          })}
+        />
+      </Field>
+      {/* With two tribes, 2nd place is just losing */}
+      {tribes.length >= 3 && (
+        <Field label="2nd place tribe" optional>
           <OptionList
-            options={PRIZE_OPTIONS}
-            selectedValue={prize}
-            // Cleared because an immunity challenge hides the field, and the server rejects anyone left in it
-            onSelect={newPrize => updateChallenge({ prize: newPrize, broughtOnRewardIds: [] })}
+            options={tribes.filter(({ id }) => id !== firstTribeId).map(toTribeOption)}
+            selectedValue={secondTribeId}
+            // Tapping the selected tribe again clears it, because 2nd place is optional
+            onSelect={tribeId => updateChallenge({ secondTribeId: secondTribeId === tribeId ? null : tribeId })}
           />
         </Field>
-        <Field label="Winning tribe">
-          <OptionList
-            options={tribes.map(toTribeOption)}
-            selectedValue={firstTribeId}
-            onSelect={tribeId => updateChallenge({
-              firstTribeId: tribeId,
-              secondTribeId: secondTribeId === tribeId ? null : secondTribeId,
-            })}
-          />
-        </Field>
-        {/* With two tribes, 2nd place is just losing */}
-        {tribes.length >= 3 && (
-          <Field label="2nd place tribe" optional>
-            <OptionList
-              options={tribes.filter(({ id }) => id !== firstTribeId).map(toTribeOption)}
-              selectedValue={secondTribeId}
-              // Tapping the selected tribe again clears it, because 2nd place is optional
-              onSelect={tribeId => updateChallenge({ secondTribeId: secondTribeId === tribeId ? null : tribeId })}
-            />
-          </Field>
-        )}
-        <Field label="Sat out" optional>
+      )}
+      <Field label="Sat out" optional>
+        <MultiCastawayPicker
+          castaways={castaways}
+          selectedIds={satOutIds}
+          onChange={castawayIds => updateChallenge({ satOutIds: castawayIds })}
+        />
+      </Field>
+      {(prize === 'reward' || prize === 'both') && (
+        <Field label="Brought on reward" optional>
+          {/* Includes the winners, because the game state doesn't say who is on which tribe. The server rejects them. */}
           <MultiCastawayPicker
             castaways={castaways}
-            selectedIds={satOutIds}
-            onChange={castawayIds => updateChallenge({ satOutIds: castawayIds })}
+            selectedIds={broughtOnRewardIds}
+            onChange={castawayIds => updateChallenge({ broughtOnRewardIds: castawayIds })}
           />
         </Field>
-        {(prize === 'reward' || prize === 'both') && (
-          <Field label="Brought on reward" optional>
-            {/* Includes the winners, because the game state doesn't say who is on which tribe. The server rejects them. */}
-            <MultiCastawayPicker
-              castaways={castaways}
-              selectedIds={broughtOnRewardIds}
-              onChange={castawayIds => updateChallenge({ broughtOnRewardIds: castawayIds })}
-            />
-          </Field>
-        )}
-      </Card>
-      {validationErrors.length > 0
-        ? <ErrorBanner title="Can't save yet" errors={validationErrors} />
-        : saveErrors.length > 0 && <ErrorBanner title="Saving failed" errors={saveErrors} />}
-      <Button
-        variant="primary-ground"
-        label="Save"
-        // A second tap while saving would add the event twice
-        disabled={!newEvent || saving || validationErrors.length > 0}
-        onClick={() => newEvent && save(newEvent)}
-      />
-    </>
+      )}
+    </EventForm>
   );
 }
 
