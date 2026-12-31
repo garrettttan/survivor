@@ -9,9 +9,15 @@ export type Outcome = { castawayIds: number[] } & (
     // Advantages
     | { outcomeType: 'foundAdvantage' | 'advantageExpired'; advantageName: string }
     | {
-        outcomeType: 'gaveAdvantage' | 'receivedAdvantage';
+        outcomeType: 'gaveAdvantage' | 'receivedAdvantage' | 'stoleAdvantage' | 'advantageStolen';
         advantageName: string;
         otherCastawayId: number;
+    }
+    // Null: played for themselves
+    | {
+        outcomeType: 'playedAdvantageSuccessfully' | 'playedAdvantage' | 'wastedAdvantage';
+        advantageName: string;
+        otherCastawayId: number | null;
     }
 );
 

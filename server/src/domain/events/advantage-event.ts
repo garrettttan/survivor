@@ -5,6 +5,12 @@ import type { Outcome } from '../outcome.js';
 
 type AdvantagePayload = Extract<GameEventPayload, { eventType: 'advantage' }>;
 
+const PLAYED_OUTCOME_TYPES = {
+    successful: 'playedAdvantageSuccessfully',
+    neutral: 'playedAdvantage',
+    wasted: 'wastedAdvantage',
+} as const;
+
 export class AdvantageEvent extends GameEvent {
 
     constructor(private readonly payload: AdvantagePayload) {
@@ -33,6 +39,16 @@ export class AdvantageEvent extends GameEvent {
                 this.validateHolder(state, castawayId, errors);
                 this.validateOtherCastaway(state, this.payload.recipientId, errors);
                 break;
+            case 'stole':
+                this.validateHolder(state, this.payload.stolenFromId, errors);
+                this.validateOtherCastaway(state, this.payload.stolenFromId, errors);
+                break;
+            case 'played':
+                this.validateHolder(state, castawayId, errors);
+                if (this.payload.targetId !== null) {
+                    this.validateOtherCastaway(state, this.payload.targetId, errors);
+                }
+                break;
             case 'expired':
                 this.validateHolder(state, castawayId, errors);
                 break;
@@ -58,6 +74,25 @@ export class AdvantageEvent extends GameEvent {
                     { outcomeType: 'gaveAdvantage', castawayIds: [castawayId], advantageName, otherCastawayId: recipientId },
                     { outcomeType: 'receivedAdvantage', castawayIds: [recipientId], advantageName, otherCastawayId: castawayId },
                 ];
+            }
+            case 'stole': {
+                const { stolenFromId } = this.payload;
+                state.setAdvantageHolder(advantageId, castawayId);
+                return [
+                    { outcomeType: 'stoleAdvantage', castawayIds: [castawayId], advantageName, otherCastawayId: stolenFromId },
+                    { outcomeType: 'advantageStolen', castawayIds: [stolenFromId], advantageName, otherCastawayId: castawayId },
+                ];
+            }
+            case 'played': {
+                const { targetId, result } = this.payload;
+                state.setAdvantageHolder(advantageId, null);
+                // Only the holder gets an outcome, even when it's played on someone else
+                return [{
+                    outcomeType: PLAYED_OUTCOME_TYPES[result],
+                    castawayIds: [castawayId],
+                    advantageName,
+                    otherCastawayId: targetId,
+                }];
             }
             case 'expired':
                 state.setAdvantageHolder(advantageId, null);

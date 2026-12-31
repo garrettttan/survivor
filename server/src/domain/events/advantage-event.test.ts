@@ -22,6 +22,18 @@ function gave(castawayId: number, recipientId: number) {
     return new AdvantageEvent({ eventType: 'advantage', action: 'gave', castawayId, advantageId: IDOL, recipientId });
 }
 
+function stole(castawayId: number, stolenFromId: number) {
+    return new AdvantageEvent({ eventType: 'advantage', action: 'stole', castawayId, advantageId: IDOL, stolenFromId });
+}
+
+function played(
+    castawayId: number,
+    targetId: number | null = null,
+    result: 'successful' | 'neutral' | 'wasted' = 'successful',
+) {
+    return new AdvantageEvent({ eventType: 'advantage', action: 'played', castawayId, advantageId: IDOL, targetId, result });
+}
+
 function expired(castawayId: number) {
     return new AdvantageEvent({ eventType: 'advantage', action: 'expired', castawayId, advantageId: IDOL });
 }
@@ -74,6 +86,8 @@ describe('once Alexis has found it', () => {
 
     test.each([
         ['gave', () => gave(ALEXIS, BRADY)],
+        ['stole', () => stole(BRADY, ALEXIS)],
+        ['played', () => played(ALEXIS, BRADY)],
         ['expired', () => expired(ALEXIS)],
     ])('%s is valid, and validating leaves the state alone', (_, createEvent) => {
         expect(createEvent().validate(state)).toEqual([]);
@@ -82,6 +96,8 @@ describe('once Alexis has found it', () => {
 
     test.each([
         ['gave', () => gave(BRADY, CARTER)],
+        ['stole', () => stole(CARTER, BRADY)],
+        ['played', () => played(BRADY)],
         ['expired', () => expired(BRADY)],
     ])("%s rejects someone who doesn't hold it", (_, createEvent) => {
         expectOneErrorAbout(BRADY, createEvent().validate(state));
@@ -89,6 +105,8 @@ describe('once Alexis has found it', () => {
 
     test.each([
         ['gave', (id: number) => gave(ALEXIS, id)],
+        ['stole', (id: number) => stole(id, ALEXIS)],
+        ['played', (id: number) => played(ALEXIS, id)],
     ])('%s rejects a second castaway who is not in the game, or is the same one', (_, createEvent) => {
         expectOneErrorAbout(UNKNOWN_CASTAWAY, createEvent(UNKNOWN_CASTAWAY).validate(state));
         expectOneErrorAbout(ALEXIS, createEvent(ALEXIS).validate(state));
@@ -100,6 +118,34 @@ describe('once Alexis has found it', () => {
             { outcomeType: 'receivedAdvantage', castawayIds: [BRADY], advantageName: 'Idol', otherCastawayId: ALEXIS },
         ]);
         expect(state.holderOf(IDOL)).toBe(BRADY);
+    });
+
+    test('stealing moves it to the thief', () => {
+        expect(stole(BRADY, ALEXIS).apply(state)).toEqual([
+            { outcomeType: 'stoleAdvantage', castawayIds: [BRADY], advantageName: 'Idol', otherCastawayId: ALEXIS },
+            { outcomeType: 'advantageStolen', castawayIds: [ALEXIS], advantageName: 'Idol', otherCastawayId: BRADY },
+        ]);
+        expect(state.holderOf(IDOL)).toBe(BRADY);
+    });
+
+    test.each([
+        ['successful', 'playedAdvantageSuccessfully'],
+        ['neutral', 'playedAdvantage'],
+        ['wasted', 'wastedAdvantage'],
+    ] as const)('a %s play uses it up', (result, outcomeType) => {
+        expect(played(ALEXIS, null, result).apply(state)).toEqual([
+            { outcomeType, castawayIds: [ALEXIS], advantageName: 'Idol', otherCastawayId: null },
+        ]);
+        expect(state.holderOf(IDOL)).toBeNull();
+    });
+
+    test('playing it on someone else gives only the holder an outcome', () => {
+        expect(played(ALEXIS, BRADY).apply(state)).toEqual([{
+            outcomeType: 'playedAdvantageSuccessfully',
+            castawayIds: [ALEXIS],
+            advantageName: 'Idol',
+            otherCastawayId: BRADY,
+        }]);
     });
 
     test('expiring uses it up', () => {

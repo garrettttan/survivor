@@ -89,24 +89,14 @@ export const SCORING_CATEGORIES = [
         description: 'Played an idol or advantage that changed who went home, including saving someone who would have gone. Shot in the Dark doesn’t count.',
       },
       {
+        outcomeType: 'playedAdvantage',
+        name: 'Played advantage',
+        description: 'Played an idol or advantage that had an effect but didn’t change who went home, or that had to be played. Shot in the Dark doesn’t count.',
+      },
+      {
         outcomeType: 'wastedAdvantage',
         name: 'Wasted advantage',
-        description: 'Chose to play an idol or advantage that did nothing they couldn’t have done without it, such as an idol on someone nobody voted for. Shot in the Dark doesn’t count.',
-      },
-      {
-        outcomeType: 'forcedAdvantage',
-        name: 'Forced to play advantage',
-        description: 'Had to play an idol or advantage because it was expiring or its rules required it, and it didn’t change who went home.',
-      },
-      {
-        outcomeType: 'helpedByAdvantage',
-        name: 'Helped by an advantage',
-        description: 'Another castaway played an idol or advantage on them that helped them, whether or not it changed who went home.',
-      },
-      {
-        outcomeType: 'hurtByAdvantage',
-        name: 'Hurt by an advantage',
-        description: 'Another castaway played an idol or advantage on them that hurt them, such as taking their vote or sending them out of Tribal Council.',
+        description: 'Played an idol or advantage that did nothing when they could have kept it for later, such as an idol that cancelled no votes. Shot in the Dark doesn’t count.',
       },
     ],
   },
