@@ -1,12 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { NewEventRequest } from 'shared/admin-event';
 import type { CastawayRef } from 'shared/castaway';
-import type { GameStateResponse } from 'shared/game-state';
-import { fetchGameState } from '../../api/game-state';
 import { CastawayPicker } from '../../components/castaway-picker/CastawayPicker';
 import { EventForm } from '../../components/event-form/EventForm';
-import { EventFormHeader } from '../../components/event-form-header/EventFormHeader';
-import { EventTypePicker } from '../../components/event-type-picker/EventTypePicker';
+import { EventFormPage } from '../../components/event-form-page/EventFormPage';
 import './AdvantagePage.css';
 
 const ADVANTAGE_EVENT_TYPES = ['Found', 'Gave away', 'Stolen', 'Played', 'Expired'];
@@ -20,25 +17,18 @@ export interface AdvantagePageProps {
 }
 
 export function AdvantagePage({ episodeId, position }: AdvantagePageProps) {
-  const [gameState, setGameState] = useState<GameStateResponse>();
-
-  useEffect(() => {
-    // Navigating without a reload keeps the old scroll position, which would open this page partway down
-    window.scrollTo(0, 0);
-    fetchGameState(episodeId, position).then(setGameState);
-  }, [episodeId, position]);
-
   return (
-    <main className="page">
-      <EventFormHeader episodeId={episodeId} title="Advantage" />
-      <EventTypePicker
-        aria-label="Advantage event type"
-        types={ADVANTAGE_EVENT_TYPES}
-        // The other types' forms aren't built yet
-        selectedType="Found"
-      />
-      {gameState && <FoundForm episodeId={episodeId} position={position} castaways={gameState.castaways} />}
-    </main>
+    <EventFormPage
+      episodeId={episodeId}
+      position={position}
+      title="Advantage"
+      typePickerLabel="Advantage event type"
+      types={ADVANTAGE_EVENT_TYPES}
+      // The other types' forms aren't built yet
+      selectedType="Found"
+    >
+      {gameState => <FoundForm episodeId={episodeId} position={position} castaways={gameState.castaways} />}
+    </EventFormPage>
   );
 }
 
