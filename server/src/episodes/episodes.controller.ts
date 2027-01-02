@@ -27,17 +27,18 @@ export class EpisodesController {
 
     // The whole season is replayed because an event's outcomes can depend on earlier episodes
     const season = new Season(castaways.map(c => c.id), tribes.map(t => t.id));
-    const eventResults = season.replay(gameEvents).eventResults.filter(({ episodeNumber }) => episodeNumber === number);
+    const replayResult = season.replay(gameEvents);
+    const eventResults = replayResult.eventResults.filter(({ episodeNumber }) => episodeNumber === number);
     const episodeOutcomes = eventResults.flatMap(result => result.outcomes);
     const scoringRules = new ScoringRules(rules);
-    const presenterContext = new PresenterContext(castaways, tribes);
+    const presenterContext = new PresenterContext(castaways, tribes, replayResult.state);
 
     return {
       id,
       number,
       title,
       airDate,
-      // Empty until there are events for winning immunity and going out, which is what the headlines are about
+      // Not built yet. Will say who won immunity, then who went out.
       headlines: [],
       teams: teams
         .map(team => ({

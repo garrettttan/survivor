@@ -19,7 +19,7 @@ export class AdminEpisodesController {
   @Get(':id')
   async get(@Param('id', ParseIntPipe) id: number): Promise<AdminEpisodeResponse> {
     const { episode, castaways, tribes, replayResult } = await this.loadAndReplayEvents(id);
-    const presenterContext = new PresenterContext(castaways, tribes);
+    const presenterContext = new PresenterContext(castaways, tribes, replayResult.state);
     const events: GameEventDisplay[] = replayResult.eventResults
       .filter(({ episodeNumber }) => episodeNumber === episode.number)
       .map(({ payload, outcomes }) => ({

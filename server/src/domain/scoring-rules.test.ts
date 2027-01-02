@@ -9,6 +9,7 @@ const CARMEN = 103;
 const scoringRules = new ScoringRules([
     { outcomeType: 'madeMerge', points: 2 },
     { outcomeType: 'criedOnCamera', points: -0.5 },
+    { outcomeType: 'receivedVote', points: -1 },
 ]);
 
 const merge: Outcome = { outcomeType: 'madeMerge', tribeId: 1, castawayIds: [ALEXIS, BRADY, CARMEN] };
@@ -26,6 +27,11 @@ describe('totalPoints', () => {
     test('adds up only the given castaways', () => {
         expect(scoringRules.totalPoints([merge, alexisCried], [ALEXIS, BRADY])).toBe(3.5);
         expect(scoringRules.totalPoints([merge, alexisCried], [CARMEN])).toBe(2);
+    });
+
+    test('counts received votes once per voter', () => {
+        const received: Outcome = { outcomeType: 'receivedVote', castawayIds: [ALEXIS], voterIds: [BRADY, CARMEN] };
+        expect(scoringRules.totalPoints([received], [ALEXIS])).toBe(-2);
     });
 
     test('counts unscored outcomes as nothing', () => {
