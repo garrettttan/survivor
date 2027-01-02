@@ -5,4 +5,13 @@ import type { Tribe } from 'shared/tribe';
 export interface GameStateResponse {
   tribes: Tribe[];
   castaways: CastawayRef[];
+  advantages: AdvantageRef[];
+}
+
+export interface AdvantageRef {
+  id: string;
+  /** Unique within the season, such as "Hidden immunity idol (Kele)". */
+  name: string;
+  /** Null once it's played or expired. */
+  holderId: number | null;
 }
