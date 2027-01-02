@@ -68,14 +68,8 @@ const challengeSchema = z.discriminatedUnion('format', [
 // Advantages have no table. The event that finds one gives it an ID, and later events refer to it by that.
 const advantageId = z.uuid();
 
-const advantageSchema = z.discriminatedUnion('action', [
-    z.object({
-        eventType: z.literal('advantage'),
-        action: z.literal('found'),
-        castawayId: id,
-        // Reuses the ID when an advantage that was already played or expired is found again, such as a re-hidden idol
-        advantage: z.object({ id: advantageId, name: z.string().trim().min(1) }),
-    }),
+// Those that can happen at Tribal Council, where they're part of its event instead of their own
+const tribalAdvantageSchema = z.discriminatedUnion('action', [
     z.object({
         eventType: z.literal('advantage'),
         action: z.literal('gave'),
@@ -99,6 +93,17 @@ const advantageSchema = z.discriminatedUnion('action', [
         targetId: id.nullable(),
         result: z.literal(['successful', 'neutral', 'wasted']),
     }),
+]);
+
+const advantageSchema = z.discriminatedUnion('action', [
+    z.object({
+        eventType: z.literal('advantage'),
+        action: z.literal('found'),
+        castawayId: id,
+        // Reuses the ID when an advantage that was already played or expired is found again, such as a re-hidden idol
+        advantage: z.object({ id: advantageId, name: z.string().trim().min(1) }),
+    }),
+    tribalAdvantageSchema,
     z.object({
         eventType: z.literal('advantage'),
         action: z.literal('expired'),
@@ -112,7 +117,9 @@ const tribalCouncilFields = {
     tribeId: id,
     eliminatedId: id,
     joinsJury: z.boolean(),
-    // Doesn't play the idol or win the immunity. Those are their own events.
+    // In the order they happened, because one can depend on another, such as playing an idol just stolen
+    advantageEvents: z.array(tribalAdvantageSchema),
+    // Doesn't play the idol or win the immunity. Those are an advantage event and a challenge.
     safe: z.array(z.object({ castawayId: id, reason: z.literal(['immunity', 'idol']) })),
 };
 
