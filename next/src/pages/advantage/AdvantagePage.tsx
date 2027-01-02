@@ -13,11 +13,8 @@ import './AdvantagePage.css';
 
 const ADVANTAGE_EVENT_TYPES = ['Found', 'Gave away', 'Stolen', 'Played', 'Expired'];
 
-// The other types' forms aren't built yet, so tapping them does nothing
-const BUILT_TYPES = ['Found', 'Gave away', 'Stolen', 'Played'];
-
 // The types that need someone to hold an advantage
-const HOLDER_TYPES = ['Gave away', 'Stolen', 'Played'];
+const HOLDER_TYPES = ['Gave away', 'Stolen', 'Played', 'Expired'];
 
 const VALIDATION_DELAY_MS = 300;
 
@@ -40,7 +37,7 @@ export function AdvantagePage({ episodeId, position }: AdvantagePageProps) {
       selectedType={selectedType}
       // Also disabled while loading, so they can't be picked before the holders are known
       getDisabledTypes={gameState => (gameState && getHolders(gameState).length > 0 ? [] : HOLDER_TYPES)}
-      onSelectType={type => BUILT_TYPES.includes(type) && setSelectedType(type)}
+      onSelectType={setSelectedType}
     >
       {gameState => {
         switch (selectedType) {
@@ -58,6 +55,8 @@ export function AdvantagePage({ episodeId, position }: AdvantagePageProps) {
             );
           case 'Played':
             return <PlayedForm episodeId={episodeId} position={position} gameState={gameState} />;
+          case 'Expired':
+            return <ExpiredForm episodeId={episodeId} position={position} gameState={gameState} />;
           default:
             return <FoundForm episodeId={episodeId} position={position} castaways={gameState.castaways} />;
         }
@@ -241,6 +240,38 @@ function PlayedForm({ episodeId, position, gameState }: PlayedFormProps) {
   );
 }
 
+interface ExpiredFormProps {
+  episodeId: number;
+  position: number;
+  gameState: GameStateResponse;
+}
+
+function ExpiredForm({ episodeId, position, gameState }: ExpiredFormProps) {
+  const [holderId, setHolderId] = useState<number | null>(null);
+  const [advantageId, setAdvantageId] = useState<string | null>(null);
+
+  const selectHeldAdvantage = (newHolderId: number | null, newAdvantageId: string | null) => {
+    setHolderId(newHolderId);
+    setAdvantageId(newAdvantageId);
+  };
+
+  const complete = holderId !== null && advantageId !== null;
+  return (
+    <EventForm
+      episodeId={episodeId}
+      newEvent={complete ? toExpiredEvent(position, holderId, advantageId) : null}
+    >
+      <HeldAdvantageFields
+        holderLabel="Holder"
+        gameState={gameState}
+        holderId={holderId}
+        advantageId={advantageId}
+        onChange={selectHeldAdvantage}
+      />
+    </EventForm>
+  );
+}
+
 interface HeldAdvantageFieldsProps {
   holderLabel: string;
   gameState: GameStateResponse;
@@ -311,5 +342,12 @@ function toPlayedEvent(
   return {
     position,
     event: { eventType: 'advantage', action: 'played', castawayId, advantageId, targetId, result },
+  };
+}
+
+function toExpiredEvent(position: number, castawayId: number, advantageId: string): NewEventRequest {
+  return {
+    position,
+    event: { eventType: 'advantage', action: 'expired', castawayId, advantageId },
   };
 }
