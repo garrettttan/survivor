@@ -13,3 +13,8 @@
   outline: 2px solid var(--color-text-on-bg);
   outline-offset: 2px;
 }
+
+.event-type-option:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

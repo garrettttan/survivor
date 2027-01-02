@@ -24,17 +24,3 @@
   color: var(--color-text-muted);
   font: var(--type-body-sm);
 }
-
-.advantage-no-holders {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md);
-  text-align: center;
-}
-
-.advantage-no-holders-title {
-  margin: 0;
-  font: var(--type-body);
-  font-weight: var(--weight-label);
-}

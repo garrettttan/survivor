@@ -33,6 +33,8 @@ export function AdvantagePage({ episodeId, position }: AdvantagePageProps) {
       typePickerLabel="Advantage event type"
       types={ADVANTAGE_EVENT_TYPES}
       selectedType={selectedType}
+      // Also disabled while loading, so it can't be picked before the holders are known
+      getDisabledTypes={gameState => (gameState && getHolders(gameState).length > 0 ? [] : ['Gave away'])}
       onSelectType={type => BUILT_TYPES.includes(type) && setSelectedType(type)}
     >
       {gameState => (selectedType === 'Found'
@@ -97,14 +99,14 @@ interface GaveAwayFormProps {
   gameState: GameStateResponse;
 }
 
-function GaveAwayForm({ episodeId, position, gameState: { castaways, advantages } }: GaveAwayFormProps) {
+function GaveAwayForm({ episodeId, position, gameState }: GaveAwayFormProps) {
+  const { castaways, advantages } = gameState;
   const [holderId, setHolderId] = useState<number | null>(null);
   const [advantageId, setAdvantageId] = useState<string | null>(null);
   const [recipientId, setRecipientId] = useState<number | null>(null);
 
   const activeCastaways = castaways.filter(({ eliminated }) => !eliminated);
   const getHeldAdvantages = (castawayId: number) => advantages.filter(advantage => advantage.holderId === castawayId);
-  const holders = activeCastaways.filter(({ id }) => getHeldAdvantages(id).length > 0);
 
   const selectHolder = (newHolderId: number | null) => {
     const held = newHolderId === null ? [] : getHeldAdvantages(newHolderId);
@@ -114,17 +116,6 @@ function GaveAwayForm({ episodeId, position, gameState: { castaways, advantages 
     if (newHolderId === recipientId) setRecipientId(null);
   };
 
-  if (holders.length === 0) {
-    return (
-      <EventForm episodeId={episodeId} newEvent={null}>
-        <div className="advantage-no-holders">
-          <p className="advantage-no-holders-title">Nobody holds an advantage yet</p>
-          <p className="advantage-hint">Log a Found event first, or pick Found above.</p>
-        </div>
-      </EventForm>
-    );
-  }
-
   const complete = holderId !== null && advantageId !== null && recipientId !== null;
   return (
     <EventForm
@@ -132,7 +123,7 @@ function GaveAwayForm({ episodeId, position, gameState: { castaways, advantages 
       newEvent={complete ? toGaveEvent(position, holderId, advantageId, recipientId) : null}
     >
       <EventFormField label="Holder">
-        <CastawayPicker castaways={holders} selectedId={holderId} onChange={selectHolder} />
+        <CastawayPicker castaways={getHolders(gameState)} selectedId={holderId} onChange={selectHolder} />
       </EventFormField>
       <EventFormField label="Advantage">
         {holderId === null ? (
@@ -154,6 +145,11 @@ function GaveAwayForm({ episodeId, position, gameState: { castaways, advantages 
       </EventFormField>
     </EventForm>
   );
+}
+
+/** The castaways still in the game who hold an advantage. */
+function getHolders({ castaways, advantages }: GameStateResponse): CastawayRef[] {
+  return castaways.filter(({ id, eliminated }) => !eliminated && advantages.some(({ holderId }) => holderId === id));
 }
 
 function toGaveEvent(

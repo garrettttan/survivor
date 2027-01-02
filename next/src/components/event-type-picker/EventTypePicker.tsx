@@ -19,12 +19,16 @@ export interface EventTypePickerProps {
   types: string[];
   /** One of `types`. */
   selectedType: string;
+  /** Any of `types` that can't be picked right now. */
+  disabledTypes?: string[];
   /** Left out while an event only has a form for one of its types, so tapping does nothing. */
   onSelect?: (type: string) => void;
 }
 
 // The kinds of one event, such as a swap or a merge for a tribe change
-export function EventTypePicker({ 'aria-label': ariaLabel, types, selectedType, onSelect }: EventTypePickerProps) {
+export function EventTypePicker({
+  'aria-label': ariaLabel, types, selectedType, disabledTypes = [], onSelect,
+}: EventTypePickerProps) {
   return (
     <div role="radiogroup" aria-label={ariaLabel} className="event-type-picker">
       {types.map(type => {
@@ -37,6 +41,7 @@ export function EventTypePicker({ 'aria-label': ariaLabel, types, selectedType, 
             detail={selected && <Icon name="check" className="event-type-check" />}
             role="radio"
             aria-checked={selected}
+            disabled={disabledTypes.includes(type)}
             className="event-type-option"
             onClick={() => onSelect?.(type)}
           />
