@@ -12,7 +12,7 @@ import './AdvantagePage.css';
 const ADVANTAGE_EVENT_TYPES = ['Found', 'Gave away', 'Stolen', 'Played', 'Expired'];
 
 // The other types' forms aren't built yet, so tapping them does nothing
-const BUILT_TYPES = ['Found', 'Gave away'];
+const BUILT_TYPES = ['Found', 'Gave away', 'Stolen'];
 
 const VALIDATION_DELAY_MS = 300;
 
@@ -33,13 +33,22 @@ export function AdvantagePage({ episodeId, position }: AdvantagePageProps) {
       typePickerLabel="Advantage event type"
       types={ADVANTAGE_EVENT_TYPES}
       selectedType={selectedType}
-      // Also disabled while loading, so it can't be picked before the holders are known
-      getDisabledTypes={gameState => (gameState && getHolders(gameState).length > 0 ? [] : ['Gave away'])}
+      // Also disabled while loading, so they can't be picked before the holders are known
+      getDisabledTypes={gameState => (gameState && getHolders(gameState).length > 0 ? [] : ['Gave away', 'Stolen'])}
       onSelectType={type => BUILT_TYPES.includes(type) && setSelectedType(type)}
     >
       {gameState => (selectedType === 'Found'
         ? <FoundForm episodeId={episodeId} position={position} castaways={gameState.castaways} />
-        : <GaveAwayForm episodeId={episodeId} position={position} gameState={gameState} />)}
+        : (
+          <TransferForm
+            // Starts a new form when switching between the two types, instead of keeping the last one's picks
+            key={selectedType}
+            episodeId={episodeId}
+            position={position}
+            gameState={gameState}
+            action={selectedType === 'Stolen' ? 'stole' : 'gave'}
+          />
+        ))}
     </EventFormPage>
   );
 }
@@ -93,13 +102,17 @@ function toFoundEvent(position: number, castawayId: number, advantageId: string,
   };
 }
 
-interface GaveAwayFormProps {
+type TransferAction = 'gave' | 'stole';
+
+interface TransferFormProps {
   episodeId: number;
   position: number;
   gameState: GameStateResponse;
+  action: TransferAction;
 }
 
-function GaveAwayForm({ episodeId, position, gameState }: GaveAwayFormProps) {
+// An advantage going from its holder to someone else, whether it was given away or stolen
+function TransferForm({ episodeId, position, gameState, action }: TransferFormProps) {
   const { castaways, advantages } = gameState;
   const [holderId, setHolderId] = useState<number | null>(null);
   const [advantageId, setAdvantageId] = useState<string | null>(null);
@@ -120,9 +133,9 @@ function GaveAwayForm({ episodeId, position, gameState }: GaveAwayFormProps) {
   return (
     <EventForm
       episodeId={episodeId}
-      newEvent={complete ? toGaveEvent(position, holderId, advantageId, recipientId) : null}
+      newEvent={complete ? toTransferEvent(position, action, holderId, advantageId, recipientId) : null}
     >
-      <EventFormField label="Holder">
+      <EventFormField label={action === 'gave' ? 'Holder' : 'Stolen from'}>
         <CastawayPicker castaways={getHolders(gameState)} selectedId={holderId} onChange={selectHolder} />
       </EventFormField>
       <EventFormField label="Advantage">
@@ -136,7 +149,7 @@ function GaveAwayForm({ episodeId, position, gameState }: GaveAwayFormProps) {
           />
         )}
       </EventFormField>
-      <EventFormField label="Recipient">
+      <EventFormField label={action === 'gave' ? 'Recipient' : 'Stolen by'}>
         <CastawayPicker
           castaways={activeCastaways.filter(({ id }) => id !== holderId)}
           selectedId={recipientId}
@@ -152,14 +165,18 @@ function getHolders({ castaways, advantages }: GameStateResponse): CastawayRef[]
   return castaways.filter(({ id, eliminated }) => !eliminated && advantages.some(({ holderId }) => holderId === id));
 }
 
-function toGaveEvent(
+function toTransferEvent(
   position: number,
-  castawayId: number,
+  action: TransferAction,
+  holderId: number,
   advantageId: string,
   recipientId: number,
 ): NewEventRequest {
   return {
     position,
-    event: { eventType: 'advantage', action: 'gave', castawayId, advantageId, recipientId },
+    // `castawayId` is whoever acted: the giver or the thief
+    event: action === 'gave'
+      ? { eventType: 'advantage', action, castawayId: holderId, advantageId, recipientId }
+      : { eventType: 'advantage', action, castawayId: recipientId, advantageId, stolenFromId: holderId },
   };
 }
