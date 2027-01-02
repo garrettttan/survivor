@@ -1,0 +1,15 @@
+.option-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.option-list-item:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+
+.option-list-item-check {
+  width: var(--text-body);
+  height: var(--text-body);
+}

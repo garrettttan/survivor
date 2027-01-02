@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import type { NewEventRequest } from 'shared/admin-event';
 import type { GameEventPayload } from 'shared/game-event';
 import type { GameStateResponse } from 'shared/game-state';
@@ -7,7 +7,7 @@ import { EventForm } from '../../components/event-form/EventForm';
 import { EventFormField } from '../../components/event-form-field/EventFormField';
 import { EventFormPage } from '../../components/event-form-page/EventFormPage';
 import { MultiCastawayPicker } from '../../components/multi-castaway-picker/MultiCastawayPicker';
-import { Icon, TileButton, type TileColors } from '../../components/ui';
+import { OptionList, type Option } from '../../components/option-list/OptionList';
 import './ChallengePage.css';
 
 const CHALLENGE_FORMATS = ['Tribe', 'Individual', 'Teams'];
@@ -19,18 +19,6 @@ const PRIZE_OPTIONS: Option<Prize>[] = [
   { value: 'reward', label: 'Reward' },
   { value: 'both', label: 'Immunity + reward' },
 ];
-
-const OPTION_COLORS: TileColors = {
-  background: 'var(--color-surface-sunken)',
-  border: 'var(--color-border)',
-  text: 'var(--color-text)',
-};
-
-const SELECTED_OPTION_COLORS: TileColors = {
-  background: 'var(--color-action)',
-  border: 'var(--color-action)',
-  text: 'var(--color-on-action)',
-};
 
 export interface ChallengePageProps {
   episodeId: number;
@@ -159,37 +147,4 @@ function toTribeOption({ id, name, color }: Tribe): Option<number> {
     value: id,
     label: <><span className="challenge-tribe-dot" style={{ backgroundColor: color }} />{name}</>,
   };
-}
-
-interface Option<T> {
-  value: T;
-  label: ReactNode;
-}
-
-interface OptionListProps<T> {
-  options: Option<T>[];
-  /** Null when nothing is selected. */
-  selectedValue: T | null;
-  onSelect: (value: T) => void;
-}
-
-function OptionList<T extends string | number>({ options, selectedValue, onSelect }: OptionListProps<T>) {
-  return (
-    <div className="challenge-options">
-      {options.map(({ value, label }) => {
-        const selected = value === selectedValue;
-        return (
-          <TileButton
-            key={value}
-            label={label}
-            colors={selected ? SELECTED_OPTION_COLORS : OPTION_COLORS}
-            detail={selected && <Icon name="check" className="challenge-option-check" />}
-            aria-pressed={selected}
-            className="challenge-option"
-            onClick={() => onSelect(value)}
-          />
-        );
-      })}
-    </div>
-  );
 }
