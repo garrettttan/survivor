@@ -123,11 +123,14 @@ function toOutcomeDisplay(context: PresenterContext, outcome: EpisodeOutcome): O
       return { text: toAdvantageText(context, outcome, 'Played', 'on'), castaways };
     case 'wastedAdvantage':
       return { text: toAdvantageText(context, outcome, 'Wasted', 'on'), castaways };
+    case 'castUncountedVotes':
+      return {
+        text: [`Round ${outcome.roundNumber}: `, ...toVotesText(context, castaways.length, outcome.targetId)],
+        castaways,
+      };
     case 'votedCorrectly':
-    case 'votedIncorrectly': {
-      const voteCount = castaways.length === 1 ? '1 vote' : `${castaways.length} votes`;
-      return { text: [`${voteCount} for `, toCastawayPart(context, outcome.targetId)], castaways };
-    }
+    case 'votedIncorrectly':
+      return { text: toVotesText(context, castaways.length, outcome.targetId), castaways };
     case 'votedOut':
       return { text: ['Voted out'], castaways };
     case 'wentHomeOnRocks':
@@ -135,6 +138,10 @@ function toOutcomeDisplay(context: PresenterContext, outcome: EpisodeOutcome): O
     case 'joinedJury':
       return { text: ['Joined the jury'], castaways };
   }
+}
+
+function toVotesText(context: PresenterContext, count: number, targetId: number): TextPart[] {
+  return [`${count === 1 ? '1 vote' : `${count} votes`} for `, toCastawayPart(context, targetId)];
 }
 
 /** Such as "Gave ◆ Idol to Kai". Stops after the advantage when there's no other castaway. */

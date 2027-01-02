@@ -78,7 +78,8 @@ export class TribalCouncil extends GameEvent {
         const countedRound = payload.result === 'rocks' ? undefined : this.voteRounds.at(-1);
         const outcomes = payload.steps.flatMap(step => {
             if (step.eventType === 'advantage') return new AdvantageEvent(step).apply(state);
-            return step === countedRound ? this.voteOutcomes(step.votes) : [];
+            if (step === countedRound) return this.voteOutcomes(step.votes);
+            return uncountedVoteOutcomes(step.votes, this.voteRounds.indexOf(step) + 1);
         });
         outcomes.push({
             outcomeType: payload.result === 'rocks' ? 'wentHomeOnRocks' : 'votedOut',
@@ -106,25 +107,36 @@ export class TribalCouncil extends GameEvent {
     /** For each castaway who got votes, most votes first: one outcome for the voters and one for receiving them. */
     private voteOutcomes(votes: VotePayload['votes']): Outcome[] {
         const { eliminatedId, safe } = this.payload;
-        const voterIdsByTarget = new Map<number, number[]>();
-        votes.forEach(({ voterId, targetId }) => {
-            voterIdsByTarget.set(targetId, [...(voterIdsByTarget.get(targetId) ?? []), voterId]);
-        });
-        return [...voterIdsByTarget]
-            .sort(([, a], [, b]) => b.length - a.length)
-            .flatMap(([targetId, voterIds]): Outcome[] => [
-                {
-                    outcomeType: targetId === eliminatedId ? 'votedCorrectly' : 'votedIncorrectly',
-                    castawayIds: voterIds,
-                    targetId,
-                },
-                {
-                    outcomeType: safe.some(s => s.castawayId === targetId) ? 'receivedNullifiedVote' : 'receivedVote',
-                    castawayIds: [targetId],
-                    voterIds,
-                },
-            ]);
+        return groupByTarget(votes).flatMap(({ targetId, voterIds }): Outcome[] => [
+            {
+                outcomeType: targetId === eliminatedId ? 'votedCorrectly' : 'votedIncorrectly',
+                castawayIds: voterIds,
+                targetId,
+            },
+            {
+                outcomeType: safe.some(s => s.castawayId === targetId) ? 'receivedNullifiedVote' : 'receivedVote',
+                castawayIds: [targetId],
+                voterIds,
+            },
+        ]);
     }
+}
+
+function uncountedVoteOutcomes(votes: VotePayload['votes'], roundNumber: number): Outcome[] {
+    return groupByTarget(votes).map(({ targetId, voterIds }) => (
+        { outcomeType: 'castUncountedVotes', castawayIds: voterIds, targetId, roundNumber }
+    ));
+}
+
+/** Most votes first. */
+function groupByTarget(votes: VotePayload['votes']): { targetId: number, voterIds: number[] }[] {
+    const voterIdsByTarget = new Map<number, number[]>();
+    votes.forEach(({ voterId, targetId }) => {
+        voterIdsByTarget.set(targetId, [...(voterIdsByTarget.get(targetId) ?? []), voterId]);
+    });
+    return [...voterIdsByTarget]
+        .map(([targetId, voterIds]) => ({ targetId, voterIds }))
+        .sort((a, b) => b.voterIds.length - a.voterIds.length);
 }
 
 function involvedIds(event: AdvantagePayload): number[] {
