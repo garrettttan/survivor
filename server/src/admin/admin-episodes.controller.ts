@@ -42,7 +42,7 @@ export class AdminEpisodesController {
     return {
       tribes,
       castaways: castaways.map(({ id }) => ({ id, shortName: shortNames.get(id)!, eliminated: !state.isActive(id) })),
-      advantages: state.allAdvantages(),
+      advantages: Array.from(state.allAdvantages(), ([id, { name, holderId }]) => ({ id, name, holderId })),
     };
   }
 
