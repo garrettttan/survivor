@@ -113,18 +113,15 @@ interface TransferFormProps {
 
 // An advantage going from its holder to someone else, whether it was given away or stolen
 function TransferForm({ episodeId, position, gameState, action }: TransferFormProps) {
-  const { castaways, advantages } = gameState;
   const [holderId, setHolderId] = useState<number | null>(null);
   const [advantageId, setAdvantageId] = useState<string | null>(null);
   const [recipientId, setRecipientId] = useState<number | null>(null);
 
-  const activeCastaways = castaways.filter(({ eliminated }) => !eliminated);
-  const getHeldAdvantages = (castawayId: number) => advantages.filter(advantage => advantage.holderId === castawayId);
+  const activeCastaways = gameState.castaways.filter(({ eliminated }) => !eliminated);
 
-  const selectHolder = (newHolderId: number | null) => {
-    const held = newHolderId === null ? [] : getHeldAdvantages(newHolderId);
+  const selectHeldAdvantage = (newHolderId: number | null, newAdvantageId: string | null) => {
     setHolderId(newHolderId);
-    setAdvantageId(held.length === 1 ? held[0].id : null);
+    setAdvantageId(newAdvantageId);
     // The recipient's options leave out the holder
     if (newHolderId === recipientId) setRecipientId(null);
   };
@@ -135,7 +132,46 @@ function TransferForm({ episodeId, position, gameState, action }: TransferFormPr
       episodeId={episodeId}
       newEvent={complete ? toTransferEvent(position, action, holderId, advantageId, recipientId) : null}
     >
-      <EventFormField label={action === 'gave' ? 'Holder' : 'Stolen from'}>
+      <HeldAdvantageFields
+        holderLabel={action === 'gave' ? 'Holder' : 'Stolen from'}
+        gameState={gameState}
+        holderId={holderId}
+        advantageId={advantageId}
+        onChange={selectHeldAdvantage}
+      />
+      <EventFormField label={action === 'gave' ? 'Recipient' : 'Stolen by'}>
+        <CastawayPicker
+          castaways={activeCastaways.filter(({ id }) => id !== holderId)}
+          selectedId={recipientId}
+          onChange={setRecipientId}
+        />
+      </EventFormField>
+    </EventForm>
+  );
+}
+
+interface HeldAdvantageFieldsProps {
+  holderLabel: string;
+  gameState: GameStateResponse;
+  holderId: number | null;
+  advantageId: string | null;
+  onChange: (holderId: number | null, advantageId: string | null) => void;
+}
+
+// Picks a castaway, then one of the advantages they hold
+function HeldAdvantageFields({ holderLabel, gameState, holderId, advantageId, onChange }: HeldAdvantageFieldsProps) {
+  const getHeldAdvantages = (castawayId: number) => (
+    gameState.advantages.filter(advantage => advantage.holderId === castawayId)
+  );
+
+  const selectHolder = (newHolderId: number | null) => {
+    const held = newHolderId === null ? [] : getHeldAdvantages(newHolderId);
+    onChange(newHolderId, held.length === 1 ? held[0].id : null);
+  };
+
+  return (
+    <>
+      <EventFormField label={holderLabel}>
         <CastawayPicker castaways={getHolders(gameState)} selectedId={holderId} onChange={selectHolder} />
       </EventFormField>
       <EventFormField label="Advantage">
@@ -145,18 +181,11 @@ function TransferForm({ episodeId, position, gameState, action }: TransferFormPr
           <OptionList
             options={getHeldAdvantages(holderId).map(({ id, name }) => ({ value: id, label: name }))}
             selectedValue={advantageId}
-            onSelect={setAdvantageId}
+            onSelect={newAdvantageId => onChange(holderId, newAdvantageId)}
           />
         )}
       </EventFormField>
-      <EventFormField label={action === 'gave' ? 'Recipient' : 'Stolen by'}>
-        <CastawayPicker
-          castaways={activeCastaways.filter(({ id }) => id !== holderId)}
-          selectedId={recipientId}
-          onChange={setRecipientId}
-        />
-      </EventFormField>
-    </EventForm>
+    </>
   );
 }
 
