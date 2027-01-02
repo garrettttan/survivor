@@ -5,12 +5,18 @@ import type { Outcome } from '../outcome.js';
 import { AdvantageEvent } from './advantage-event.js';
 
 type TribalCouncilPayload = Extract<GameEventPayload, { eventType: 'tribalCouncil' }>;
-type AdvantagePayload = TribalCouncilPayload['advantageEvents'][number];
+type Step = TribalCouncilPayload['steps'][number];
+type AdvantagePayload = Extract<Step, { eventType: 'advantage' }>;
+type VotePayload = Extract<Step, { eventType: 'vote' }>;
 
 export class TribalCouncil extends GameEvent {
+    private readonly advantageEvents: AdvantagePayload[];
+    private readonly voteRounds: VotePayload[];
 
     constructor(private readonly payload: TribalCouncilPayload) {
         super();
+        this.advantageEvents = payload.steps.filter(step => step.eventType === 'advantage');
+        this.voteRounds = payload.steps.filter(step => step.eventType === 'vote');
     }
 
     validate(state: GameState): string[] {
@@ -25,7 +31,7 @@ export class TribalCouncil extends GameEvent {
             }
         };
 
-        payload.advantageEvents.flatMap(involvedIds).forEach(checkAttended);
+        this.advantageEvents.flatMap(involvedIds).forEach(checkAttended);
         errors.push(...this.advantageErrors(state));
 
         checkAttended(payload.eliminatedId);
@@ -37,26 +43,31 @@ export class TribalCouncil extends GameEvent {
             }
             safeIds.add(castawayId);
             // Can't check that it was an idol, because advantages only have names
-            if (reason === 'idol' && !payload.advantageEvents.some(event => wasPlayedOn(event, castawayId))) {
+            if (reason === 'idol' && !this.advantageEvents.some(event => wasPlayedOn(event, castawayId))) {
                 errors.push(`Castaway ${castawayId} is safe with an idol, but no advantage was played on them`);
             }
         });
         if (safeIds.has(payload.eliminatedId)) {
             errors.push(`Castaway ${payload.eliminatedId} was safe, so can't have gone home`);
         }
-        if (payload.result === 'rocks') return errors;
 
-        const voterIds = new Set<number>();
-        payload.votes.forEach(({ voterId, targetId }) => {
-            checkAttended(voterId);
-            checkAttended(targetId);
-            if (voterId === targetId) {
-                errors.push(`Castaway ${voterId} can't vote for themselves`);
-            }
-            if (voterIds.has(voterId)) {
-                errors.push(`Castaway ${voterId} voted more than once`);
-            }
-            voterIds.add(voterId);
+        // Rocks can go without, for seasons whose tied votes weren't recorded
+        if (payload.result !== 'rocks' && this.voteRounds.length === 0) {
+            errors.push('Someone was voted out, but there was no vote');
+        }
+        this.voteRounds.forEach(({ votes }) => {
+            const voterIds = new Set<number>();
+            votes.forEach(({ voterId, targetId }) => {
+                checkAttended(voterId);
+                checkAttended(targetId);
+                if (voterId === targetId) {
+                    errors.push(`Castaway ${voterId} can't vote for themselves`);
+                }
+                if (voterIds.has(voterId)) {
+                    errors.push(`Castaway ${voterId} voted more than once in the same round`);
+                }
+                voterIds.add(voterId);
+            });
         });
         return errors;
     }
@@ -64,12 +75,15 @@ export class TribalCouncil extends GameEvent {
     apply(state: GameState): Outcome[] {
         const { payload } = this;
         const { eliminatedId, joinsJury } = payload;
-        const outcomes = payload.advantageEvents.flatMap(event => new AdvantageEvent(event).apply(state));
-        if (payload.result === 'rocks') {
-            outcomes.push({ outcomeType: 'wentHomeOnRocks', castawayIds: [eliminatedId] });
-        } else {
-            outcomes.push(...this.voteOutcomes(payload.votes), { outcomeType: 'votedOut', castawayIds: [eliminatedId] });
-        }
+        const countedRound = payload.result === 'rocks' ? undefined : this.voteRounds.at(-1);
+        const outcomes = payload.steps.flatMap(step => {
+            if (step.eventType === 'advantage') return new AdvantageEvent(step).apply(state);
+            return step === countedRound ? this.voteOutcomes(step.votes) : [];
+        });
+        outcomes.push({
+            outcomeType: payload.result === 'rocks' ? 'wentHomeOnRocks' : 'votedOut',
+            castawayIds: [eliminatedId],
+        });
         if (joinsJury) {
             outcomes.push({ outcomeType: 'joinedJury', castawayIds: [eliminatedId] });
         }
@@ -80,7 +94,7 @@ export class TribalCouncil extends GameEvent {
     /** Stops at the first invalid one, since later ones build on it. */
     private advantageErrors(state: GameState): string[] {
         const copy = state.clone();
-        for (const payload of this.payload.advantageEvents) {
+        for (const payload of this.advantageEvents) {
             const event = new AdvantageEvent(payload);
             const errors = event.validate(copy);
             if (errors.length > 0) return errors;
@@ -90,7 +104,7 @@ export class TribalCouncil extends GameEvent {
     }
 
     /** For each castaway who got votes, most votes first: one outcome for the voters and one for receiving them. */
-    private voteOutcomes(votes: { voterId: number, targetId: number }[]): Outcome[] {
+    private voteOutcomes(votes: VotePayload['votes']): Outcome[] {
         const { eliminatedId, safe } = this.payload;
         const voterIdsByTarget = new Map<number, number[]>();
         votes.forEach(({ voterId, targetId }) => {

@@ -4,8 +4,9 @@ import { GameState } from '../game-state.js';
 import { TribalCouncil } from './tribal-council.js';
 
 type TribalCouncilPayload = Extract<GameEventPayload, { eventType: 'tribalCouncil' }>;
-type AdvantagePayload = TribalCouncilPayload['advantageEvents'][number];
-type VotedPayload = Exclude<TribalCouncilPayload, { result: 'rocks' }>;
+type Step = TribalCouncilPayload['steps'][number];
+type AdvantagePayload = Extract<Step, { eventType: 'advantage' }>;
+type Votes = Extract<Step, { eventType: 'vote' }>['votes'];
 
 const SAVU = 1;
 const TOKA = 2;
@@ -19,18 +20,36 @@ const LEWIS = 104;
 const IDOL = '00000000-0000-4000-8000-000000000001';
 const KNOWLEDGE_IS_POWER = '00000000-0000-4000-8000-000000000002';
 
-const defaults = { eventType: 'tribalCouncil', tribeId: SAVU, eliminatedId: ALEXIS, joinsJury: false } as const;
+/** Alexis goes home 2–1. */
+const DEFAULT_VOTES: Votes = [
+    { voterId: ALEXIS, targetId: BRADY },
+    { voterId: BRADY, targetId: ALEXIS },
+    { voterId: CARTER, targetId: ALEXIS },
+];
+/** Alexis and Brady tie 1–1. */
+const TIED_VOTES: Votes = [
+    { voterId: ALEXIS, targetId: BRADY },
+    { voterId: BRADY, targetId: ALEXIS },
+];
 
 let state: GameState;
 
-/** Alexis goes home 2–1 unless `overrides` says otherwise. */
-function voted(overrides: Partial<VotedPayload> = {}) {
-    const votes = [
-        { voterId: ALEXIS, targetId: BRADY },
-        { voterId: BRADY, targetId: ALEXIS },
-        { voterId: CARTER, targetId: ALEXIS },
-    ];
-    return new TribalCouncil({ ...defaults, advantageEvents: [], safe: [], result: 'voted', votes, ...overrides });
+/** Alexis is voted out unless `overrides` says otherwise. */
+function tribal(steps: Step[], overrides: Partial<TribalCouncilPayload> = {}) {
+    return new TribalCouncil({
+        eventType: 'tribalCouncil', tribeId: SAVU, steps, result: 'voted', eliminatedId: ALEXIS, joinsJury: false, safe: [],
+        ...overrides,
+    });
+}
+
+/** Any advantages, then a single vote. */
+function voted({ votes = DEFAULT_VOTES, advantageEvents = [], ...overrides }:
+    Partial<TribalCouncilPayload> & { votes?: Votes, advantageEvents?: AdvantagePayload[] } = {}) {
+    return tribal([...advantageEvents, vote(votes)], overrides);
+}
+
+function vote(votes: Votes): Step {
+    return { eventType: 'vote', votes };
 }
 
 function played(castawayId: number, advantageId: string, targetId: number | null = null): AdvantagePayload {
@@ -84,9 +103,9 @@ describe('a vote', () => {
         expectOneErrorAbout(LEWIS, voted({ votes: [{ voterId: ALEXIS, targetId: LEWIS }] }).validate(state));
     });
 
-    test('rejects a second vote', () => {
-        const vote = { voterId: BRADY, targetId: ALEXIS };
-        expectOneErrorAbout(BRADY, voted({ votes: [vote, vote] }).validate(state));
+    test('rejects a second vote in the same round', () => {
+        const bradysVote = { voterId: BRADY, targetId: ALEXIS };
+        expectOneErrorAbout(BRADY, voted({ votes: [bradysVote, bradysVote] }).validate(state));
     });
 
     test('rejects a vote for themselves', () => {
@@ -94,11 +113,37 @@ describe('a vote', () => {
     });
 });
 
-test('rocks eliminates one castaway without scoring any votes', () => {
-    const event = new TribalCouncil({ ...defaults, advantageEvents: [], safe: [], result: 'rocks' });
-    expect(event.validate(state)).toEqual([]);
-    expect(event.apply(state)).toEqual([{ outcomeType: 'wentHomeOnRocks', castawayIds: [ALEXIS] }]);
-    expect(state.isActive(ALEXIS)).toBe(false);
+describe('several rounds of votes', () => {
+    test.each(['voted', 'consensus'] as const)('only scores the last one when %s', result => {
+        const event = tribal([vote(TIED_VOTES), vote([{ voterId: CARTER, targetId: ALEXIS }])], { result });
+        expect(event.validate(state)).toEqual([]);
+        expect(event.apply(state)).toEqual([
+            { outcomeType: 'votedCorrectly', castawayIds: [CARTER], targetId: ALEXIS },
+            { outcomeType: 'receivedVote', castawayIds: [ALEXIS], voterIds: [CARTER] },
+            { outcomeType: 'votedOut', castawayIds: [ALEXIS] },
+        ]);
+    });
+
+    test('checks the earlier ones too', () => {
+        const event = tribal([vote([{ voterId: LEWIS, targetId: ALEXIS }]), vote(DEFAULT_VOTES)]);
+        expectOneErrorAbout(LEWIS, event.validate(state));
+    });
+});
+
+describe('rocks', () => {
+    test.each([
+        ['with its tied votes', [vote(TIED_VOTES), vote(TIED_VOTES)]],
+        ['without its votes', []],
+    ])('eliminates one castaway without scoring any votes, %s', (_, steps) => {
+        const event = tribal(steps, { result: 'rocks' });
+        expect(event.validate(state)).toEqual([]);
+        expect(event.apply(state)).toEqual([{ outcomeType: 'wentHomeOnRocks', castawayIds: [ALEXIS] }]);
+        expect(state.isActive(ALEXIS)).toBe(false);
+    });
+});
+
+test.each(['voted', 'consensus'] as const)('rejects having no vote when %s', result => {
+    expect(tribal([], { result }).validate(state)).toHaveLength(1);
 });
 
 test('gives an outcome for joining the jury', () => {
@@ -137,7 +182,7 @@ describe('advantages', () => {
     });
 
     test('can make someone else safe with an idol', () => {
-        const safe: VotedPayload['safe'] = [{ castawayId: CARTER, reason: 'idol' }];
+        const safe: TribalCouncilPayload['safe'] = [{ castawayId: CARTER, reason: 'idol' }];
         expect(voted({ advantageEvents: [played(ALEXIS, IDOL, CARTER)], safe }).validate(state)).toEqual([]);
         // Played on themselves instead
         expectOneErrorAbout(CARTER, voted({ advantageEvents: [played(ALEXIS, IDOL)], safe }).validate(state));
@@ -163,7 +208,7 @@ describe('who was there', () => {
     });
 
     test('rejects listing someone as safe twice', () => {
-        const safe: VotedPayload['safe'] = [
+        const safe: TribalCouncilPayload['safe'] = [
             { castawayId: BRADY, reason: 'immunity' },
             { castawayId: BRADY, reason: 'immunity' },
         ];
