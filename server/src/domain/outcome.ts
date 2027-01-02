@@ -27,6 +27,8 @@ export type Outcome = { castawayIds: number[] } & (
     }
     // Tribal Council
     | { outcomeType: 'votedCorrectly' | 'votedIncorrectly'; targetId: number }
+    // Votes from a round that didn't count, such as a tie before a revote. Not scored. Rounds are numbered from 1.
+    | { outcomeType: 'castUncountedVotes'; targetId: number; roundNumber: number }
     // Scores once per voter
     | { outcomeType: 'receivedVote' | 'receivedNullifiedVote'; voterIds: number[] }
     | { outcomeType: 'votedOut' | 'wentHomeOnRocks' | 'joinedJury' }

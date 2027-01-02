@@ -118,6 +118,8 @@ describe('several rounds of votes', () => {
         const event = tribal([vote(TIED_VOTES), vote([{ voterId: CARTER, targetId: ALEXIS }])], { result });
         expect(event.validate(state)).toEqual([]);
         expect(event.apply(state)).toEqual([
+            { outcomeType: 'castUncountedVotes', castawayIds: [ALEXIS], targetId: BRADY, roundNumber: 1 },
+            { outcomeType: 'castUncountedVotes', castawayIds: [BRADY], targetId: ALEXIS, roundNumber: 1 },
             { outcomeType: 'votedCorrectly', castawayIds: [CARTER], targetId: ALEXIS },
             { outcomeType: 'receivedVote', castawayIds: [ALEXIS], voterIds: [CARTER] },
             { outcomeType: 'votedOut', castawayIds: [ALEXIS] },
@@ -131,14 +133,23 @@ describe('several rounds of votes', () => {
 });
 
 describe('rocks', () => {
-    test.each([
-        ['with its tied votes', [vote(TIED_VOTES), vote(TIED_VOTES)]],
-        ['without its votes', []],
-    ])('eliminates one castaway without scoring any votes, %s', (_, steps) => {
-        const event = tribal(steps, { result: 'rocks' });
+    test('eliminates one castaway without counting any round of votes', () => {
+        const event = tribal([vote(TIED_VOTES), vote(TIED_VOTES)], { result: 'rocks' });
+        expect(event.validate(state)).toEqual([]);
+        expect(event.apply(state)).toEqual([
+            { outcomeType: 'castUncountedVotes', castawayIds: [ALEXIS], targetId: BRADY, roundNumber: 1 },
+            { outcomeType: 'castUncountedVotes', castawayIds: [BRADY], targetId: ALEXIS, roundNumber: 1 },
+            { outcomeType: 'castUncountedVotes', castawayIds: [ALEXIS], targetId: BRADY, roundNumber: 2 },
+            { outcomeType: 'castUncountedVotes', castawayIds: [BRADY], targetId: ALEXIS, roundNumber: 2 },
+            { outcomeType: 'wentHomeOnRocks', castawayIds: [ALEXIS] },
+        ]);
+        expect(state.isActive(ALEXIS)).toBe(false);
+    });
+
+    test('can go without its votes', () => {
+        const event = tribal([], { result: 'rocks' });
         expect(event.validate(state)).toEqual([]);
         expect(event.apply(state)).toEqual([{ outcomeType: 'wentHomeOnRocks', castawayIds: [ALEXIS] }]);
-        expect(state.isActive(ALEXIS)).toBe(false);
     });
 });
 
