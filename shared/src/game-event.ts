@@ -112,31 +112,30 @@ const advantageSchema = z.discriminatedUnion('action', [
     }),
 ]);
 
-const tribalCouncilFields = {
-    eventType: z.literal('tribalCouncil'),
-    tribeId: id,
-    eliminatedId: id,
-    joinsJury: z.boolean(),
-    // In the order they happened, because one can depend on another, such as playing an idol just stolen
-    advantageEvents: z.array(tribalAdvantageSchema),
-    // Doesn't play the idol or win the immunity. Those are an advantage event and a challenge.
-    safe: z.array(z.object({ castawayId: id, reason: z.literal(['immunity', 'idol']) })),
-};
-
-const tribalCouncilSchema = z.discriminatedUnion('result', [
+const tribalStepSchema = z.discriminatedUnion('eventType', [
+    tribalAdvantageSchema,
+    // One round of voting. Anyone at Tribal who isn't a voter here had no vote.
     z.object({
-        ...tribalCouncilFields,
-        // consensus: a deadlocked revote, settled by everyone agreeing on who goes home
-        result: z.literal(['voted', 'consensus']),
-        // Only the final round. Anyone at Tribal who isn't a voter here had no vote.
+        eventType: z.literal('vote'),
         votes: z.array(z.object({ voterId: id, targetId: id })),
     }),
-    // No votes, because none of them count
-    z.object({
-        ...tribalCouncilFields,
-        result: z.literal('rocks'),
-    }),
 ]);
+
+const tribalCouncilSchema = z.object({
+    eventType: z.literal('tribalCouncil'),
+    tribeId: id,
+    // In the order they happened, because one can depend on another, such as playing an idol just stolen. A vote happens
+    // when it's read, so idols played before the reading come first.
+    steps: z.array(tribalStepSchema),
+    // voted, consensus: only the last vote counts. A consensus is a deadlocked revote, settled by everyone agreeing on
+    // who goes home.
+    // rocks: no votes count
+    result: z.literal(['voted', 'consensus', 'rocks']),
+    eliminatedId: id,
+    joinsJury: z.boolean(),
+    // Doesn't play the idol or win the immunity. Those are an advantage event and a challenge.
+    safe: z.array(z.object({ castawayId: id, reason: z.literal(['immunity', 'idol']) })),
+});
 
 export const gameEventSchema = z.discriminatedUnion('eventType', [
     tribeChangeSchema, momentSchema, challengeSchema, advantageSchema, tribalCouncilSchema,
