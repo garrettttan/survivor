@@ -74,6 +74,11 @@ export class GameState {
         return this.getAdvantage(advantageId).name;
     }
 
+    /** Every advantage found so far by ID, including those already played or expired. */
+    allAdvantages(): ReadonlyMap<string, Readonly<AdvantageState>> {
+        return this.advantages;
+    }
+
     /** Whether a different advantage already has this name, ignoring case. */
     isAdvantageNameTaken(name: string, advantageId: string): boolean {
         return [...this.advantages].some(

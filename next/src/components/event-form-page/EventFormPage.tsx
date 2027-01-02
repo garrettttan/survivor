@@ -15,13 +15,18 @@ export interface EventFormPageProps {
   types: string[];
   /** One of `types`. */
   selectedType: string;
+  /** The types that can't be picked. The game state is undefined until it loads. */
+  getDisabledTypes?: (gameState: GameStateResponse | undefined) => string[];
+  /** Left out while only one type has a form. */
+  onSelectType?: (type: string) => void;
   /** Renders the selected type's form, once the game state just before `position` has loaded. */
   children: (gameState: GameStateResponse) => ReactNode;
 }
 
 // The page around every form for adding an event to an episode
 export function EventFormPage({
-  episodeId, position, title, typePickerLabel, types, selectedType, children,
+  episodeId, position, title, typePickerLabel, types, selectedType, getDisabledTypes, onSelectType,
+  children,
 }: EventFormPageProps) {
   const [gameState, setGameState] = useState<GameStateResponse>();
 
@@ -34,7 +39,13 @@ export function EventFormPage({
   return (
     <main className="page">
       <EventFormHeader episodeId={episodeId} title={title} />
-      <EventTypePicker aria-label={typePickerLabel} types={types} selectedType={selectedType} />
+      <EventTypePicker
+        aria-label={typePickerLabel}
+        types={types}
+        selectedType={selectedType}
+        disabledTypes={getDisabledTypes?.(gameState)}
+        onSelect={onSelectType}
+      />
       {gameState && children(gameState)}
     </main>
   );
