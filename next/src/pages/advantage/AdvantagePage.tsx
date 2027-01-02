@@ -1,18 +1,23 @@
 import { useState } from 'react';
 import type { NewEventRequest } from 'shared/admin-event';
 import type { CastawayRef } from 'shared/castaway';
+import type { GameEventPayload } from 'shared/game-event';
 import type { GameStateResponse } from 'shared/game-state';
 import { CastawayPicker } from '../../components/castaway-picker/CastawayPicker';
 import { EventForm } from '../../components/event-form/EventForm';
 import { EventFormField } from '../../components/event-form-field/EventFormField';
 import { EventFormPage } from '../../components/event-form-page/EventFormPage';
-import { OptionList } from '../../components/option-list/OptionList';
+import { OptionList, type Option } from '../../components/option-list/OptionList';
+import { Switcher, type SwitcherOption } from '../../components/ui';
 import './AdvantagePage.css';
 
 const ADVANTAGE_EVENT_TYPES = ['Found', 'Gave away', 'Stolen', 'Played', 'Expired'];
 
 // The other types' forms aren't built yet, so tapping them does nothing
-const BUILT_TYPES = ['Found', 'Gave away', 'Stolen'];
+const BUILT_TYPES = ['Found', 'Gave away', 'Stolen', 'Played'];
+
+// The types that need someone to hold an advantage
+const HOLDER_TYPES = ['Gave away', 'Stolen', 'Played'];
 
 const VALIDATION_DELAY_MS = 300;
 
@@ -34,21 +39,29 @@ export function AdvantagePage({ episodeId, position }: AdvantagePageProps) {
       types={ADVANTAGE_EVENT_TYPES}
       selectedType={selectedType}
       // Also disabled while loading, so they can't be picked before the holders are known
-      getDisabledTypes={gameState => (gameState && getHolders(gameState).length > 0 ? [] : ['Gave away', 'Stolen'])}
+      getDisabledTypes={gameState => (gameState && getHolders(gameState).length > 0 ? [] : HOLDER_TYPES)}
       onSelectType={type => BUILT_TYPES.includes(type) && setSelectedType(type)}
     >
-      {gameState => (selectedType === 'Found'
-        ? <FoundForm episodeId={episodeId} position={position} castaways={gameState.castaways} />
-        : (
-          <TransferForm
-            // Starts a new form when switching between the two types, instead of keeping the last one's picks
-            key={selectedType}
-            episodeId={episodeId}
-            position={position}
-            gameState={gameState}
-            action={selectedType === 'Stolen' ? 'stole' : 'gave'}
-          />
-        ))}
+      {gameState => {
+        switch (selectedType) {
+          case 'Gave away':
+          case 'Stolen':
+            return (
+              <TransferForm
+                // Starts a new form when switching between the two types, instead of keeping the last one's picks
+                key={selectedType}
+                episodeId={episodeId}
+                position={position}
+                gameState={gameState}
+                action={selectedType === 'Stolen' ? 'stole' : 'gave'}
+              />
+            );
+          case 'Played':
+            return <PlayedForm episodeId={episodeId} position={position} gameState={gameState} />;
+          default:
+            return <FoundForm episodeId={episodeId} position={position} castaways={gameState.castaways} />;
+        }
+      }}
     </EventFormPage>
   );
 }
@@ -150,6 +163,84 @@ function TransferForm({ episodeId, position, gameState, action }: TransferFormPr
   );
 }
 
+type PlayedResult = Extract<GameEventPayload, { action: 'played' }>['result'];
+
+const RESULT_OPTIONS: Option<PlayedResult>[] = [
+  { value: 'successful', label: 'Successful' },
+  { value: 'neutral', label: 'Neutral' },
+  { value: 'wasted', label: 'Wasted' },
+];
+
+type PlayedOn = 'self' | 'other';
+
+const PLAYED_ON_OPTIONS: [SwitcherOption<PlayedOn>, SwitcherOption<PlayedOn>] = [
+  { value: 'self', label: 'Themselves' },
+  { value: 'other', label: 'Someone else' },
+];
+
+interface PlayedFormProps {
+  episodeId: number;
+  position: number;
+  gameState: GameStateResponse;
+}
+
+function PlayedForm({ episodeId, position, gameState }: PlayedFormProps) {
+  const [holderId, setHolderId] = useState<number | null>(null);
+  const [advantageId, setAdvantageId] = useState<string | null>(null);
+  const [playedOn, setPlayedOn] = useState<PlayedOn>('self');
+  const [targetId, setTargetId] = useState<number | null>(null);
+  const [result, setResult] = useState<PlayedResult | null>(null);
+
+  const selectHeldAdvantage = (newHolderId: number | null, newAdvantageId: string | null) => {
+    setHolderId(newHolderId);
+    setAdvantageId(newAdvantageId);
+    // The target's options leave out the holder
+    if (newHolderId === targetId) setTargetId(null);
+  };
+
+  const selectPlayedOn = (newPlayedOn: PlayedOn) => {
+    setPlayedOn(newPlayedOn);
+    // A null target is saved as played on themselves, so one left over from "Someone else" would be wrong
+    if (newPlayedOn === 'self') setTargetId(null);
+  };
+
+  const complete = holderId !== null && advantageId !== null && result !== null
+    && (playedOn === 'self' || targetId !== null);
+  return (
+    <EventForm
+      episodeId={episodeId}
+      newEvent={complete ? toPlayedEvent(position, holderId, advantageId, targetId, result) : null}
+    >
+      <HeldAdvantageFields
+        holderLabel="Holder"
+        gameState={gameState}
+        holderId={holderId}
+        advantageId={advantageId}
+        onChange={selectHeldAdvantage}
+      />
+      <EventFormField label="Played on">
+        <Switcher
+          aria-label="Played on"
+          options={PLAYED_ON_OPTIONS}
+          value={playedOn}
+          onChange={selectPlayedOn}
+          onSurface
+        />
+        {playedOn === 'other' && (
+          <CastawayPicker
+            castaways={gameState.castaways.filter(({ id, eliminated }) => !eliminated && id !== holderId)}
+            selectedId={targetId}
+            onChange={setTargetId}
+          />
+        )}
+      </EventFormField>
+      <EventFormField label="Result">
+        <OptionList options={RESULT_OPTIONS} selectedValue={result} onSelect={setResult} />
+      </EventFormField>
+    </EventForm>
+  );
+}
+
 interface HeldAdvantageFieldsProps {
   holderLabel: string;
   gameState: GameStateResponse;
@@ -207,5 +298,18 @@ function toTransferEvent(
     event: action === 'gave'
       ? { eventType: 'advantage', action, castawayId: holderId, advantageId, recipientId }
       : { eventType: 'advantage', action, castawayId: recipientId, advantageId, stolenFromId: holderId },
+  };
+}
+
+function toPlayedEvent(
+  position: number,
+  castawayId: number,
+  advantageId: string,
+  targetId: number | null,
+  result: PlayedResult,
+): NewEventRequest {
+  return {
+    position,
+    event: { eventType: 'advantage', action: 'played', castawayId, advantageId, targetId, result },
   };
 }

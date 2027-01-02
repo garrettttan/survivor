@@ -12,12 +12,16 @@ export interface SwitcherProps<T extends string> {
   onChange: (value: T) => void;
   /** Names the pair for screen readers, e.g. "Chart metric". */
   'aria-label': string;
+  /** For use on a parchment surface, such as a Card, instead of the teal page ground. */
+  onSurface?: boolean;
 }
 
-// A two-option pill that switches a view or filters a list in place. Sits on the teal page ground.
-export function Switcher<T extends string>({ options, value, onChange, 'aria-label': ariaLabel }: SwitcherProps<T>) {
+// A two-option pill that switches a view, filters a list or picks a form value in place
+export function Switcher<T extends string>({
+  options, value, onChange, 'aria-label': ariaLabel, onSurface = false,
+}: SwitcherProps<T>) {
   return (
-    <div role="tablist" aria-label={ariaLabel} className="switcher">
+    <div role="tablist" aria-label={ariaLabel} className={`switcher ${onSurface ? 'switcher-on-surface' : ''}`}>
       {options.map(option => (
         <button
           key={option.value}
