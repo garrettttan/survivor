@@ -19,11 +19,12 @@ export interface EventTypePickerProps {
   types: string[];
   /** One of `types`. */
   selectedType: string;
+  /** Left out while an event only has a form for one of its types, so tapping does nothing. */
+  onSelect?: (type: string) => void;
 }
 
-// The kinds of one event, such as a swap or a merge for a tribe change. Tapping does nothing yet, because each event
-// only has a form for one of its types.
-export function EventTypePicker({ 'aria-label': ariaLabel, types, selectedType }: EventTypePickerProps) {
+// The kinds of one event, such as a swap or a merge for a tribe change
+export function EventTypePicker({ 'aria-label': ariaLabel, types, selectedType, onSelect }: EventTypePickerProps) {
   return (
     <div role="radiogroup" aria-label={ariaLabel} className="event-type-picker">
       {types.map(type => {
@@ -37,6 +38,7 @@ export function EventTypePicker({ 'aria-label': ariaLabel, types, selectedType }
             role="radio"
             aria-checked={selected}
             className="event-type-option"
+            onClick={() => onSelect?.(type)}
           />
         );
       })}
